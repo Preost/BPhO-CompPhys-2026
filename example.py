@@ -1,2 +1,0 @@
-# hullo!
-print("hello world!")
