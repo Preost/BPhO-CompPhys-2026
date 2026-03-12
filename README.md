@@ -3,5 +3,5 @@
 # TO DO:
 * first few problems before ALs
 * get set up and make sure things are working
-    * ~Robert~
+    * ~Robert (well I think I've fixed mine...)~
     * Molly
