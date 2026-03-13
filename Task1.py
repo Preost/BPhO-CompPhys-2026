@@ -1,6 +1,6 @@
 import random
 import math
-import matplotlib.pyplot as plt
+import matplotlib
 def random_walk(N, s):
     history_x = [0]
     history_y = [0]
