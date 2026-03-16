@@ -1,3 +1,9 @@
+# Random Walk
+'''Create a model of a random walk of N stepsof size s. 
+Each step is in a random direction, with angle theta from the 
+horizontal chosen from a uniform distribution between 0 and 2pi radians.'''
+# Bonus: 3d? Done
+
 import random
 import math
 import matplotlib.pyplot as plt
@@ -16,7 +22,6 @@ def random_walk(N, s, dim, axes):
     history_x = [0]
     history_y = [0]
     history_z = [0]
-
     if dim == 3:
         for i in range(0,N):
             theta = random.uniform(0, 6.283185307179586) # 2pi
