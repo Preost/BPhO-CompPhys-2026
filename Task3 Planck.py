@@ -37,6 +37,6 @@ pk.set_ylabel("Spectral radiance / Wm^-2")
 pk.set_xlabel("Wavelength / nm")
 
 plt.xlim([0,2500])
-plt.ylim([0,3.5e13]) # TODO set height automatically (1.2*maximum y-value?)
+plt.ylim(bottom=0)
 plt.grid()
 plt.show()
