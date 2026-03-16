@@ -26,7 +26,7 @@ def planck(T):
         eterm = (h*c)/((w * 10**-9)*kB*T)
         i = ((2*h*c**2)/(w * 10**-9)**5) * (1/(math.exp(eterm)-1))
         i_data.append(i)
-    pk.plot(w_data, i_data)
+    pk.plot(w_data, i_data, label = f'{T}K')
 
 for i in temps:
     planck(i)
