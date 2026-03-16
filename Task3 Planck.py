@@ -4,6 +4,7 @@ several temperatures, and also plot Einstein's model of
 molar heat capacity of solids vs temperature for various 
 atomic crystals such as gold, copper, iron.'''
 
+
 import math
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,6 +18,16 @@ temps = [3000,4000,5000,6000]
 fig = plt.figure()
 pk = fig.add_subplot()
 
+temps = [3000,4000,5000,6000]
+
+fig = plt.figure()
+pk = fig.add_subplot()
+
+fig = plt.figure()
+ax = fig.add_subplot()
+ax.set_xlabel("Wavelength (nm)")
+ax.set_ylabel("Irradiance (Wm-2)")
+ax.set_title("Solar Irradiance against Wavelength")
 def planck(T):
     w_data = []
     i_data = []
