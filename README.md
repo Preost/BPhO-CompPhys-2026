@@ -1,8 +1,8 @@
 # BPhO-CompPhys-2026
 
 # TO DO:
-* first few problems before ALs
-    - M working on task 1 to get used to vscode etc.
-* get set up and make sure things are working
-    * ~Robert (well I think I've fixed mine...)~
-    * Molly (testing one two testing)
+* First few problems before ALs
+    - ~Task 1~
+    - Task 2 _(the dreaded animation)_
+    - ==Task 3== (plot blackbody spectrum and einstein molar heat capacity)
+    - Task 4 (plot stopping voltage against frequency of photons)
