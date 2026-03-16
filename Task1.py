@@ -8,6 +8,7 @@ def walks(number, N, s, dimension = 2):#Can't think of a useful variable name fo
         ax = fig.add_subplot(projection = '3d')
     else:
         ax = fig.add_subplot()
+    ax.set_title(label = f'{number} Random Walks N={N} s={s} {dimension}d')
     for n in range(number):
         random_walk(N,s, dimension, ax)
 
@@ -39,7 +40,7 @@ def random_walk(N, s, dimension, axes):
         axes.plot(history_x[-1], history_y[-1], 'kX')
     return(history_x, history_y)
 
-walks(50, 500, 1)
+walks(5, 500, 1, 3)
 """
 a_x, a_y = random_walk(500, 1)
 b_x, b_y = random_walk(500, 1)
