@@ -30,5 +30,4 @@ T_list = [3000, 4000, 5000, 6000]
 for T in T_list:
     planck(T)
 ax.legend()
-
 plt.show()
