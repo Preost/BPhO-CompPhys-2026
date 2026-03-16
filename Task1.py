@@ -2,23 +2,44 @@ import random
 import math
 import matplotlib.pyplot as plt
 
-def random_walk(N, s):
+fig = plt.figure()
+def walks(number, N, s, dimension = 2):#Can't think of a useful variable name for the number of walks
+    if dimension == 3:
+        ax = fig.add_subplot(projection = '3d')
+    else:
+        ax = fig.add_subplot()
+    for n in range(number):
+        random_walk(N,s, dimension, ax)
+
+def random_walk(N, s, dimension, axes):
     history_x = [0]
     history_y = [0]
+    history_z = [0]
     for i in range(0,N):
-        theta = random.uniform(0, 2)
-        step_x = s * math.cos(theta*math.pi)
-        step_y = s * math.sin(theta*math.pi)
-        history_x.append(step_x + history_x[-1])
-        history_y.append(step_y + history_y[-1]) 
-    plt.plot(history_x, history_y)   
-    plt.plot(history_x[-1], history_y[-1],'kX')
-    #return(history_x, history_y)
+        if dimension == 3:
+            theta = random.uniform(0,2)
+            phi = random.uniform(0,2)
+            step_x = s * math.cos(theta*math.pi) * math.sin(phi*math.pi)
+            step_y = s * math.sin(theta*math.pi) * math.cos(phi*math.pi)
+            step_z = s * math.cos(phi*math.pi)
+            history_x.append(step_x + history_x[-1])
+            history_y.append(step_y + history_y[-1]) 
+            history_z.append(step_z + history_z[-1])
+        else:
+            theta = random.uniform(0, 2)
+            step_x = s * math.cos(theta*math.pi)
+            step_y = s * math.sin(theta*math.pi)
+            history_x.append(step_x + history_x[-1])
+            history_y.append(step_y + history_y[-1]) 
+    if dimension ==3:
+        axes.plot(history_x, history_y, history_z)   
+        axes.plot(history_x[-1], history_y[-1], history_z[-1], 'kX')
+    else:
+        axes.plot(history_x, history_y)  
+        axes.plot(history_x[-1], history_y[-1], 'kX')
+    return(history_x, history_y)
 
-def walks(number, N, s): #Can't think of a useful variable name for the number of walks
-    for x in range(0,number):
-        random_walk(N,s)
-walks(10, 500, 1)
+walks(50, 500, 1)
 """
 a_x, a_y = random_walk(500, 1)
 b_x, b_y = random_walk(500, 1)
