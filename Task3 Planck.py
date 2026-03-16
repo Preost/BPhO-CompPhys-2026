@@ -33,7 +33,10 @@ for i in temps:
 
 pk.legend() #huh? need to find syntax for this I guess
 pk.set_title(f"Planck Spectrum for T(K)={temps}")
-plt.ylabel("Spectral radiance / Wm^-2")
-plt.xlabel("Wavelength / nm")
+pk.set_ylabel("Spectral radiance / Wm^-2")
+pk.set_xlabel("Wavelength / nm")
+
+plt.xlim([0,2500])
+plt.ylim([0,3.5e13])
 plt.grid()
 plt.show()
