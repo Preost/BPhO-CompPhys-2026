@@ -12,6 +12,7 @@ import numpy as np
 h = 6.62607015e-34
 c = 299792458
 kB = 1.380649e-23
+compound = h*c/kB
 
 fig = plt.figure()
 pk = fig.add_subplot()
@@ -23,20 +24,19 @@ def planck(T):
     i_data = []
     for w in range(10, 2500, 10):
         w_data.append(w)
-        eterm = (h*c)/((w * 10**-9)*kB*T)
-        i = ((2*h*c**2)/(w * 10**-9)**5) * (1/(math.exp(eterm)-1))
+        i = ((2*h*c**2)/(w * 10**-9)**5) * (1/(math.exp(compound/((w * 10**-9)*T))-1))
         i_data.append(i)
     pk.plot(w_data, i_data, label = f'{T}K')
 
 for i in temps:
     planck(i)
 
-pk.legend() #huh? need to find syntax for this I guess
-pk.set_title(f"Planck Spectrum for T(K)={temps}")
+pk.legend()
+pk.set_title(f"Planck Spectrum")
 pk.set_ylabel("Spectral radiance / Wm^-2")
 pk.set_xlabel("Wavelength / nm")
 
 plt.xlim([0,2500])
-plt.ylim([0,3.5e13])
+plt.ylim([0,3.5e13]) # TODO set height automatically (1.2*maximum y-value?)
 plt.grid()
 plt.show()
