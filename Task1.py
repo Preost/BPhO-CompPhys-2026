@@ -3,6 +3,7 @@ import math
 import matplotlib.pyplot as plt
 
 def random_walk(N, s):
+    print('hi')
     history_x = [0]
     history_y = [0]
     for i in range(0,N):
@@ -14,19 +15,19 @@ def random_walk(N, s):
     return(history_x, history_y)
 
 a_x, a_y = random_walk(500, 1)
-b_x, b_y = random_walk(500, 1)
+#b_x, b_y = random_walk(500, 1)
 '''c_x, c_y = random_walk(500, 1)
 d_x, d_y = random_walk(500, 1)'''
 
 plt.plot(a_x, a_y,'b')
-plt.plot(b_x, b_y,'g')
+#plt.plot(b_x, b_y,'g')
 '''plt.plot(c_x, c_y,'r')
 plt.plot(d_x, d_y,'c')'''
 
 # putting x's on the endpoints (helps when displaying many paths)
-'''plt.plot(a_x[-1], a_y[-1],'kX')
-plt.plot(b_x[-1], b_y[-1],'kX')
-plt.plot(c_x[-1], c_y[-1],'kX')
+plt.plot(a_x[-1], a_y[-1],'kX')
+#plt.plot(b_x[-1], b_y[-1],'kX')
+'''plt.plot(c_x[-1], c_y[-1],'kX')
 plt.plot(d_x[-1], d_y[-1],'kX')'''
 
 plt.grid()
