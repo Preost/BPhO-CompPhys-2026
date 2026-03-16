@@ -13,21 +13,11 @@ h = 6.62607015e-34
 c = 299792458
 kB = 1.380649e-23
 
-temps = [3000,4000,5000,6000]
-
 fig = plt.figure()
 pk = fig.add_subplot()
 
 temps = [3000,4000,5000,6000]
 
-fig = plt.figure()
-pk = fig.add_subplot()
-
-fig = plt.figure()
-ax = fig.add_subplot()
-ax.set_xlabel("Wavelength (nm)")
-ax.set_ylabel("Irradiance (Wm-2)")
-ax.set_title("Solar Irradiance against Wavelength")
 def planck(T):
     w_data = []
     i_data = []
@@ -41,8 +31,9 @@ def planck(T):
 for i in temps:
     planck(i)
 
-pk.set_title(f"Planck Spectrum for T={temps}")
-plt.ylabel("Spectral radiance [units]")
+pk.legend() #huh? need to find syntax for this I guess
+pk.set_title(f"Planck Spectrum for T(K)={temps}")
+plt.ylabel("Spectral radiance / Wm^-2")
 plt.xlabel("Wavelength / nm")
 plt.grid()
 plt.show()
