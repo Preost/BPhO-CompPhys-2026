@@ -15,8 +15,26 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as manimation
 import random
 
-r = 1
+r = 0.01
 m = 1
-n = 50
-R = 10
-M = 100
+n = 5
+#R = 0.05
+#M = 100
+
+rd = random.random
+            #pos x y    vel x y
+smalls = [[[rd(),rd()],[rd(),rd()]] for i in range(1,n)]
+#big = [[.5,.5],[0,0]]
+
+def collision_check(a,b):
+    if round(a[0][0],2) == round(b[0][0],2):
+        return round(a[0][1],2) == round(b[0][1],2)
+    return False
+
+def smallcoll(a,b): 
+    parr = a[0] - b[0]
+    vb = 0.5
+
+
+def tick():
+    return 0
