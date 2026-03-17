@@ -24,6 +24,8 @@ ax.set_title('Photoelectron Stopping Voltage vs Photon Frequency')
 ax.set_xlabel('Photon Frequency / Hz')
 ax.set_ylabel('Photoelectron Stopping Voltage / V')
 
+lines = {}
+ext_lines = {}
 def stopping(metal):
     f_data = []
     v_data = []
@@ -37,18 +39,29 @@ def stopping(metal):
         else: 
             ext_f_data.append(f*1e13)
             ext_v_data.append(v)
-    p = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
-    ax.plot(ext_f_data, ext_v_data, ls = '--', color = p[0].get_color())
-"""
-def callback(metal):
-    stopping(metal)
+    p1 = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
+    p2 = ax.plot(ext_f_data, ext_v_data, ls = '--', color = p1[0].get_color())
+    lines[metal] = p1
+    ext_lines[metal] = p2
 
-check = CheckButtons(ax=ax, labels = metals)
+for i in metals:
+    print(i)
+    stopping(i)
+def callback(metal):
+    ln1 = lines[metal]
+    ln1.set_visible(not ln1.get_visible())
+    ln2 = ext_lines[metal]
+    ln2.set_visible(not ln2.get_visible())
+    ln1.figure.canvas.draw_idle()
+    ln2.figure.canvas.draw_idle()
+
+check = CheckButtons(ax=ax, labels = metals.keys(), actives = [l.get_visible() for l in lines.values()])
 check.on_clicked(callback)
 
 """
 for metal in metals:
     stopping(metal)
+    """
 ax.legend()
 ax.grid()
 ax.set_xlim(left = 0)
