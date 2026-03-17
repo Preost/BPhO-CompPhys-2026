@@ -13,12 +13,16 @@ h = 6.62607015e-34
 c = 299792458
 kB = 1.380649e-23
 compound = h*c/kB
-# part 1: Planck
+# part 1: Planck spectrum
 fig = plt.figure()
 pk = fig.add_subplot()
+pk.set_title("Planck Spectrum")
+pk.set_ylabel("Spectral radiance / Wm^-2")
+pk.set_xlabel("Wavelength / nm")
+
 temps = [3000,4000,5000,6000]
 
-def planck(T):
+for T in temps:
     w_data = []
     i_data = []
     for w in range(10, 2500, 10):
@@ -27,18 +31,17 @@ def planck(T):
         i_data.append(i)
     pk.plot(w_data, i_data, label = f'{T}K')
 
-for i in temps:
-    planck(i)
-
-pk.legend()
-pk.set_title(f"Planck Spectrum")
-pk.set_ylabel("Spectral radiance / Wm^-2")
-pk.set_xlabel("Wavelength / nm")
 pk.set_xlim([0,2500])
 pk.set_ylim(bottom=0)
+pk.legend()
 
+# part 2: Einstein
 fig2 = plt.figure()
 es = fig2.add_subplot()
+es.set_title('Einstein Model of Solid Heat Capacity')
+es.set_xlabel('Temperature / K')
+es.set_ylabel('Molar Heat Capacity / Jmol^-1K^-1')
+
 
 R = 8.314
 fE = {"Au": 0.2855e13,
@@ -57,13 +60,12 @@ for element in fE:
         try:
             term = ((math.exp(x)-1)**2) 
         except OverflowError:
-            break
+            continue
         C = 3*R*(math.exp(x)*x**2)/term
         C_data.append(C)
         T_data.append(T)
-    if element == 'C':
-        print(C_data)
     es.plot(T_data, C_data, label = element)
 
 es.legend()
+
 plt.show()
