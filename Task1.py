@@ -48,7 +48,7 @@ def random_walk(N, s, dim, axes):
         axes.plot(history_x[-1], history_y[-1], 'kx')
         axes.plot(0, 0, 'k.')
 
-walks(10, 1000, 1, 3)
+walks(10, 10000, 1, 3)
 
 plt.grid()
 plt.show() 
