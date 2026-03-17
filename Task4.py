@@ -6,27 +6,17 @@ import matplotlib.pyplot as plt
 h = 6.62607015e-34
 e = 1.602176620898e-19
 
-# Source of work functions: http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html
-metals = {"Al":4.08, # EXTENSION: make elements selectable to reduce visual overload
-    "Be": 5.0,
-    #"Cd": 4.07,
-    "Ca": 2.9,
-    #"C": 4.81,
-    "Cs": 2.1,
-    #"Co": 5.0,
-    "Cu": 4.7,
-    "Au": 5.1,
-    "Fe": 4.5,
-    "Pb": 4.14,
-    "Mg": 3.68,
-    #"Hg": 4.5,
-    #"Ni": 5.01,
-    "K": 2.29,
-    "Pt": 6.35,
-    #"Se": 5.11,
-    "U": 3.6,
-    "Zn": 4.3}
-
+# Source of extra work functions: http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html
+metals = {#"Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "Co": 5.0, "Cu": 4.7, "Au": 5.1, "Fe": 4.5, "Pb": 4.14, "Mg": 3.68, "Hg": 4.5, "Ni": 5.01, "K": 2.29, "Pt": 6.35, "Se": 5.11, "U": 3.6, "Zn": 4.3
+          "Ag":4.3, # EXTENSION: make elements selectable to reduce visual overload
+          "Al":4.3,
+          "Au":5.1,
+          "Cu":4.7,
+          "Sn":4.4,
+          "Pb":4.3,
+          "W":4.5,
+          "Ni":4.6,
+          "Na":2.4}
 fig = plt.figure()
 ax = fig.add_subplot() 
 ax.set_title('Photoelectron Stopping Voltage vs Photon Frequency')
