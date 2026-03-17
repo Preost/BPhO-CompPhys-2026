@@ -49,9 +49,7 @@ def stopping(metal):
 
 lines = [stopping(metal) for metal in metals]
 leg = ax.legend(fancybox = True)
-
 map_legend_to_ax = {}  
-
 pickradius = 5
 
 for legend_line, ax_line in zip(leg.get_lines(), lines):
@@ -72,5 +70,6 @@ fig.canvas.mpl_connect('pick_event', on_pick)
 
 ax.grid()
 ax.set_xlim(left = 0)
+ax.set_ylim(bottom = 0)
 
 plt.show()
