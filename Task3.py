@@ -29,8 +29,7 @@ for T in temps:
     i_data = []
     for w in range(10, 2500, 10):
         w_data.append(w)
-        i = ((2*h*c**2)/(w * 10**-9)**5) * (1/(math.exp(compound/((w * 10**-9)*T))-1))
-        i_data.append(i)
+        i_data.append(((2*h*c**2)/(w*1e-9)**5) * (1/(math.exp(compound/((w*1e-9)*T))-1))) # this is a factor of 3 off from French's but I can't see an error with it - was French wrong? or was it some sort of crude easter egg?
     pk.plot(w_data, i_data, label = f'{T}K')
 
 pk.set_xlim([0,2500])
