@@ -17,9 +17,12 @@ fE = {"Au": 0.2855e13,
       "Fe": 0.7893e13,
       "Si": 1.0832e13,
       "C": 3.7451e13}
+
 fig = plt.figure()
 ax = fig.add_subplot()
-
+ax.set_title('Einstein Model of Solid Heat Capacity')
+ax.set_xlabel('Temperature (K)')
+ax.set_ylabel('Molar Heat Capacity (Jmol-1K-1)')
 def einstein(element):
     T_data = []
     C_data = []
@@ -28,16 +31,13 @@ def einstein(element):
         try:
             term = ((math.exp(x)-1)**2) 
         except OverflowError:
-            break
+            continue
         C = 3*R*(math.exp(x)*x**2)/term
         C_data.append(C)
         T_data.append(T)
-    if element == 'C':
-        print(C_data)
     ax.plot(T_data, C_data, label = element)
 
 for element in fE:
     einstein(element)
 ax.legend()
-
 plt.show()
