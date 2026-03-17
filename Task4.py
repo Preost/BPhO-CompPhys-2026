@@ -36,17 +36,23 @@ def stopping(metal):
             f_data.append(f*1e13)
             v_data.append(v)
         else: 
+            """
             f_data.append(f*1e13)
             v_data.append(v)
             max_i = len(f_data)-1
-            #ext_f_data.append(f*1e13)
-            #ext_v_data.append(v)
+            """
+            ext_f_data.append(f*1e13)
+            ext_v_data.append(v)
+    #p = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
+    #ax.plot(ext_f_data, ext_v_data, ls = '--', color = p[0].get_color())
     (line, ) = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
     return line
-    #(line1, line2) = ax.plot(f_data[max_i:],v_data[max_i:], '-', f_data[:max_i], v_data[:max_i], '--', label = f'{metal}')
-    #return line1, line2
-    #ax.plot(ext_f_data, ext_v_data, ls = '--', color = p[0].get_color())
-
+    
+"""
+stopping('Cu')
+stopping('Au')
+#ax.legend()
+"""
 lines = [stopping(metal) for metal in metals]
 leg = ax.legend(fancybox = True)
 map_legend_to_ax = {}  
