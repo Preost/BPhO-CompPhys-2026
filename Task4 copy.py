@@ -45,7 +45,6 @@ def stopping(metal):
     ext_lines[metal] = p2
 
 for i in metals:
-    print(i)
     stopping(i)
 def callback(metal):
     ln1 = lines[metal]
@@ -58,10 +57,7 @@ def callback(metal):
 check = CheckButtons(ax=ax, labels = metals.keys(), actives = [l.get_visible() for l in lines.values()])
 check.on_clicked(callback)
 
-"""
-for metal in metals:
-    stopping(metal)
-    """
+
 ax.legend()
 ax.grid()
 ax.set_xlim(left = 0)
