@@ -33,9 +33,8 @@ for i in metals:
         else: v_data.append(0)
     ax.plot(f_data, v_data, label = f'{i}: {metals[i]}eV')
 
-
 ax.legend()
 ax.grid()
 ax.set_xlim(left = 0)
-ax.set_ylim(bottom = 0)
+
 plt.show()
