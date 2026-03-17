@@ -18,47 +18,58 @@ metals = {#"Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "C
           "W":4.5,
           "Ni":4.6,
           "Na":2.4}
-fig = plt.figure()
-ax = fig.add_subplot() 
+
+fig, ax = plt.subplots()
 ax.set_title('Photoelectron Stopping Voltage vs Photon Frequency')
 ax.set_xlabel('Photon Frequency / Hz')
 ax.set_ylabel('Photoelectron Stopping Voltage / V')
 
-lines = {}
-ext_lines = {}
 def stopping(metal):
     f_data = []
     v_data = []
     ext_f_data = []
     ext_v_data = []
+    max_i = -1
     for f in range(1,250):
         v = h*f*1e13/e - metals[metal]
         if f*1e13 > (metals[metal]*e/h): #equivalent to if v>0
             f_data.append(f*1e13)
             v_data.append(v)
         else: 
-            ext_f_data.append(f*1e13)
-            ext_v_data.append(v)
-    p1 = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
-    p2 = ax.plot(ext_f_data, ext_v_data, ls = '--', color = p1[0].get_color())
-    lines[metal] = p1
-    ext_lines[metal] = p2
+            f_data.append(f*1e13)
+            v_data.append(v)
+            max_i = len(f_data)-1
+            #ext_f_data.append(f*1e13)
+            #ext_v_data.append(v)
+    (line, ) = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
+    return line
+    #(line1, line2) = ax.plot(f_data[max_i:],v_data[max_i:], '-', f_data[:max_i], v_data[:max_i], '--', label = f'{metal}')
+    #return line1, line2
+    #ax.plot(ext_f_data, ext_v_data, ls = '--', color = p[0].get_color())
 
-for i in metals:
-    stopping(i)
-def callback(metal):
-    ln1 = lines[metal]
-    ln1.set_visible(not ln1.get_visible())
-    ln2 = ext_lines[metal]
-    ln2.set_visible(not ln2.get_visible())
-    ln1.figure.canvas.draw_idle()
-    ln2.figure.canvas.draw_idle()
+lines = [stopping(metal) for metal in metals]
+leg = ax.legend(fancybox = True)
 
-check = CheckButtons(ax=ax, labels = metals.keys(), actives = [l.get_visible() for l in lines.values()])
-check.on_clicked(callback)
+map_legend_to_ax = {}  
 
+pickradius = 5
 
-ax.legend()
+for legend_line, ax_line in zip(leg.get_lines(), lines):
+    legend_line.set_picker(pickradius)
+    map_legend_to_ax[legend_line] = ax_line
+
+def on_pick(event):
+    legend_line = event.artist
+    if legend_line not in map_legend_to_ax:
+        return
+    ax_line = map_legend_to_ax[legend_line]
+    visible = not ax_line.get_visible()
+    ax_line.set_visible(visible)
+    legend_line.set_alpha(1.0 if visible else 0.2)
+    fig.canvas.draw()
+
+fig.canvas.mpl_connect('pick_event', on_pick)    
+
 ax.grid()
 ax.set_xlim(left = 0)
 
