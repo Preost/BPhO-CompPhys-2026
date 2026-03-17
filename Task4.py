@@ -19,8 +19,10 @@ def stopping(W):
         v_data.append(v)
         f += 0.01
     print(f_data, v_data)
-    ax.plot(f_data, v_data, label = 'f{W}eV')
+    ax.plot(f_data, v_data, label = f'{W}eV')
 
 stopping(4.7)
-
+ax.legend()
+ax.grid()
+ax.set_xlim(left = 0)
 plt.show()
