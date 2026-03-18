@@ -45,8 +45,10 @@ def stopping(metal):
             ext_v_data.append(v)
     #p = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
     #ax.plot(ext_f_data, ext_v_data, ls = '--', color = p[0].get_color())
-    (line, ) = ax.plot(f_data, v_data, label = f'{metal}: {metals[metal]}eV')
-    return line
+    (line1, ) = ax.plot(f_data, v_data , '-', label = f'{metal}: {metals[metal]}eV')#,ext_f_data, ext_v_data, '--')
+    (line2, ) = ax.plot(ext_f_data, ext_v_data, '--', color = line1.get_color())
+    #line1.set_label(f'{metal}: {metals[metal]}eV')
+    return line1, line2
     
 """
 stopping('Cu')
@@ -69,14 +71,16 @@ def on_pick(event):
     if legend_line not in map_legend_to_ax:
         return
     ax_line = map_legend_to_ax[legend_line]
-    visible = not ax_line.get_visible()
-    ax_line.set_visible(visible)
-    legend_line.set_alpha(1.0 if visible else 0.2)
+    visible0 = not ax_line[0].get_visible()
+    ax_line[0].set_visible(visible0)
+    visible1 = not ax_line[1].get_visible()
+    ax_line[1].set_visible(visible0)
+    legend_line.set_alpha(1.0 if visible0 else 0.2)
     fig.canvas.draw()
 
 fig.canvas.mpl_connect('pick_event', on_pick)    
 
 ax.grid()
-ax.set_xlim(left = 0)
+ax.set_xlim([0,2.5e15])
 
 plt.show()
