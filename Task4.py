@@ -7,17 +7,9 @@ from matplotlib.widgets import CheckButtons
 h = 6.62607015e-34
 e = 1.602176620898e-19
 
-# Source of extra work functions: http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html
-metals = {#"Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "Co": 5.0, "Cu": 4.7, "Au": 5.1, "Fe": 4.5, "Pb": 4.14, "Mg": 3.68, "Hg": 4.5, "Ni": 5.01, "K": 2.29, "Pt": 6.35, "Se": 5.11, "U": 3.6, "Zn": 4.3
-          "Ag":4.3, # DONE: make elements selectable to reduce visual overload
-          "Al":4.3,
-          "Au":5.1,
-          "Cu":4.7,
-          "Sn":4.4,
-          "Pb":4.3,
-          "W":4.5,
-          "Ni":4.6,
-          "Na":2.4}
+metals = { # Source of extra work functions: http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html
+    "Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "Co": 5.0, "Cu": 4.7, "Au": 5.1, "Fe": 4.5, "Pb": 4.14, "Mg": 3.68, "Hg": 4.5, "Ni": 5.01, "K": 2.29, "Pt": 6.35, "Se": 5.11, "U": 3.6, "Zn": 4.3}
+    # "Ag":4.3, "Al":4.3, "Au":5.1, "Cu":4.7, "Sn":4.4, "Pb":4.3, "W":4.5, "Ni":4.6, "Na":2.4} #these ones from the powerpoint. nb Ag Al and Pb clash.
 
 fig, ax = plt.subplots()
 ax.set_title('Photoelectron Stopping Voltage vs Photon Frequency')
@@ -32,7 +24,7 @@ def stopping(metal):
     max_i = -1
     for f in range(1,250):
         v = h*f*1e13/e - metals[metal]
-        if f*1e13 > (metals[metal]*e/h): #equivalent to if v>0
+        if v>0: #equivalent to if v>0 f*1e13 > (metals[metal]*e/h)
             f_data.append(f*1e13)
             v_data.append(v)
         else: 
@@ -57,9 +49,7 @@ stopping('Au')
 """
 lines = [stopping(metal) for metal in metals]
 leg = ax.legend(fancybox = True)
-
 map_legend_to_ax = {}  
-
 pickradius = 5
 
 for legend_line, ax_line in zip(leg.get_lines(), lines):
@@ -81,6 +71,6 @@ def on_pick(event):
 fig.canvas.mpl_connect('pick_event', on_pick)    
 
 ax.grid()
-ax.set_xlim([0,2.5e15])
+ax.set_xlim([0, 2.5e15])
 
 plt.show()
