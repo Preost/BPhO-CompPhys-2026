@@ -42,11 +42,6 @@ def stopping(metal):
     #line1.set_label(f'{metal}: {metals[metal]}eV')
     return line1, line2
     
-"""
-stopping('Cu')
-stopping('Au')
-#ax.legend()
-"""
 lines = [stopping(metal) for metal in metals]
 leg = ax.legend(fancybox = True)
 map_legend_to_ax = {}  
