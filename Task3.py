@@ -16,10 +16,10 @@ compound = h*c/kB
 
 # PART 1: Planck Spectrum --------------------
 
-fig = plt.figure(figsize = (10,4))
+fig = plt.figure(figsize = (9,4), layout = "constrained")
 pk = fig.add_subplot(121)
 pk.set_title("Planck Spectrum")
-pk.set_ylabel("Spectral radiance / Wm^-2")
+pk.set_ylabel("Spectral radiance / Wm⁻²")
 pk.set_xlabel("Wavelength / nm")
 
 temps = [3000,4000,5000,6000]
@@ -41,7 +41,7 @@ pk.legend()
 es = fig.add_subplot(122)
 es.set_title('Einstein Model of Solid Heat Capacity')
 es.set_xlabel('Temperature / K')
-es.set_ylabel('Molar Heat Capacity / Jmol^-1K^-1')
+es.set_ylabel('Molar Heat Capacity / Jmol⁻¹K⁻¹')
 
 R = 8.314
 fE = {"Au": 0.2855e13,

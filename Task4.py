@@ -30,7 +30,7 @@ def stopping(metal):
             ext_f_data.append(f*1e13)
             ext_v_data.append(v)
     (line1, ) = ax.plot(f_data, v_data , '-', label = f'{metal}: {metals[metal]}eV', visible = True)#,ext_f_data, ext_v_data, '--')
-    (line2, ) = ax.plot(ext_f_data, ext_v_data, '--', color = line1.get_color(), visible = True) # set these to True cause lines were all hidden by default for me.
+    (line2, ) = ax.plot(ext_f_data, ext_v_data, '--', color = line1.get_color(), visible = True) 
     return line1, line2
     
 lines = [stopping(metal) for metal in metals]
@@ -58,5 +58,5 @@ fig.canvas.mpl_connect('pick_event', on_pick)
 
 ax.grid()
 ax.set_xlim([0, 2.5e15])
-# fig.legend(loc = "outside center left")
+
 plt.show()
