@@ -29,8 +29,8 @@ def stopping(metal):
         else: 
             ext_f_data.append(f*1e13)
             ext_v_data.append(v)
-    (line1, ) = ax.plot(f_data, v_data , '-', label = f'{metal}: {metals[metal]}eV', visible = False)#,ext_f_data, ext_v_data, '--')
-    (line2, ) = ax.plot(ext_f_data, ext_v_data, '--', color = line1.get_color(), visible = False)
+    (line1, ) = ax.plot(f_data, v_data , '-', label = f'{metal}: {metals[metal]}eV', visible = True)#,ext_f_data, ext_v_data, '--')
+    (line2, ) = ax.plot(ext_f_data, ext_v_data, '--', color = line1.get_color(), visible = True) # set these to True cause lines were all hidden by default for me.
     return line1, line2
     
 lines = [stopping(metal) for metal in metals]

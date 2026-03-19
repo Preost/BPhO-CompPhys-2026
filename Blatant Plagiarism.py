@@ -5,8 +5,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 from matplotlib import animation
-from collision import Particle, Simulation '''R: right wtf is this - won't import for me'''
-
+from collision import Particle, Simulation 
+'''R: right wtf is this - won't import for me'''
 class PeriodicParticle(Particle):
     def overlaps(self, other):
         """Does the circle of this Particle overlap that of other?"""

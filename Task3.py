@@ -16,8 +16,8 @@ compound = h*c/kB
 
 # part 1: Planck spectrum
 
-fig = plt.figure()
-pk = fig.add_subplot()
+fig = plt.figure(figsize = (10,4))
+pk = fig.add_subplot(121)
 pk.set_title("Planck Spectrum")
 pk.set_ylabel("Spectral radiance / Wm^-2")
 pk.set_xlabel("Wavelength / nm")
@@ -38,8 +38,7 @@ pk.legend()
 
 # part 2: Einstein
 
-fig2 = plt.figure()
-es = fig2.add_subplot()
+es = fig.add_subplot(122)
 es.set_title('Einstein Model of Solid Heat Capacity')
 es.set_xlabel('Temperature / K')
 es.set_ylabel('Molar Heat Capacity / Jmol^-1K^-1')
