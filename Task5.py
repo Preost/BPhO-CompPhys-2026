@@ -11,16 +11,24 @@ me = 9.1093837e-31
 e = 1.60e-19
 
 fig, ax = plt.subplots()
+
 w_data = []
 E_data = []
 for m in range (1, 6):
+    m_w_data = []
+    m_E_data = []
     n = m+1
-    while n < 9:
+    while n < 15:
         w = (8*e0**2 * h**3 * c)/(me * e**4) * (m**-2 - n**-2)**-1
         w_data.append(w)
+        m_w_data.append(w)
         E = 13.6/(n**2)
+        E = (me * e**4)/(e*e0**2 * h**2) * (1/n**2)
         E_data.append(E)
+        m_E_data.append(E)
         n += 1
-ax.scatter(w_data, E_data)
+    ax.scatter(m_w_data, m_E_data, marker = "x")
+for w in w_data:
+    ax.axvline(x=w, linestyle = '--', linewidth = 0.5)
 
 plt.show()
