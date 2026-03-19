@@ -14,7 +14,7 @@ c = 299792458
 kB = 1.380649e-23
 compound = h*c/kB
 
-# part 1: Planck spectrum
+# PART 1: Planck Spectrum --------------------
 
 fig = plt.figure(figsize = (10,4))
 pk = fig.add_subplot(121)
@@ -36,7 +36,7 @@ pk.set_xlim([0,2500])
 pk.set_ylim(bottom=0)
 pk.legend()
 
-# part 2: Einstein
+# PART 2: Einstein ------------------------------
 
 es = fig.add_subplot(122)
 es.set_title('Einstein Model of Solid Heat Capacity')
@@ -55,7 +55,7 @@ fE = {"Au": 0.2855e13,
 for element in fE:
     T_data = []
     C_data = []
-    for T in range(5, 800, 5):
+    for T in range(5, 900, 5):
         x = (h*fE[element])/(kB*T)
         try:
             term = ((math.exp(x)-1)**2) 
@@ -66,6 +66,10 @@ for element in fE:
         T_data.append(T)
     es.plot(T_data, C_data, label = element)
 
+es.plot([0,1000],[25,25], "0.8")
+
+es.set_xlim([0,800])
+es.set_ylim(bottom=0)
 es.legend()
 
 plt.show()
