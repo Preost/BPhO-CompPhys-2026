@@ -52,6 +52,8 @@ fE = {"Au": 0.2855e13,
       "Si": 1.0832e13,
       "C": 3.7451e13}
 
+es.plot([0,1000],[25,25], "0.8", linestyle="--")
+
 for element in fE:
     T_data = []
     C_data = []
@@ -65,8 +67,6 @@ for element in fE:
         C_data.append(C)
         T_data.append(T)
     es.plot(T_data, C_data, label = element)
-
-es.plot([0,1000],[25,25], "0.8")
 
 es.set_xlim([0,800])
 es.set_ylim(bottom=0)
