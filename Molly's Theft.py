@@ -1,4 +1,6 @@
 import math
+import random
+import numpy as np
 def Brownian():
     N = 1000
     T = 373
@@ -17,3 +19,20 @@ def Brownian():
     V = V/1000
     dt = 0.01*Kn*r/v
 
+    stopstop = 0
+    while stopstop==0:
+        X = 0.5*a
+        Y = 0.5*a
+        theta = math.pi * random.uniform(0, 6.283185307179586)
+        Vx = V * math.cos(theta)
+        Vy = V * math.sin(theta)
+        x = np.zeros(N)
+        y = np.zeros(N)
+        for n in range (1, N):
+            d = 0
+            while d < (r+R):
+                x[n] = r + random.uniform(0,1) * (a-2*r)
+                y[n] = r + random.uniform(0,1) * (a-2*r)
+        for n in range(1, N):
+            print('hi')
+Brownian()
