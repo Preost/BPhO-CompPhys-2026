@@ -11,7 +11,7 @@ metals = { # Source of extra work functions: http://hyperphysics.phy-astr.gsu.ed
     "Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "Co": 5.0, "Cu": 4.7, "Au": 5.1, "Fe": 4.5, "Pb": 4.14, "Mg": 3.68, "Hg": 4.5, "Ni": 5.01, "K": 2.29, "Pt": 6.35, "Se": 5.11, "U": 3.6, "Zn": 4.3}
     # "Ag":4.3,, "Au":5.1, "Cu":4.7, "Sn":4.4, "Pb":4.3, "W":4.5, "Ni":4.6, "Na":2.4} #these ones from the powerpoint. nb Ag Al and Pb clash.
 
-fig, ax = plt.subplots()
+fig, ax = plt.subplots(figsize = (8,5), layout="constrained")
 ax.set_title('Photoelectron Stopping Voltage vs Photon Frequency')
 ax.set_xlabel('Photon Frequency / Hz')
 ax.set_ylabel('Photoelectron Stopping Voltage / V')
@@ -21,7 +21,7 @@ def stopping(metal):
     v_data = []
     ext_f_data = []
     ext_v_data = []
-    for f in range(1,250):
+    for f in range(0,260):
         v = h*f*1e13/e - metals[metal]
         if v>0: #equivalent to if v>0 f*1e13 > (metals[metal]*e/h)
             f_data.append(f*1e13)
@@ -34,7 +34,7 @@ def stopping(metal):
     return line1, line2
     
 lines = [stopping(metal) for metal in metals]
-leg = ax.legend(fancybox = True)
+leg = fig.legend(fancybox = True, title="Click line to hide", loc="outside center right")
 map_legend_to_ax = {}  
 pickradius = 5
 
@@ -58,5 +58,5 @@ fig.canvas.mpl_connect('pick_event', on_pick)
 
 ax.grid()
 ax.set_xlim([0, 2.5e15])
-
+# fig.legend(loc = "outside center left")
 plt.show()
