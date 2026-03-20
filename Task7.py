@@ -22,6 +22,7 @@ fit_line = np.polyfit(quantum_n, En_data, deg=3)
 i_data = []
 i_fit_data = []
 i=0
+#This doesn't work but I know how to fix it
 while i<5:
     i_data.append(i)
     i_fit = 0
