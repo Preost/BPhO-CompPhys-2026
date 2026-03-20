@@ -17,7 +17,6 @@ E_data = []
 for m in range (1, 6):
     m_w_data = []
     m_E_data = []
-    n = m+1
     for n in range(m+1,50):
         #w = (8*e0**2 * h**3 * c)/(me * e**4) * (m**-2 - n**-2)**-1
         w = Rh**-1 *(m**-2 - n**-2)**-1
