@@ -6,11 +6,12 @@
 
 import matplotlib.pyplot as plt
 import math
-import numpy as np
+import numpy as np 
+import matplotlib.ticker as tck
 
 h_bar = 6.582119569e-16
 m = 9.1904e-31
-a = 1 #?
+a=0.1316204 #reverse engineered from ppt but seems very large?
 quantum_n = [0, 1, 2, 3, 4]
 En_data = []
 fig, ax = plt.subplots()
@@ -31,5 +32,10 @@ while i<4.1:
     i_fit_data.append(point)
     i+=0.1
 ax.plot(i_data, i_fit_data, ls = '--')
+ax.grid()
+ax.xaxis.set_major_locator(tck.MultipleLocator())
+ax.set_xlabel('Quantum Number')
+ax.set_ylabel('Energy (eV)')
+ax.set_title(f'Particle in a Box Energy \n m={m}kg a={a}m') #what units for a? assuming m
 
 plt.show()
