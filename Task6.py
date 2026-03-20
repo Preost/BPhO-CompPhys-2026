@@ -16,28 +16,37 @@ init_V = 3000 # TODO: range this 1000 to 5000 with slider
 h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
-l = h*(2*me*e*init_V)**-.5
+
 
 # plt.style.use("dark_background")
-fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, layout='constrained')
+fig = plt.figure(layout='constrained')
+ax = fig.subplots(subplot_kw={'projection': 'polar'})
+#fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, layout='constrained')
 # sin(phi/2) = nh/(2d √(2meV) < 1
+def rings(V):
+    l = h*(2*me*e*V)**-.5
+    for n in range(1,10): #set a proper case here
+        for d in ds:
+            if n*l/(2*d) < 1:
+                phi = 2*np.arcsin(n*l/(2*d)) 
+                x = r*np.sin(2*phi)
+                if x > 0:
+                    # print(phi,x)
+                    ax.plot(np.arange(0,2*np.pi,0.01),[1000*x for i in range(629)],color="#20EE29")
+rings(init_V)
+def update(val):
+    rings(val)
+    fig.canvas.draw_idle()
 
-for n in range(1,10): #set a proper case here
-    for d in ds:
-        if n*l/(2*d) < 1:
-            phi = 2*np.arcsin(n*l/(2*d)) 
-            x = r*np.sin(2*phi)
-            if x > 0:
-                # print(phi,x)
-                ax.plot(np.arange(0,2*np.pi,0.01),[1000*x for i in range(629)],color="#20EE29")
-
-# freq_slider = Slider(         # TODO: implement slider!
-#     label='Accelerating Voltage /V',
-#     ax=ax,
-#     valmin=1000,
-#     valmax=5000,
-#     valinit=init_V,
-# )
+ax2 = fig.add_axes([0.1, 0.25, 0.0225, 0.63])
+freq_slider = Slider(         # TODO: implement slider!
+     label='Accelerating Voltage /V',
+     ax=ax2,
+     valmin=1000,
+     valmax=5000,
+     valinit=init_V,
+     orientation = 'vertical')
+freq_slider.on_changed(update)
 
 ax.set_rticks([80])  # Fewer radial ticks
 ax.set_xticks([])
