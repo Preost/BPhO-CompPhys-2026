@@ -4,7 +4,7 @@
 ### First few (basic) problems before ALs
     - Task 5
     - Task 6
-    - Task 7
+    - Task 7- (M- I'm trying it, feel free to edit)
     - Task 8
     - Task 9
     - Task 10
@@ -14,4 +14,4 @@
     - **Task 2 _(the dreaded animation)_**
     - Animate Task 4?
     - Write a paper
-    - Make it all interactive (using this? https://github.com/Textualize/textual)
+    - Make it all interactive (using this? https://github.com/Textualize/textual) (M- ooh yes good find)
