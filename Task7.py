@@ -6,6 +6,7 @@
 
 import matplotlib.pyplot as plt
 import math
+import cmath
 import numpy as np 
 import matplotlib.ticker as tck
 
@@ -13,9 +14,10 @@ h_bar = 6.582119569e-16
 m = 9.1904e-31
 a=0.1316204 #reverse engineered from ppt but seems very large?
 
-quantum_n = [1, 2, 3, 4]
+quantum_n = [1, 2, 3]
 En_data = []
-fig = plt.figure()
+fig = plt.figure(figsize=(10,5))
+
 energy = fig.add_subplot(121)
 for n in quantum_n:
     En = ((h_bar**2) * (math.pi)**2 * (n**2))/(2*m*(a**2))
@@ -44,14 +46,20 @@ energy.grid()
 
 prob = fig.add_subplot(122)
 x = 0
-x_data = []
-p_data = []
+
 a2 = 0.5
 n2 = 1
-for n in range(1,4):
+t=1
+j_term = -1j
+for n in quantum_n:
+    x=0
+    x_data = []
+    p_data = []
     while x<a2:
         x_data.append(x)
-        math.sin((n))
-        x+=0.01
-     
+        efactor = (j_term * En_data[n-1] * t)/h_bar
+        p = (2/a)**0.5 * cmath.exp(efactor) *  math.sin((n*math.pi*x)/a)
+        p_data.append((abs(p))**2)
+        x+=0.001
+    prob.plot(x_data, p_data)    
 plt.show()
