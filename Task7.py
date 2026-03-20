@@ -12,13 +12,15 @@ import matplotlib.ticker as tck
 h_bar = 6.582119569e-16
 m = 9.1904e-31
 a=0.1316204 #reverse engineered from ppt but seems very large?
-quantum_n = [0, 1, 2, 3, 4]
+
+quantum_n = [1, 2, 3, 4]
 En_data = []
-fig, ax = plt.subplots()
+fig = plt.figure()
+energy = fig.add_subplot(121)
 for n in quantum_n:
     En = ((h_bar**2) * (math.pi)**2 * (n**2))/(2*m*(a**2))
     En_data.append(En)
-ax.scatter(quantum_n, En_data, marker = 'x')
+energy.scatter(quantum_n, En_data, marker = 'x')
 p = np.polyfit(quantum_n, En_data, deg=3)
 i_data = []
 i_fit_data = []
@@ -31,11 +33,25 @@ while i<4.1:
     point += p[3]
     i_fit_data.append(point)
     i+=0.1
-ax.plot(i_data, i_fit_data, ls = '--')
-ax.grid()
-ax.xaxis.set_major_locator(tck.MultipleLocator())
-ax.set_xlabel('Quantum Number')
-ax.set_ylabel('Energy (eV)')
-ax.set_title(f'Particle in a Box Energy \n m={m}kg a={a}m') #what units for a? assuming m
+energy.plot(i_data, i_fit_data, ls = '--')
+energy.xaxis.set_major_locator(tck.MultipleLocator())
+energy.set_xlabel('Quantum Number')
+energy.set_ylabel('Energy (eV)')
+energy.set_title(f'Particle in a Box Energy \n m={m}kg a={a}Å') #assuming unit for a is angstroms?
+energy.set_xlim(left= 0)
+energy.set_ylim(bottom = 0)
+energy.grid()
 
+prob = fig.add_subplot(122)
+x = 0
+x_data = []
+p_data = []
+a2 = 0.5
+n2 = 1
+for n in range(1,4):
+    while x<a2:
+        x_data.append(x)
+        math.sin((n))
+        x+=0.01
+     
 plt.show()
