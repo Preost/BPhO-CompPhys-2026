@@ -32,6 +32,10 @@ def random_walk(N, s, dim, axes):
             history_x.append(step_x + history_x[-1])
             history_y.append(step_y + history_y[-1]) 
             history_z.append(step_z + history_z[-1])
+        axes.plot(history_x, history_y, history_z)   
+        axes.plot(history_x[-1], history_y[-1], history_z[-1], 'kx')
+        axes.plot(0, 0, 0, 'k.')
+
     else:
         for i in range(0,N):
             theta = random.uniform(0, 6.283185307179586)
@@ -39,11 +43,6 @@ def random_walk(N, s, dim, axes):
             step_y = s * math.sin(theta)
             history_x.append(step_x + history_x[-1])
             history_y.append(step_y + history_y[-1]) 
-    if dim == 3:
-        axes.plot(history_x, history_y, history_z)   
-        axes.plot(history_x[-1], history_y[-1], history_z[-1], 'kx')
-        axes.plot(0, 0, 0, 'k.')
-    else:
         axes.plot(history_x, history_y)  
         axes.plot(history_x[-1], history_y[-1], 'kx')
         axes.plot(0, 0, 'k.')

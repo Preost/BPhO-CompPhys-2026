@@ -18,7 +18,7 @@ e = 1.60e-19
 me = 9.11e-31
 l = h*(2*me*e*init_V)**-.5
 
-plt.style.use("dark_background")
+# plt.style.use("dark_background")
 fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, layout='constrained')
 # sin(phi/2) = nh/(2d √(2meV) < 1
 
@@ -28,7 +28,7 @@ for n in range(1,10): #set a proper case here
             phi = 2*np.arcsin(n*l/(2*d)) 
             x = r*np.sin(2*phi)
             if x > 0:
-                print(phi,x)
+                # print(phi,x)
                 ax.plot(np.arange(0,2*np.pi,0.01),[1000*x for i in range(629)],color="#20EE29")
 
 # freq_slider = Slider(         # TODO: implement slider!
@@ -42,5 +42,5 @@ for n in range(1,10): #set a proper case here
 ax.set_rticks([80])  # Fewer radial ticks
 ax.set_xticks([])
 # ax.set_yticks([])
-ax.grid(True,color="1")
+ax.grid(True,color="red")
 plt.show()
