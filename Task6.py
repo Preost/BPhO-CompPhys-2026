@@ -8,25 +8,39 @@ where ring radius is x=rsin(2phi) and spherical glass diffraction tube radius is
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+from matplotlib.widgets import Slider
 
 r=65e-3
-d = 0.123e-9
-V = 1000 # TODO: range this to 5000 with slider
+ds = [0.123e-9, 0.213e-9]
+init_V = 3000 # TODO: range this 1000 to 5000 with slider
 h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
+l = h*(2*me*e*init_V)**-.5
 
-fig, ax = plt.subplots()
+plt.style.use("dark_background")
+fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, layout='constrained')
 # sin(phi/2) = nh/(2d √(2meV) < 1
 
-l = h*(2*me*e*V)**-.5
-for n in range(1,7):# TODO: set a proper case here
-    phi = 2*np.arcsin(n*l/(2*d)) 
-    x = r*np.sin(2*phi)
-    print(phi,x)
-    ax.add_artist(patches.Circle((0,0),x,fill=False))
+for n in range(1,10): #set a proper case here
+    for d in ds:
+        if n*l/(2*d) < 1:
+            phi = 2*np.arcsin(n*l/(2*d)) 
+            x = r*np.sin(2*phi)
+            if x > 0:
+                print(phi,x)
+                ax.plot(np.arange(0,2*np.pi,0.01),[1000*x for i in range(629)],color="#20EE29")
 
-ax.set_aspect(1)
-ax.set_xlim(-0.2,0.2)
-ax.set_ylim(-0.2,0.2)
+# freq_slider = Slider(         # TODO: implement slider!
+#     label='Accelerating Voltage /V',
+#     ax=ax,
+#     valmin=1000,
+#     valmax=5000,
+#     valinit=init_V,
+# )
+
+ax.set_rticks([80])  # Fewer radial ticks
+ax.set_xticks([])
+# ax.set_yticks([])
+ax.grid(True,color="1")
 plt.show()
