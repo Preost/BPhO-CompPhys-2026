@@ -17,20 +17,19 @@ fig, ax = plt.subplots()
 for n in quantum_n:
     En = ((h_bar**2) * (math.pi)**2 * (n**2))/(2*m*(a**2))
     En_data.append(En)
-ax.plot(quantum_n, En_data)
-fit_line = np.polyfit(quantum_n, En_data, deg=3)
+ax.scatter(quantum_n, En_data, marker = 'x')
+p = np.polyfit(quantum_n, En_data, deg=3)
 i_data = []
 i_fit_data = []
 i=0
-#This doesn't work but I know how to fix it
-while i<5:
+while i<4.1:
     i_data.append(i)
-    i_fit = 0
-    for p in range(0, len(fit_line)):
-        i_fit += (i**p)*fit_line[p]
-    i_fit_data.append(i_fit)
+    point = 0
+    for term in range(0, 3):
+        point += p[term]*i**(3-term)
+    point += p[3]
+    i_fit_data.append(point)
     i+=0.1
-ax.plot(i_data, i_fit_data)
+ax.plot(i_data, i_fit_data, ls = '--')
 
-print(fit_line)
 plt.show()
