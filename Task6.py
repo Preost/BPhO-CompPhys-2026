@@ -35,6 +35,11 @@ def rings(V):
                     ax.plot(np.arange(0,2*np.pi,0.01),[1000*x for i in range(629)],color="#20EE29")
 rings(init_V)
 def update(val):
+    ax.clear()
+    ax.set_rticks([80])  # Fewer radial ticks
+    ax.set_xticks([])
+# ax.set_yticks([])
+    ax.grid(True,color="red")
     rings(val)
     fig.canvas.draw_idle()
 
