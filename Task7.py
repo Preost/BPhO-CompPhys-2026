@@ -62,4 +62,8 @@ for n in [1, 2, 3]:
         x+=0.001
     prob.plot(x_data, p_data, label=f'n={n}')    
 prob.legend()
+prob.grid()
+prob.set_xlim(left = 0)
+prob.set_ylim(bottom = 0)
 plt.show()
+
