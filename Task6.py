@@ -7,8 +7,6 @@ where ring radius is x=rsin(2phi) and spherical glass diffraction tube radius is
 
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-import matplotlib.colors as mcolors
 from matplotlib.widgets import Slider
 
 r=65e-3
@@ -18,17 +16,13 @@ h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
 
+fig,ax = plt.subplots(subplot_kw={"projection": "polar"}layout="constrained")
 
-fig = plt.figure(layout='constrained')
-ax = fig.subplots(subplot_kw={'projection': 'polar'})
-
-#fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, layout='constrained')
-# sin(phi/2) = nh/(2d √(2meV) < 1
 def rings(V):
     l = h*(2*me*e*V)**-.5
     for n in range(1,10): #set a proper case here
         for i,d in enumerate(ds):
-            if n*l/(2*d) < 1:
+            if n*l/(2*d) < 1: # sin(phi/2) = nh/(2d √(2meV) < 1
                 phi = 2*np.arcsin(n*l/(2*d)) 
                 x = r*np.sin(2*phi)
                 if x > 0:
