@@ -14,7 +14,7 @@ h_bar = 6.582119569e-16
 m = 9.1904e-31
 a=0.1316204 #reverse engineered from ppt but seems very large?
 
-quantum_n = [1, 2, 3]
+quantum_n = [1, 2, 3, 4]
 En_data = []
 fig = plt.figure(figsize=(10,5))
 
@@ -45,21 +45,21 @@ energy.set_ylim(bottom = 0)
 energy.grid()
 
 prob = fig.add_subplot(122)
-x = 0
 
 a2 = 0.5
 n2 = 1
 t=1
 j_term = -1j
-for n in quantum_n:
+for n in [1, 2, 3]:
     x=0
     x_data = []
     p_data = []
     while x<a2:
         x_data.append(x)
         efactor = (j_term * En_data[n-1] * t)/h_bar
-        p = (2/a)**0.5 * cmath.exp(efactor) *  math.sin((n*math.pi*x)/a)
+        p = (2/a2)**0.5 * cmath.exp(efactor) *  math.sin((n*math.pi*x)/a2)
         p_data.append((abs(p))**2)
         x+=0.001
-    prob.plot(x_data, p_data)    
+    prob.plot(x_data, p_data, label=f'n={n}')    
+prob.legend()
 plt.show()
