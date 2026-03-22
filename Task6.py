@@ -16,7 +16,7 @@ h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
 
-fig,ax = plt.subplots(subplot_kw={"projection": "polar"}layout="constrained")
+fig,ax = plt.subplots(subplot_kw={"projection": "polar"}, layout="constrained")
 
 def rings(V):
     l = h*(2*me*e*V)**-.5
