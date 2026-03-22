@@ -57,7 +57,8 @@ freq_slider = Slider(
     valmax=5000,
     valinit=init_V,
     orientation = 'vertical',
-    track_color='black')
+    track_color='black',
+    initcolor='white')
 
 freq_slider.ax.set_yticks([1000, 5000])
 freq_slider.ax.set_yticklabels(["1000", "5000"], color="0")
