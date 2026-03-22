@@ -48,7 +48,7 @@ def update(val):
     ax.plot([0, 0], [0, 65], color="white", linewidth=1.5)
     fig.canvas.draw_idle()
 
-ax2 = fig.add_axes([0.1, 0.25, 0.0225, 0.63])
+ax2 = fig.add_axes([0.1, 0.25, 0.0225, 0.63], axisbg = 'green')
 ax2.set_title("Acc PD /V", color="0", pad=10)
 freq_slider = Slider(
     label="",
@@ -56,7 +56,9 @@ freq_slider = Slider(
     valmin=1000,
     valmax=5000,
     valinit=init_V,
-    orientation = 'vertical')
+    orientation = 'vertical',
+    track_color='black')
+ax2.set_facecolor('green')
 
 freq_slider.ax.set_yticks([1000, 5000])
 freq_slider.ax.set_yticklabels(["1000", "5000"], color="0")
