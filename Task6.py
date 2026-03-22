@@ -29,8 +29,8 @@ def rings(V):
                     theta = np.linspace(0, 2*np.pi, 600)
                     # I_n = 1 / (n**1.2)
                     I_n = 1 / (1 + 0.5*(n-1))
-                    structure_factor = [1.0, 0.6][i]  # placeholder relative brightness of spacings - idk if we can find actual numbers for this but it'll do for now
-                    I = (0.2 + 0.8*I_n)*structure_factor
+                    # structure_factor = [1.0, 0.6][i]  # placeholder relative brightness of spacings - idk if we can find actual numbers for this but it'll do for now
+                    # I = (0.2 + 0.8*I_n)*structure_factor
                     I = 0.2 + 0.8*I_n   # keeps everything visible
                     ax.plot(theta, [1000*x]*len(theta), color=(0.4*I, 1.0*I, 0.3*I, 0.8))  # softer alpha contrast linewidth=2
 
@@ -61,7 +61,7 @@ freq_slider = Slider(
 
 freq_slider.ax.set_yticks([1000, 5000])
 freq_slider.ax.set_yticklabels(["1000", "5000"], color="0")
-freq_slider.poly.set_color('green')
+freq_slider.poly.set_color((0.3, 0.73, 0.22, 0.8))
 freq_slider.on_changed(update)
 
 ax.set_facecolor("black")
