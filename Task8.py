@@ -2,7 +2,6 @@
 '''Create a visual calculator of the classical and quantum mismatch
 probabilities for the detection of polarized entangled photons.'''
 
-#visual calculator? as in sth interactive? or just a visualisation? -R
 import math 
 import random
 import matplotlib.pyplot as plt
@@ -29,7 +28,7 @@ for x in range(0,10):
     else:
         mismatch +=1
 """
-fig = plt.figure()
+fig = plt.figure(layout="constrained")
 ax = fig.add_subplot(projection='3d')
 ax.set_xlabel('x')
 ax.set_ylabel('y')
@@ -63,5 +62,8 @@ def setarrows(angle, depth, colour):
     ax.plot(x2, y2, z2, color = colour)
 setarrows(math.pi/6, 0, 'blue')
 setarrows(math.pi/-6, 10, 'red')
+
 ax.view_init(elev = 45, azim = 45, roll = 0)
+ax.grid(False)
+
 plt.show()
