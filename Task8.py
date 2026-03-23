@@ -5,9 +5,11 @@ probabilities for the detection of polarized entangled photons.'''
 #visual calculator? as in sth interactive? or just a visualisation? -R
 import math 
 import random
+import matplotlib.pyplot as plt
+import matplotlib.animation as anim
+import numpy as np
+#import pyvista as pv 
 
-#theta = float(input("Enter angle theta (deg): ")) * math.pi/180
-#phi = float(input("Enter angle phi (deg):")) * math.pi/180
 theta = -math.pi/6
 phi = math.pi/6
 
@@ -17,13 +19,49 @@ def launch(theta, phi):
     q_mismatch = math.sin(phi-theta)**2
     result = random.choices(['match', 'mismatch'], weights=[1-q_mismatch, q_mismatch])[0]
     return result
-
+"""
 match = 0
 mismatch  = 0
-for x in range(0,1000000):
+for x in range(0,10):
     result = launch(theta, phi)
     if result == 'match':
         match +=1
     else:
         mismatch +=1
-print(match, mismatch)
+"""
+fig = plt.figure()
+ax = fig.add_subplot(projection='3d')
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_zlabel('z')
+"""
+x1 = [0, 0, 0, 0]
+y1 = [0, 1, 2, 3]
+z1 = [0, 0, 0, 0]
+
+x2 = [0, 0, 0, 0]
+y2 = [0, 0, 0, 0]
+z2 = [0, 1, 2, 3]
+ax.plot(x1, y1, z1, color = 'blue')
+ax.plot(x2, y2, z2, color = 'blue')
+"""
+def setarrows(angle, depth, colour):
+    x1 = []
+    y1 = []
+    z1 = []
+    x2 = []
+    y2 = []
+    z2 = []
+    for i in range(0, 10):
+        x1.append(depth)
+        y1.append(i*math.cos(angle))
+        z1.append(i*math.sin(angle))
+        x2.append(depth)
+        y2.append(-1*i*math.cos(math.pi/2 - angle))
+        z2.append(i*math.sin(math.pi/2 - angle))
+    ax.plot(x1, y1, z1, color = colour)
+    ax.plot(x2, y2, z2, color = colour)
+setarrows(math.pi/6, 0, 'blue')
+setarrows(math.pi/-6, 10, 'red')
+ax.view_init(elev = 45, azim = 45, roll = 0)
+plt.show()
