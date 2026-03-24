@@ -47,6 +47,4 @@ ax[2].plot(year_data,sum_paid)
 ax[0].set_title("balance due")
 ax[1].set_title("amount paid this year")
 ax[2].set_title("total amount paid")
-for a in ax:
-	a.grid()
 plt.show()
