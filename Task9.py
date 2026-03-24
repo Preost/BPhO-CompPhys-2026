@@ -29,7 +29,10 @@ while theta < np.pi/2:
     dll = h*(1-np.cos(theta))/(me*c)
     ldata.append(dll)
     vdata.append((h/me*l) * (1-1/(1+dll)))
-    pdata.append(np.arctan(1/((1+h/(me*c*l))*np.tan(theta/2)))) # yes this has a divide by 0 but it seems to run anyway - will fix later
+    try:
+        pdata.append(np.arctan(1/((1+h/(me*c*l))*np.tan(theta/2)))) # yes this has a divide by 0 but it seems to run anyway - will fix later
+    except:
+        pdata.append(inf)
     theta+=0.01
 
 ax[0].plot(tdata,ldata)
@@ -41,7 +44,6 @@ for a in ax:
     a.set_xticks([0,np.pi/6,np.pi/3,np.pi/2])
     a.set_xticklabels([0,"π/6","π/3","π/2"])
     a.set_xlim([0,np.pi/2])
-    a.set_ylim(bottom = 0)
     a.grid()
 
 ax[0].set_ylabel("Δλ/λ")
@@ -49,6 +51,9 @@ ax[1].set_ylabel("v / ms^-1")
 ax[2].set_ylabel("electron angle ϕ / radians")
 ax[2].set_yticks([0,np.pi/6,np.pi/3,np.pi/2])
 ax[2].set_yticklabels([0,"π/6","π/3","π/2"])
+
+ax[0].set_ylim([0,ldata[-1]])
+ax[1].set_ylim([0,vdata[-1]])
 ax[2].set_ylim([0,np.pi/2])
 
 fig.suptitle("Compton Scattering: Various against Photon scattering angle θ")
