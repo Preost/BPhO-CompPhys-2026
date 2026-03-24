@@ -28,7 +28,7 @@ while year < 90:
 	if income[year] > 25000:
 	    payment = 0.09*(income[year]-25000)
 	    loan += -1*payment
-	if loan < 0:# or year > 40:
+	if loan < 0 or year > 40:
 	    payment = 0
 	    loan = 0
 	loan_data.append(loan)
