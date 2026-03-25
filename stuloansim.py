@@ -1,8 +1,8 @@
 #stuloan
 #est £15,000 per year of education
 import matplotlib.pyplot as plt
+import math
 
-interest = 0.038 #nb may fluctuate
 '''career working up to 200k (absurd)'''
 income200 = [0, 0, 0, 0, 38000, 42000, 46000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000, 105000, 110000, 115000, 120000, 125000, 130000, 135000, 140000, 145000, 150000, 155000, 160000, 165000, 170000, 175000, 180000, 185000, 190000, 195000, 200000, 200000, 200000, 200000, 200000, 200000]
 '''up to 100k (realistic cause anything above that is taxed to hell)'''
@@ -18,41 +18,76 @@ incomedm100 = [0, 0, 0, 0, 28000, 32000, 36000, 40000, 45000, 50000, 30000, 2800
 '''double maternity leave onto 80k'''
 incomedm80 = [0, 0, 0, 0, 28000, 32000, 36000, 40000, 45000, 50000, 30000, 28000, 42000, 46000, 50000, 55000, 35000, 32000, 48000, 52000, 56000, 60000, 64000, 68000, 72000, 76000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000]
 
-fig,ax = plt.subplots(1,3,layout = "constrained",figsize=(9,3))
+income_c1 = [3000, 4000, 6000, 8000,   # Uni years (internships, part-time)
+ 38000, 42000, 48000, 55000, 65000, 75000, 85000, 95000,
+ 100000, 100000, 105000, 110000, 110000, 110000, 110000, 110000,
+ 105000, 100000, 100000, 100000, 100000, 100000, 95000, 95000,
+ 95000, 95000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000]
+income_c2 = [3000, 4000, 6000, 8000,   # MEng
+ 18000, 18500, 19000, 19500,   # PhD stipend years
+ 45000, 55000, 65000, 78000, 90000, 100000,
+ 100000, 110000, 110000, 110000, 110000, 110000,
+ 105000, 100000, 100000, 100000, 100000, 100000,
+ 95000, 95000, 95000, 95000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000]
+income_b1 = [2500, 3000, 4000, 6000,   # Uni years (part-time + internships)
+ 32000, 35000, 38000, 42000, 47000, 52000, 58000, 65000,
+ 72000, 80000, 90000, 95000, 100000,
+ 100000, 100000, 100000, 100000, 100000,
+ 95000, 95000, 95000, 95000,
+ 90000, 90000, 90000, 90000,
+ 85000, 85000, 85000, 85000,
+ 80000, 80000, 80000, 80000,
+ 75000, 75000, 75000, 75000]
+'''phys --> academia'''
+income_pc1 = [3000, 4000, 6000, 8000, 18000, 18500, 19000, 19500, 35000, 38000, 42000, 47000, 52000, 58000, 30000, 30000, 40000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000, 100000, 100000, 100000, 95000, 95000, 95000, 90000, 90000, 90000, 85000, 85000, 85000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000]
+'''physics --> data science'''
+income_pc2 = [3000, 4000, 6000, 8000, 35000, 45000, 55000, 65000, 75000, 85000, 95000, 100000, 100000, 60000, 60000, 70000, 90000, 100000, 100000, 110000, 110000, 110000, 110000, 110000, 105000, 100000, 100000, 100000, 100000, 100000, 95000, 95000, 95000, 90000, 90000, 90000, 85000, 85000, 85000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000]
+'''physics --> high earning finance'''
+income_pc3 = [3000, 4000, 6000, 8000, 50000, 70000, 90000, 110000, 120000, 130000, 100000, 100000, 50000, 50000, 60000, 90000, 100000, 110000, 120000, 120000, 120000, 120000, 120000, 110000, 100000, 100000, 100000, 100000, 100000, 95000, 95000, 95000, 90000, 90000, 90000, 85000, 85000, 85000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000, 80000]
+fig,ax = plt.subplots(2,2,layout = "constrained",figsize=(8,6))
 
-def stuloan(income):
-    loan_data = []
-    payment_data = []
-    sum_paid = []
-    year_data = []
-    loan = 0
-    year = 0
+def stuloan(name,income):
+    loan_data, change_data, sum_paid, payment_data, year_data = [],[],[],[],[]
+    loan, year, payment, total_paid = 0, 0, 0, 0
     while year < 41:
-	    loan = loan*(1 + interest)
 	    if year < 4:
 		    loan += 15000
-	    payment = 0
+	    interest = 0.031 #+ 0.01*math.sin(math.pi*year/5)
+	    loan *= (1 + interest)
 	    if income[year] > 25000:
-	        payment = 0.09*(income[year]-25000)
-	        loan += -1*payment
-	    if loan < 0 or year > 40:
+	        payment = 0.09*(income[year]-25000) # minimum payment: 9% of income over 25k
+	        if payment > loan: payment = loan
+	        loan -= payment
+	        total_paid += payment
+	    if loan <= 0 or year >= 40:
 	        payment = 0
 	        loan = 0
 	    loan_data.append(loan)
+	    change_data.append(loan-loan_data[year-1]) if year > 0 else change_data.append(loan)
+	    sum_paid.append(total_paid)
 	    payment_data.append(payment)
-	    sum_paid.append(sum(payment_data))
 	    year_data.append(year)
-	    # print(f"Year {year} \t Loan £{round(loan,2)} \t Paid this year: £{round(payment,2)} \t Total paid: £{sum_paid[-1]}")
 	    year += 1
 
-    ax[0].plot(year_data,loan_data)
-    ax[1].plot(year_data,payment_data)
-    ax[2].plot(year_data,sum_paid)
+    ax[0,0].plot(year_data,loan_data,label=name)
+    ax[0,1].plot(year_data,sum_paid)
+    ax[1,0].plot(year_data,change_data)
+    ax[1,1].plot(year_data,payment_data)
 
-stuloan(income100)
-stuloan(income58)
+stuloan("100k", income100)
+stuloan("200k", income200)
+stuloan("2m + 100k", incomedm100)
 
-ax[0].set_title("balance due")
-ax[1].set_title("amount paid this year")
-ax[2].set_title("total amount paid")
+ax[0,0].set_title("balance due")
+ax[0,1].set_title("total amount paid")
+ax[1,0].set_title("change in balance due")
+ax[1,1].set_title("amount paid this year")
+ax[0,0].set_ylabel("£")
+ax[0,1].set_ylabel("£")
+ax[1,0].set_ylabel("£/year")
+ax[1,1].set_ylabel("£/year")
+for a in ax.flat:
+    a.set_xlabel("years after matriculating")
+fig.legend(loc="outside center right")
+
 plt.show()
