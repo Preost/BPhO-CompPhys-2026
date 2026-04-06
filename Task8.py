@@ -28,7 +28,7 @@ for x in range(0,10):
     else:
         mismatch +=1
 """
-fig = plt.figure(layout="constrained") # Hi this is molly (honest) pluh
+fig = plt.figure(layout="constrained") 
 ax = fig.add_subplot(projection='3d')
 ax.set_xlabel('x')
 ax.set_ylabel('y')
