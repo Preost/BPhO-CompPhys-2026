@@ -1,37 +1,46 @@
-#TASK #5. Hydrogen emission spectrum and Bohr’s model of a hydrogenic atom.
-'''Create a graph of photon energy vs wavelength for photon emissions from
-hydrogen atoms due to transitions between electron energy levels.'''
-import math
+# TASK #5. Hydrogen emission spectrum and Bohr’s model of a hydrogenic atom.
+'''Create a graph of photon energy vs wavelength for photon emissions 
+from hydrogen atoms due to transitions between electron energy levels.'''
+
 import matplotlib.pyplot as plt
+import math
 
-e0 =  8.854e-12
-h = 6.63e-34
-c = 299792458
+c = 2.99792458e8
+e = 1.60217663e-19
+e0 = 8.85418782e-12
+h = 6.62607015e-34
 me = 9.1093837e-31
-e = 1.60e-19
-Rh = 10973731.568157
-fig, ax = plt.subplots()
 
-w_data = []
-E_data = []
-for m in range (1, 6):
-    m_w_data = []
-    m_E_data = []
-    for n in range(m+1,50):
-        #w = (8*e0**2 * h**3 * c)/(me * e**4) * (m**-2 - n**-2)**-1
-        w = Rh**-1 *(m**-2 - n**-2)**-1
-        w_data.append(w)
-        m_w_data.append(w)
-        En = (me * e**4)/(8*e0**2 * h**2) * (1/n**2)
-        En = En/e
-        #E = 13.6/(n**2)
-        E_data.append(En)
-        m_E_data.append(En)
-    for i in range(len(m_E_data)-1,-1,-1):      # added this to do drops in electron energy rather than electron energy
-        m_E_data[i] = m_E_data[0] - m_E_data[i] 
-    ax.scatter(m_w_data, m_E_data, marker = "x")
+Ryd = (me * e**4)/(8*e0**2*h**3*c)
+Z=1
 
-for w in w_data:
-    ax.axvline(x=w, linestyle = '--', linewidth = 0.5)
+fig, ax = plt.subplots(layout="constrained")
+
+series = {1:"Lyman",
+          2:"Balmer",
+          3:"Paschen",
+          4:"Brackett",
+          5:"Pfund"}
+
+for m in series:
+    w_data = []
+    e_data = []
+    for n in range(m+1, 10):  
+        wnm = 1/((Ryd*Z**2)*(m**-2 - n**-2))
+        if wnm > 91.13e-19:
+            em = -(me* Z**2 * e**4)/(8* e0**2 * h**2 * m**2)
+            en = -(me* Z**2 * e**4)/(8* e0**2 * h**2 * n**2)
+            w_data.append(wnm*1e9)
+            e_data.append((en-em)/e)
+    scatters = ax.scatter(w_data, e_data, marker="x", label = series[m])
+    for w in w_data:
+        ax.vlines(w, 0, 13.6, ls = 'dashed', linewidth=0.7, color = scatters.get_facecolors())
+
+ax.legend()
+ax.set_xlim(left = 0)
+ax.set_ylim([0, 13.6])
+ax.set_title(f"Bohr model of photon emissions from hydrogenic atom (Z = {Z})")
+ax.set_xlabel("Wavelength / nm")
+ax.set_ylabel("Photon Energy / eV")
 
 plt.show()
