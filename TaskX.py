@@ -17,6 +17,7 @@ me = 9.11e-31
 mu = me #approx
 
 Z = 6
+A = 12
 r = 0
 n = 4
 l = 2
@@ -63,5 +64,10 @@ while r < 4e-10:
     prob.append(p**2 * 1e-30)
     r+=0.01e-10
 ax.plot(rad, prob)
+ax.set_xlim([0,4])
+ax.set_ylim(bottom=0)
+ax.set_xlabel('Radius / Å')
+ax.set_ylabel('Probability Density / Å⁻¹')
+ax.set_title(f'Hydrogenic Atom: Z={Z}, A={A}, n={n}, ℓ={l}')
 plt.show()
 '''
