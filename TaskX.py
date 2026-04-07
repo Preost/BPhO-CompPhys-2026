@@ -71,3 +71,11 @@ ax.set_ylabel('Probability Density / Å⁻¹')
 ax.set_title(f'Hydrogenic Atom: Z={Z}, A={A}, n={n}, ℓ={l}')
 plt.show()
 '''
+
+
+z = np.empty((ny, nx))
+
+
+
+plt.figure(figsize=(19.2, 10.8), dpi=300)
+plt.imshow(z, extent=[xgrid.min(), xgrid.max(), ygrid.min(), ygrid.max()], cmap="viridis", origin="lower", interpolation="spline36")
