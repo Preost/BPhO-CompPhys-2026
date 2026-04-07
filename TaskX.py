@@ -6,7 +6,7 @@ Use the provided solutions to the Schrödinger Equation as a recipe
 
 import matplotlib.pyplot as plt
 from dataclasses import dataclass
-from math import factorial, pi
+import math
 import numpy as np
 
 e = 1.60e-19
@@ -37,16 +37,31 @@ def R(x, n, l, z):
     term = root * (2/(a*n))**1.5 * x**l * np.exp(-0.5*x) * z
     return term
 
+def Y(theta, phi, l, m):
+    P = np.polynomial.legendre.legval(l,m)
+    return (-1)**m * ((2*l + 1)*math.factorial(l-m) / ((4*math.pi)*math.factorial(l+m)))**.5 * P * math.cos(theta) * np.exp(1j*m*phi)
+
+def Omega(theta,phi,l,m):
+    if m < 0:
+        return Y(theta,phi,l,-1*m) - Y(theta,phi,l,m)
+    elif m == 0:
+        return Y(theta,phi,l,0)
+    elif m > 0:
+        return Y(theta,phi,l,-1*m) + Y(theta,phi,l,m)
+
+def psi(r,theta,phi,n,l,m):
+    return R(r,n,l,z) * Omega(theta,phi,l,m)
+
+''' 1D radial graph - consider re-adding in later
 prob = []
 rad = []
 while r < 4e-10:
     x = (2*r)/(a*n)
-    z = Zeta(x,l,n)
+    z = Zeta(x, l, n)
     p = R(x, n, l, z)
     rad.append(r * 1e10) # Fixing units to be in angstroms and per-angstroms
     prob.append(p**2 * 1e-30)
     r+=0.01e-10
-
 ax.plot(rad, prob)
-
 plt.show()
+'''

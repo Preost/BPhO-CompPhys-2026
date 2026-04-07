@@ -6,7 +6,6 @@
 import matplotlib.pyplot as plt
 import math
 import numpy as np 
-import matplotlib.ticker as tck
 
 h_bar = 6.582119569e-16 # in eV Hz-1
 m = 9.1094e-31
@@ -36,13 +35,12 @@ while i<3.1:
     i+=0.1
 ax[0].plot(i_data, i_fit_data, ls = '--')
 
-ax[0].xaxis.set_major_locator(tck.MultipleLocator())
+ax[0].set_xticks([0,1,2,3])
 ax[0].set_xlabel('Quantum Number')
 ax[0].set_ylabel('Energy / eV')
 ax[0].set_xlim(left= 0)
 ax[0].set_ylim(bottom = 0)
 ax[0].grid()
-
 
 a2 = 0.533
 n2 = 1
