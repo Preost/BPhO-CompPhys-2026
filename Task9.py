@@ -9,7 +9,6 @@ h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
 c = 299792458
-# l = h * c / photone
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -56,8 +55,8 @@ for a in ax:
     a.grid()
 
 ax[0].set_ylabel("Δλ/λ")
-ax[1].set_ylabel("v / ms^-1")
-ax[2].set_ylabel("electron angle ϕ / radians")
+ax[1].set_ylabel("Electron Recoil Speed v/c")
+ax[2].set_ylabel("Electron angle ϕ / radians")
 ax[2].set_yticks([0,np.pi/6,np.pi/3,np.pi/2])
 ax[2].set_yticklabels([0,"π/6","π/3","π/2"])
 ax[2].set_ylim(top=np.pi/2)
