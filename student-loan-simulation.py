@@ -1,3 +1,8 @@
+'''
+TODO: 
+- find a better way of displaying details like interest rate on graph
+- consider what ot make functions of years
+'''
 # Plan 5 Student Loan Simulator
 # Written by Robert Huxley https://github.com/Preost
 import matplotlib.pyplot as plt
