@@ -9,12 +9,12 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
 
-r=65e-3
 ds = [0.123e-9, 0.213e-9]
+e = 1.60217663e-19
+h = 6.62607015e-34
 init_V = 3000
-h = 6.63e-34
-e = 1.60e-19
-me = 9.11e-31
+me = 9.1093837e-31
+r=65e-3
 
 fig,ax = plt.subplots(subplot_kw={"projection": "polar"}, layout="constrained")
 
