@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from dataclasses import dataclass
 import math
 import numpy as np
+import cmath
 
 e = 1.60e-19
 e0 = 8.85e-12
@@ -16,15 +17,19 @@ h_ = h/(2*math.pi)
 me = 9.11e-31
 mu = me #approx
 
-Z = 6
-A = 12
+Z = 1
+A = 1
 r = 0
-n = 4
+n = 3
 l = 2
 a0 = e0 * h ** 2 / (math.pi * me * e ** 2)
 a = me * a0 / (mu * Z)
 
 fig, ax = plt.subplots()
+size =  1200
+xgrid = np.linspace(-10e-10, 10e-10, size)
+ygrid = np.linspace(-10e-10, 10e-10, size)
+space = np.empty((size, size))
 
 def Zeta(x, l, n):
     total = 0
@@ -35,12 +40,14 @@ def Zeta(x, l, n):
 
 def R(x, n, l, z):
     root = (math.factorial(n-l-1)/(2 * n * math.factorial(n+l)))**0.5
-    term = root * (2/(a*n))**1.5 * x**l * np.exp(-0.5*x) * z
+    term = root * (2/(a*n))**1.5 * x**l * cmath.exp(-0.5*x) * z
     return term
 
 def Y(theta, phi, l, m):
-    P = np.polynomial.legendre.legval(l,m)
-    return (-1)**m * ((2*l + 1)*math.factorial(l-m) / ((4*math.pi)*math.factorial(l+m)))**.5 * P * math.cos(theta) * np.exp(1j*m*phi)
+    P = np.polynomial.legendre.legval2d(l, math.cos(theta)) #TODO:legroots? Scipy
+    print(P)
+    thingy = (-1)**m * ((2*l + 1)*math.factorial(l-m) / ((4*math.pi)*math.factorial(l+m)))**.5 * P * np.exp(1j*m*phi)
+    return thingy
 
 def Omega(theta,phi,l,m):
     if m < 0:
@@ -51,8 +58,22 @@ def Omega(theta,phi,l,m):
         return Y(theta,phi,l,-1*m) + Y(theta,phi,l,m)
 
 def psi(r,theta,phi,n,l,m):
+    x = (2*r)/(a*n)
+    z = Zeta(x, l, n)
     return R(r,n,l,z) * Omega(theta,phi,l,m)
 
+def compute():
+    for i in range(xgrid.shape[0]):
+        x = xgrid[i]
+        for j in range(ygrid.shape[0]):
+            y = ygrid[j]
+            theta = np.arctan(y/x)
+            r = (x**2 + y**2)**0.5
+            m=0
+            phi = 0 #np.pi/6
+            space[i,j] = psi(r, theta, phi, n, l, m)**2
+
+compute()
 ''' 1D radial graph - consider re-adding in later
 prob = []
 rad = []
@@ -72,10 +93,6 @@ ax.set_title(f'Hydrogenic Atom: Z={Z}, A={A}, n={n}, ℓ={l}')
 plt.show()
 '''
 
-
-z = np.empty((ny, nx))
-
-
-
-plt.figure(figsize=(19.2, 10.8), dpi=300)
-plt.imshow(z, extent=[xgrid.min(), xgrid.max(), ygrid.min(), ygrid.max()], cmap="viridis", origin="lower", interpolation="spline36")
+plt.imshow(space,extent=[xgrid.min(), xgrid.max(), ygrid.min(), ygrid.max()],cmap='viridis')
+plt.show()
+# plt.imshow(z, extent=[xgrid.min(), xgrid.max(), ygrid.min(), ygrid.max()], cmap="viridis", origin="lower", interpolation="spline36")
