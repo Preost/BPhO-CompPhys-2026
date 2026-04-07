@@ -3,16 +3,13 @@
 ## TODO:
 * First few problems before ALs
     - Task 8
-    - Task 9
-    - Task 10
-    - Try and figure out collisions and animations.
+    - Task 10 (import scipy spherical harmonics?)
 
 * After ALs:
     - **Task 2 _(the dreaded animation)_**
-    - Animate Task 4?
+    - Animate Task 4 and Task 8
     - Write a paper
     - Make it all interactive (using this? https://github.com/Textualize/textual) 
-    - Package as a python library? depends if we come up with any useful functions in this
 
 * CASSIS/specrum Project:
     - Make into a set of functions for mass data processing
