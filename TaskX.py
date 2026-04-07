@@ -4,41 +4,39 @@ for an electron in a hydrogenic atom, given n, l, m, quantum numbers.
 Use the provided solutions to the Schrödinger Equation as a recipe 
 (i.e. no need to derive).'''
 
-# inspiration if stuck https://github.com/ssebastianmag/hydrogen-wavefunctions
-
 import matplotlib.pyplot as plt
 from dataclasses import dataclass
-import math
+from math import factorial, pi
 import numpy as np
 
+e = 1.60e-19
 e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*math.pi)
 me = 9.11e-31
 mu = me #approx
-e = 1.60e-19
 
 Z = 6
+r = 0
+n = 4
+l = 2
 a0 = e0 * h ** 2 / (math.pi * me * e ** 2)
 a = me * a0 / (mu * Z)
 
-print(a)
 fig, ax = plt.subplots()
+
 def Zeta(x, l, n):
     total = 0
     for k in range(0, n-l):
         term = (math.factorial(l+n) * (-1*x)**k)/(math.factorial(2*l + 1 +k) * math.factorial(n-l-1-k) * math.factorial(k))
         total += term
-        # print('zterm', term)
-    # print('ztotal',total)
     return total
+
 def R(x, n, l, z):
     root = (math.factorial(n-l-1)/(2 * n * math.factorial(n+l)))**0.5
     term = root * (2/(a*n))**1.5 * x**l * np.exp(-0.5*x) * z
     return term
-r = 0
-n = 4
-l = 2
+
 prob = []
 rad = []
 while r < 4e-10:
@@ -48,7 +46,7 @@ while r < 4e-10:
     rad.append(r * 1e10) # Fixing units to be in angstroms and per-angstroms
     prob.append(p**2 * 1e-30)
     r+=0.01e-10
-ax.plot(rad, prob)
 
+ax.plot(rad, prob)
 
 plt.show()
