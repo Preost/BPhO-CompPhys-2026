@@ -28,7 +28,7 @@ for x in range(0,10):
     else:
         mismatch +=1
 """
-fig = plt.figure(layout="constrained") 
+fig = plt.figure(layout="constrained") #, figsize = [10,10])
 ax = fig.add_subplot(projection='3d')
 ax.set_xlabel('x')
 ax.set_ylabel('y')
@@ -63,7 +63,12 @@ def setarrows(angle, depth, colour):
 setarrows(math.pi/6, 0, 'blue')
 setarrows(math.pi/-6, 10, 'red')
 
-ax.view_init(elev = 45, azim = 45, roll = 0)
+# ax.plot([0,10],[0,0],[0,0])
+
+ax.set_proj_type("ortho")
+# ax.set_ylim([-10,10])
+# ax.set_zlim([-10,10])
+ax.view_init(elev = 30, azim = 45, roll = 0)
 ax.grid(False)
 
 plt.show()
