@@ -13,7 +13,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # ACTUAL FORMULAE  https://en.wikipedia.org/wiki/Compton_scattering
-# TODO: extension - implement binding energy for hydrogen as tax on electron
+# TODO: extension - implement binding energy for hydrogen as tax on electron (v optional)
 ''' 
 GRAPH 1: delta-lambda/lambda = l2 - l1 = h(1-cos(theta))/(me*c)
 GRAPH 2: me*ve = h(1/l1 - 1/l2) = h/l*(1 - 1/(1+dl/l))
