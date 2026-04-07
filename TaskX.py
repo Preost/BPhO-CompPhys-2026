@@ -3,3 +3,5 @@
 for an electron in a hydrogenic atom, given n, l, m, quantum numbers.
 Use the provided solutions to the Schrödinger Equation as a recipe 
 (i.e. no need to derive).'''
+
+

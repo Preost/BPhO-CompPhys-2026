@@ -8,7 +8,9 @@ h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
 c = 299792458
-l = 1e-13 #nb not a constant just a picked wavelength value
+# l = 1e-13 #nb not a constant just a picked wavelength value
+photone = 500000 * e
+l = h * c / photone
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -24,11 +26,13 @@ fig,ax = plt.subplots(1,3,layout="constrained",figsize=(9,3))
 
 ldata,tdata,vdata,pdata = [],[],[],[]
 theta = 0
-while theta < np.pi/2:
+while theta < np.pi:
     tdata.append(theta)
     dll = h*(1-np.cos(theta))/(me*c)
     ldata.append(dll)
-    vdata.append((h/me*l) * (1-1/(1+dll)))
+    # vdata.append((h/me*l) * (1-1/(1+dll)))
+    v =(1-(me*c**2)/(h*c/l - h*c/(dll+l)+ me*c**2))
+    vdata.append(v)
     try:
         pdata.append(np.arctan(1/((1+h/(me*c*l))*np.tan(theta/2)))) # yes this has a divide by 0 but it seems to run anyway - will fix later
     except:
@@ -41,9 +45,9 @@ ax[2].plot(tdata,pdata)
 
 for a in ax:
     a.set_xlabel("θ / radians")
-    a.set_xticks([0,np.pi/6,np.pi/3,np.pi/2])
-    a.set_xticklabels([0,"π/6","π/3","π/2"])
-    a.set_xlim([0,np.pi/2])
+    a.set_xticks([0,np.pi/6,np.pi/3,np.pi/2, 2*np.pi/3, 5*np.pi/6, np.pi])
+    a.set_xticklabels([0,"π/6","π/3","π/2", "2π/3", "5π/6", "π"])
+    a.set_xlim([0,np.pi])
     a.grid()
 
 ax[0].set_ylabel("Δλ/λ")
