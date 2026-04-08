@@ -16,9 +16,9 @@ h_ = h/(2*math.pi)
 me = 9.11e-31
 
 Z=1
-n=3
+n=4
 l=2
-m=0
+m=1
 a=5.29e-11
 
 size = 10e-10
@@ -46,9 +46,8 @@ def calculate(x, y, n, l, m):
 space = calculate(X, Y, n, l, m)
 space /= np.max(space)
 
-plt.imshow(space, extent=[-size,size,-size,size],cmap='viridis')
+plt.imshow(space, extent=[-size,size,-size,size],cmap='binary_r')#CMRmap, turbo, magma, gnuplot2
 plt.show()
-
 # TODO: make sure 1D still works
 """ 1D radial graph (nb function calls no longer same so may not work) 
 for i in range(xgrid.shape[0]):
