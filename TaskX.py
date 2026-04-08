@@ -52,7 +52,6 @@ im = plt.imshow(space, extent=[-size,size,-size,size],cmap='inferno')
 plt.colorbar(im, fraction=0.046, pad=0.025)
 plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {Z}")
 plt.show()
-
 # TODO: make sure 1D still works
 """ 1D radial graph (nb function calls no longer same so may not work) 
 for i in range(xgrid.shape[0]):

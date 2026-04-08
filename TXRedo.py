@@ -47,7 +47,8 @@ for i in range(0, len(x_coords)):
     for j in range(0, len(x_coords)):
         y = y_coords[j]
         space[i,j] = calculate(x,y, n, L, M)
-plt.imshow(space,extent=[x_coords.min(), x_coords.max(), y_coords.min(), y_coords.max()],cmap='plasma')
+space /= np.amax(space)
+plt.imshow(space,extent=[x_coords.min(), x_coords.max(), y_coords.min(), y_coords.max()],cmap='terrain')
 plt.show()
 """
 for i in range(xgrid.shape[0]):
