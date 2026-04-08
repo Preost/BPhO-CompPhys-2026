@@ -74,7 +74,7 @@ def compute():
             space[i,j] = psi(r, theta, phi, n, l, m)**2
 
 compute()
-''' 1D radial graph - consider re-adding in later
+''' #1D radial graph - consider re-adding in later
 prob = []
 rad = []
 while r < 4e-10:
