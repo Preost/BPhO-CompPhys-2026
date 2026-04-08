@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import math
 import numpy as np
 import cmath
+import scipy.special as spec
 
 e = 1.60e-19
 e0 = 8.85e-12
@@ -44,9 +45,14 @@ def R(x, n, l, z):
     return term
 
 def Y(theta, phi, l, m):
-    P = np.polynomial.legendre.legval2d(l, math.cos(theta)) #TODO:legroots? Scipy
-    print(P)
-    thingy = (-1)**m * ((2*l + 1)*math.factorial(l-m) / ((4*math.pi)*math.factorial(l+m)))**.5 * P * np.exp(1j*m*phi)
+    # P = spec.assoc_legendre_p(l, m, math.cos(theta))
+    
+    # P = np.polynomial.legendre.legval2d(l, math.cos(theta)) #TODO:legroots? Scipy
+    # val = np.polynomial.legendre.legval(math.cos(theta), P)
+    # roots = np.polynomial.legendre.legroots(P)
+    # thingy = (-1)**m * ((2*l + 1)*math.factorial(l-m) / ((4*math.pi)*math.factorial(l+m)))**.5 * P[0] * np.exp(1j*m*phi)
+    thingy = spec.sph_harm_y(l, m, theta, phi)
+    # print(thingy)
     return thingy
 
 def Omega(theta,phi,l,m):
@@ -67,11 +73,16 @@ def compute():
         x = xgrid[i]
         for j in range(ygrid.shape[0]):
             y = ygrid[j]
-            theta = np.arctan(y/x)
+            phi = abs(np.arctan2(y,x))
             r = (x**2 + y**2)**0.5
             m=0
-            phi = 0 #np.pi/6
-            space[i,j] = psi(r, theta, phi, n, l, m)**2
+            theta = 0 #np.pi/6
+            # wf = psi(r, theta, phi, n, l, m)
+            # print(wf)
+            wf = psi(r, theta, phi, n, l, m)
+            # print(i, j, abs(wf)**2)
+            # space[i,j] = (abs(psi(r, theta, phi, n, l, m)))**2
+            space[i, j] = abs(wf)**2
 
 compute()
 ''' #1D radial graph - consider re-adding in later
