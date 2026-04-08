@@ -14,27 +14,29 @@ e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*math.pi)
 me = 9.11e-31
+mu = me # Approximation
 
-Z=1
-n=3
-l=2
-m=0
-a=5.29e-11
+Z = 1
+n = 4
+l = 2
+m = 1
+a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
+a = me * a0 / (mu * Z)
 
-size = 10e-10
+size = 20e-10
 pixelwidth = 1000
 space = np.empty((pixelwidth,pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
 X, Y = np.meshgrid(x_coords, y_coords)
 
-def calculate(x, y, n, l, m):
+def calculate(x, y, z, n, l, m):
     r = np.sqrt(x**2 + y**2)
-    theta = np.arctan(y/x)
+    theta = np.arctan2(y,x) + np.pi/2
     phi = np.pi / 2
-    s_x = (2 * r) / (a * n)
+    s_x = (2*r) / (a*n)
     # Radial (Laguerre)
-    L = sspec.genlaguerre(n - l - 1, 2*l + 1)
+    L = sspec.genlaguerre(n-l-1, 2*l+1)
     R = L(s_x) * s_x**l * np.exp(-0.5*s_x)
     norm = np.sqrt(math.factorial(n-l-1)/(2*n*math.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
@@ -43,10 +45,12 @@ def calculate(x, y, n, l, m):
     psi = R * omega
     return np.abs(psi)**2
 
-space = calculate(X, Y, n, l, m)
+space = calculate(X, Y, 0, n, l, m)
 space /= np.max(space)
 
-plt.imshow(space, extent=[-size,size,-size,size],cmap='viridis')
+im = plt.imshow(space, extent=[-size,size,-size,size],cmap='inferno')
+plt.colorbar(im, fraction=0.046, pad=0.025)
+plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {Z}")
 plt.show()
 
 # TODO: make sure 1D still works
