@@ -7,13 +7,12 @@ e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*math.pi)
 me = 9.11e-31
-
+ #TODO: check scaling for s-orbitals (circular ring ones e.g. 2,0,0 3,0,0 4,0,0)
 Z=1
-n=3
+n=4
 L=2
 M=0
 a=5.29e-11
-
 
 def Y(deg, order, theta, phi):
     harm = sspec.sph_harm_y(deg, order, theta, phi)
@@ -47,8 +46,8 @@ for i in range(0, len(x_coords)):
     x = x_coords[i]
     for j in range(0, len(x_coords)):
         y = y_coords[j]
-        space[i,j] = calculate(x,y)
-plt.imshow(space,extent=[x_coords.min(), x_coords.max(), y_coords.min(), y_coords.max()],cmap='viridis')
+        space[i,j] = calculate(x,y, n, L, M)
+plt.imshow(space,extent=[x_coords.min(), x_coords.max(), y_coords.min(), y_coords.max()],cmap='plasma')
 plt.show()
 """
 for i in range(xgrid.shape[0]):
