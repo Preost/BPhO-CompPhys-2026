@@ -16,24 +16,27 @@ h_ = h/(2*math.pi)
 me = 9.11e-31
 mu = me # Approximation
 
-Z = 1
+atomic_Z = 1
 n = 4
 l = 2
 m = 1
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
-a = me * a0 / (mu * Z)
+a = me * a0 / (mu * atomic_Z)
 
 size = 20
 pixelwidth = 1000
-space = np.empty((pixelwidth,pixelwidth))
+space = np.empty((pixelwidth,pixelwidth))#,pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
+# z_coords = np.linspace(-size, size, pixelwidth)
+# X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 X, Y = np.meshgrid(x_coords, y_coords)
 
 def calculate(x, y, z, n, l, m):
     r = np.sqrt(x**2 + y**2)
     theta = np.arctan2(y,x) + np.pi/2
-    phi = np.pi / 2
+    # phi = np.arccos(r,z)
+    phi = np.pi/2
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1)
@@ -48,9 +51,9 @@ def calculate(x, y, z, n, l, m):
 space = calculate(X*1e-10, Y*1e-10, 0, n, l, m)
 space /= np.max(space)
 
-im = plt.imshow(space, extent=[-size,size,-size,size],cmap='inferno')
+im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size])
 plt.colorbar(im, fraction=0.046, pad=0.025)
-plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {Z}")
+plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
 plt.xlabel("x / Å")
 plt.ylabel("y / Å")
 plt.show()
