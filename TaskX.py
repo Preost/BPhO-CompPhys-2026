@@ -23,7 +23,7 @@ m = 1
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * Z)
 
-size = 20e-10
+size = 20
 pixelwidth = 1000
 space = np.empty((pixelwidth,pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
@@ -45,12 +45,14 @@ def calculate(x, y, z, n, l, m):
     psi = R * omega
     return np.abs(psi)**2
 
-space = calculate(X, Y, 0, n, l, m)
+space = calculate(X*1e-10, Y*1e-10, 0, n, l, m)
 space /= np.max(space)
 
 im = plt.imshow(space, extent=[-size,size,-size,size],cmap='inferno')
 plt.colorbar(im, fraction=0.046, pad=0.025)
 plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {Z}")
+plt.xlabel("x / Å")
+plt.ylabel("y / Å")
 plt.show()
 # TODO: make sure 1D still works
 """ 1D radial graph (nb function calls no longer same so may not work) 
