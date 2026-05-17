@@ -10,6 +10,7 @@
     - Animate Task 4 and Task 8
     - Write a paper
     - Make it all interactive (using this? https://github.com/Textualize/textual) 
+    - Super duper task 10 extension? https://www.science.org/doi/10.1126/science.aea3321 (or just the extension Dr French set)
 
 * CASSIS/specrum Project:
     - Make into a set of functions for mass data processing
