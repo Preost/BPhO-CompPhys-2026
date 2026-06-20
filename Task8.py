@@ -44,6 +44,15 @@ z2 = [0, 1, 2, 3]
 ax.plot(x1, y1, z1, color = 'blue')
 ax.plot(x2, y2, z2, color = 'blue')
 """
+def line():
+    x =[]
+    y= []
+    z= []
+    for i in range(0,11):
+        x.append(i)
+        y.append(0)
+        z.append(0)
+    ax.plot(x, y, z, ls = "dashed")
 def setarrows(angle, depth, colour):
     x1 = []
     y1 = []
@@ -58,11 +67,12 @@ def setarrows(angle, depth, colour):
         x2.append(depth)
         y2.append(-1*i*math.cos(math.pi/2 - angle))
         z2.append(i*math.sin(math.pi/2 - angle))
-    ax.plot(x1, y1, z1, color = colour)
+    line1 = ax.plot(x1, y1, z1, color = colour)
+    #line1.ax.annotate((x1[-1], y1[-1], z1[-1]),arrowprops=dict(arrowstyle="->", color=color))
     ax.plot(x2, y2, z2, color = colour)
 setarrows(math.pi/6, 0, 'blue')
 setarrows(math.pi/-6, 10, 'red')
-
+line()
 # ax.plot([0,10],[0,0],[0,0])
 
 ax.set_proj_type("ortho")
@@ -70,5 +80,6 @@ ax.set_proj_type("ortho")
 # ax.set_zlim([-10,10])
 ax.view_init(elev = 30, azim = 45, roll = 0)
 ax.grid(False)
-
+ax.set_axis_off()
+def func()
 plt.show()
