@@ -7,7 +7,6 @@ Use the provided solutions to the Schrödinger Equation as a recipe
 import math
 import numpy as np
 import scipy.special as sspec
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 e = 1.60e-19
@@ -24,7 +23,7 @@ m = 1
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
-size = 10
+size = 12e-10
 pixelwidth = 64
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
@@ -49,13 +48,13 @@ def calculate(x, y, z, n, l, m):
     psi = R * omega
     return np.abs(psi)**2
 
-values = calculate(X*1e-10, Y*1e-10, Z*1e-10, n, l, m)
+values = calculate(X, Y, Z, n, l, m)
 values /= np.max(values)
 valbool = np.greater(values, 0.15)
 filtered = np.where(valbool, values, np.nan)
-cmap = plt.get_cmap('inferno')
 
 def colourise(val):
+    cmap = plt.get_cmap('inferno')
     rgba = cmap(val)
     rgba[..., 3] = val
     return rgba
