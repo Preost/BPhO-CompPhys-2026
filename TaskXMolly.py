@@ -35,7 +35,7 @@ z_coords = np.linspace(-size, size, pixelwidth)
 X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 
 def calculate(x, y, z, n, l, m):
-    r = np.sqrt(x**2 + y**2)
+    r = np.sqrt(x**2 + y**2 + z**2)
     theta = np.arctan2(y,x) + np.pi/2
     phi = np.arccos(r,z)
     s_x = (2*r) / (a*n)
@@ -54,14 +54,25 @@ values /= np.max(values)
 valbool = np.greater(values, 0.15)
 # colz = cols.Colorizer("inferno")
 cmap = mpl.colormaps['inferno']
+# inferno = mpl.cm.get_cmap('inferno')
 
 def colourise(val):
     # rgba = colz.to_rgba(val, norm=False)
-    rgb = cmap(val)
+    # print (cmap(val)) 
     # rgba = mpl.colors.to_rgba_array(rgb,val)
+    rgb = cmap(val)
+    for i in range(len(rgb)):
+        for j in range(len(rgb[i])): 
+            for k in range(len(rgb[i][j])):
+                rgb[i][j][k][3] = val[i][j][k]
     return rgb
 valcol = colourise(values)
-print(valcol)
+fig = plt.figure()
+ax = fig.add_subplot(projection = '3d')
+ax.voxels(valbool, facecolors = valcol, edgecolors = (0,0,0,0))
+plt.show()
+# print(valcol)
+# print(valcol)
 # plt.voxels(valbool)
 # plt.show()
 """
