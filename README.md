@@ -3,12 +3,15 @@
 ## TODO:
 * After ALs:
     - Task 8
-    - Task 10 (import scipy spherical harmonics?)
+    - Task 10:
+        - Figure out 3D graphics
+        - Make 1d interactive (pick theta and phi from inside graph and click update)
     - **Task 2 _(the dreaded animation)_**
     - Animate Task 4 and Task 8
     - Write a paper
     - Make it all interactive (using this? https://github.com/Textualize/textual) 
     - Super duper task 10 extension? https://www.science.org/doi/10.1126/science.aea3321 (or just the extension Dr French set)
+
 https://matplotlib.org/stable/gallery/animation/random_walk.html
 ^potentiallt useful link for Tasks 1 & 8 (and 2?)
 
