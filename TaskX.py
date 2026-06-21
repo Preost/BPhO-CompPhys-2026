@@ -14,25 +14,24 @@ e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*math.pi)
 me = 9.11e-31
-mu = me # Approximation
+mu = me # Approximation TODO add formula
 
 atomic_Z = 1
-n = 3
-l = 1
-m = 1
+n = 4
+l = 2
+m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
-size = 20
+size = 10
 pixelwidth = 1000
-space = np.empty((pixelwidth,pixelwidth))#,pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
 # z_coords = np.linspace(-size, size, pixelwidth)
 # X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 X, Y = np.meshgrid(x_coords, y_coords)
 
-def calculate(x, y, z, n, l, m):
+def calculate2D(x, y, n, l, m):
     r = np.sqrt(x**2 + y**2)
     theta = np.arctan2(y,x) + np.pi/2
     # phi = np.arccos(r,z)
@@ -48,7 +47,7 @@ def calculate(x, y, z, n, l, m):
     psi = R * omega
     return np.abs(psi)**2
 
-space = calculate(X*1e-10, Y*1e-10, 0, n, l, m)
+space = calculate2D(X*1e-10, Y*1e-10, n, l, m)
 space /= np.max(space)
 
 im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size])
@@ -57,17 +56,3 @@ plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
 plt.xlabel("x / Å")
 plt.ylabel("y / Å")
 plt.show()
-# TODO: make sure 1D still works
-""" 1D radial graph (nb function calls no longer same so may not work) 
-for i in range(xgrid.shape[0]):
-    x = xgrid[i]
-    for j in range(ygrid.shape[0]):
-        y = ygrid[j]
-        phi = math.pi/2
-        theta = np.arctan(y/x)
-        r = (x**2 + y**2)**0.5
-        s_x = (2*r)/(a*n)
-        wavef = calculate(s_x, r, theta, phi, n, l, m)
-
-        space[i,j] = 
-        """

@@ -24,7 +24,11 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
 size = 20
+<<<<<<< HEAD
 pixelwidth = 100
+=======
+pixelwidth = 50
+>>>>>>> refs/remotes/origin/main
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -49,6 +53,7 @@ def calculate(x, y, z, n, l, m):
     return np.abs(psi)**2
 
 space = calculate(X*1e-10, Y*1e-10, Z*1e-10, n, l, m)
+<<<<<<< HEAD
 space /= np.max(space)
 print(space)
 
@@ -56,11 +61,19 @@ print(space)
 # fig.colorbar(C, ax=ax, fraction=0.02, pad=0.1, label='Name [units]')
 
 im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size,-size,size])
+=======
+# space /= np.max(space)
+# print(space)
+
+# im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size,-size,size])
+>>>>>>> refs/remotes/origin/main
 plt.colorbar(im, fraction=0.046, pad=0.025)
 plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
 plt.xlabel("x / Å")
 plt.ylabel("y / Å")
+plt.zlabel("y / Å")
 plt.show()
+<<<<<<< HEAD
 
 # TODO: make sure 1D still works
 """ 1D radial graph (nb function calls no longer same so may not work) 
@@ -76,3 +89,5 @@ for i in range(xgrid.shape[0]):
 
         space[i,j] = 
         """
+=======
+>>>>>>> refs/remotes/origin/main
