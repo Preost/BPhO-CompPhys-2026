@@ -9,7 +9,8 @@ import numpy as np
 import scipy.special as sspec
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-# import matplotlib.colorizer as cols
+from numba import njit
+
 e = 1.60e-19
 e0 = 8.85e-12
 h = 6.63e-34
@@ -24,8 +25,8 @@ m = 1
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
-size = 20
-pixelwidth = 50
+size = 10
+pixelwidth = 64
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -57,26 +58,23 @@ cmap = mpl.colormaps['inferno']
 # inferno = mpl.cm.get_cmap('inferno')
 
 def colourise(val):
-    # rgba = colz.to_rgba(val, norm=False)
-    # print (cmap(val)) 
-    # rgba = mpl.colors.to_rgba_array(rgb,val)
     rgb = cmap(val)
-    for i in range(len(rgb)):
-        for j in range(len(rgb[i])): 
-            for k in range(len(rgb[i][j])):
-                rgb[i][j][k][3] = val[i][j][k]
+    # rng = pixelwidth
+    # for i in range(rng):
+    #     for j in range(rng): 
+    #         for k in range(rng):
+    #             rgb[i][j][k][3] = val[i][j][k]
+    for i in rgb:
+        i[3] = 0.5
     return rgb
 valcol = colourise(values)
+
 fig = plt.figure()
 ax = fig.add_subplot(projection = '3d')
-ax.voxels(valbool, facecolors = valcol, edgecolors = (0,0,0,0))
+ax.voxels(valbool, facecolors = valcol) #, edgecolors = (0,0,0,0))
 plt.show()
-# print(valcol)
-# print(valcol)
-# plt.voxels(valbool)
-# plt.show()
+# TODO fix axes and add title/label
 """
-
 # ax.set(xlim=(X.min(),X.max()), ylim=(Y.min(),Y.max()),zlim=(Z.min(), Z.max()))
 # fig.colorbar(C, ax=ax, fraction=0.02, pad=0.1, label='Name [units]')
 
