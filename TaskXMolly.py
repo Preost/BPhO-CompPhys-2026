@@ -9,7 +9,6 @@ import numpy as np
 import scipy.special as sspec
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from numba import njit
 
 e = 1.60e-19
 e0 = 8.85e-12
@@ -53,21 +52,14 @@ def calculate(x, y, z, n, l, m):
 values = calculate(X*1e-10, Y*1e-10, Z*1e-10, n, l, m)
 values /= np.max(values)
 valbool = np.greater(values, 0.15)
-# colz = cols.Colorizer("inferno")
-cmap = mpl.colormaps['inferno']
-# inferno = mpl.cm.get_cmap('inferno')
+filtered = np.where(valbool, values, np.nan)
+cmap = plt.get_cmap('inferno')
 
 def colourise(val):
-    rgb = cmap(val)
-    # rng = pixelwidth
-    # for i in range(rng):
-    #     for j in range(rng): 
-    #         for k in range(rng):
-    #             rgb[i][j][k][3] = val[i][j][k]
-    for i in rgb:
-        i[3] = 0.5
-    return rgb
-valcol = colourise(values)
+    rgba = cmap(val)
+    rgba[..., 3] = val
+    return rgba
+valcol = colourise(filtered)
 
 fig = plt.figure()
 ax = fig.add_subplot(projection = '3d')
