@@ -8,7 +8,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.special as sspec
-
+import matplotlib.tri as tri
 e = 1.60e-19
 e0 = 8.85e-12
 h = 6.63e-34
@@ -24,11 +24,13 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
 size = 20
-pixelwidth = 500
+pixelwidth = 100
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
 z_coords = np.linspace(-size, size, pixelwidth)
+
+# X, Y, Z = np.meshgrid(np.arange(-20,20,0.04), np.arange(-20,20,0.04), np.arange(-20,20, 0.4))
 X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 
 def calculate(x, y, z, n, l, m):
@@ -47,8 +49,11 @@ def calculate(x, y, z, n, l, m):
     return np.abs(psi)**2
 
 space = calculate(X*1e-10, Y*1e-10, Z*1e-10, n, l, m)
-# space /= np.max(space)
+space /= np.max(space)
 print(space)
+
+# ax.set(xlim=(X.min(),X.max()), ylim=(Y.min(),Y.max()),zlim=(Z.min(), Z.max()))
+# fig.colorbar(C, ax=ax, fraction=0.02, pad=0.1, label='Name [units]')
 
 im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size,-size,size])
 plt.colorbar(im, fraction=0.046, pad=0.025)
@@ -56,6 +61,7 @@ plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
 plt.xlabel("x / Å")
 plt.ylabel("y / Å")
 plt.show()
+
 # TODO: make sure 1D still works
 """ 1D radial graph (nb function calls no longer same so may not work) 
 for i in range(xgrid.shape[0]):
