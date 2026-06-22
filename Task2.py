@@ -16,6 +16,7 @@ import matplotlib.animation as manimation
 import random
 import math
 
+<<<<<<< HEAD
 r = 0.01
 m = 1
 n = 1000
@@ -89,3 +90,5 @@ def smallcoll(a,b):
 def tick():
     return 0
     """
+=======
+>>>>>>> refs/remotes/origin/main
