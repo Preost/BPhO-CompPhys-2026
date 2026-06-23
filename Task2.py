@@ -1,28 +1,23 @@
-# Brownian Motion aka THE DREADED ANIMATION (DUUUN DUUUN DUUUUUUUUUN)
+# Brownian Motion
 '''Consider N small particles of mass m and radius r moving randomly,
 some of which collide with a large particle of mass M and radius R. 
 Use a random walk to model the smaller particles, and conservation 
 of momentum to model collisions with the larger particle. 
 Animate the subsequent motion of the system.'''
-# Dr French mentioned adding microscope focus blur (ie make particles not on a plane translucent/smaller?) as a cool idea.
-
-# make an animation in python https://pythonnumericalmethods.studentorg.berkeley.edu/notebooks/chapter12.04-Animations-and-Movies.html
-# https://matplotlib.org/3.1.0/api/_as_gen/matplotlib.animation.FuncAnimation.html
-# https://scipython.com/blog/a-simple-two-dimensional-brownian-motion-animation/
+# EXTENSION Dr French mentioned adding microscope focus blur (ie make particles not on a plane translucent/smaller?) as a cool idea.
 
 import numpy as np
 import matplotlib.pyplot as plt
 import random
-import math
 
 r = 0.01
 m = 1
-n = 5
+n = 200
 dt = 0.1
 Dt = 0.3
 R = 1#TODO Calibrate to drawing r = 0.25, s=100
 C = 1
-M = 50
+M = 100
 size = 10
 
 fig = plt.figure()
@@ -30,12 +25,7 @@ ax = fig.add_subplot()
 fig.suptitle(f'Brownian Motion n={n}')
 
 particles = np.array([[random.uniform(0,10),random.uniform(0,10), random.uniform(-1,1), random.uniform(-1,1)] for i in range (0,n)])
-
-b = [5,5,0,0]
-# for p in particles:
-    # if  (4 < p[0] and p[0] < 6) or (4 < p[1] and p[1] < 6): 
-        # p[0],p[1] = 1,1
-b = [size/2, size/2,0,0]
+b = [size/2,size/2,0,0]
 pathx = []
 pathy = []
 
@@ -43,27 +33,28 @@ t=0
 while True: #t < 10:
     ax.clear()
     for p in particles:
-        if np.round(t + random.uniform(-0.5,0.5),1) % Dt == 0:
+        if False: #np.round(t + random.uniform(-0.5,0.5),1) % Dt == 0: #NOTE random walking just adds visual noise for large number of particles
             p[2] = random.uniform(-1,1)
             p[3] = random.uniform(-1,1)
-        if p[0] > size or p[0] < 0:
+        if (p[0] > size and p[2] > 0) or (p[0] < 0 and p[2] < 0):
             p[2] *= -C
-        if p[1] > size or p[1] < 0:
+        if (p[1] > size and p[3] > 0) or (p[1] < 0 and p[3] < 0):
             p[3] *= -C
         sepvec= np.array([p[0]-b[0],p[1]-b[1]])
         relv = np.array([p[2]-b[2],p[3]-b[3]])
-        if np.dot(sepvec, sepvec) < R**2 and np.dot(relv, sepvec) < 0: # and sep > 0.8*R:
-            Vx = (M*b[2] + m*p[2])/(M+m)
-            Vy = (M*b[3] + m*p[3])/(M+m)
-            p[2] = C*(Vx-p[2]) + Vx 
-            p[3] = C*(Vy-p[3]) + Vy 
-            b[2] = C*(Vx-b[2]) + Vx  
-            b[3] = C*(Vy-b[3]) + Vy    
+        if np.linalg.norm(sepvec) < R and np.dot(relv, sepvec) < 0: # and sep > 0.8*R:
+            up = np.array([p[2],p[3]])
+            ub = np.array([b[2],b[3]])
+            loc = sepvec / np.linalg.norm(sepvec)
+            rel = np.dot(relv,loc)
+            V = (M*ub + m*up)/(M+m)
+            b[2],b[3] = ub + ((1 + C) * m / (M + m)) * rel * loc
+            p[2],p[3] = up - ((1 + C) * M / (M + m)) * rel * loc
         p[0] += p[2] * dt
         p[1] += p[3] * dt
-    if b[0] > (size-R) or b[0] < R:
+    if (b[0] > (size-R) and b[2] > 0) or (b[0] < R and b[2] < 0):
         b[2] *= -C
-    if b[1] > (size-R) or b[1] < R:
+    if (b[1] > (size-R) and b[3] > 0) or (b[1] < R and b[3] < 0):
         b[3] *= -C
     b[0] += b[2] * dt
     b[1] += b[3] * dt
@@ -76,6 +67,4 @@ while True: #t < 10:
     ax.set_ylim(0,size)
     ax.set_aspect('equal')
     t +=dt
-    plt.pause(0.01)
-
-
+    plt.pause(0.005)

@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 #import pyvista as pv 
 
-theta = 0
-phi = np.pi/4
+theta = np.pi/6
+phi = -1*np.pi/6
 separation = 20
 
 # def launch(theta, phi):
