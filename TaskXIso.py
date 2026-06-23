@@ -50,9 +50,11 @@ values /= np.max(values)
 valbool = np.greater(values, 0.15)
 # print(valbool)
 filtered = np.where(valbool, values, np.nan)
-filteredX = np.where(valbool, Xc, np.nan)[:,:,0]
-print(filteredX)#[0][16])
+filteredX = np.where(valbool, Xc, np.nan)[...,0]
+print(filteredX)#
 filteredY = np.where(valbool, Yc, np.nan)
+filteredY = filteredY[...,0]
+filteredX = filteredX[...,0] #TODO returns all NaNs??- fix this 
 print(filteredY)
 # filteredZ = np.where(valbool, Z, np.nan)
 # print(np.ndim(filteredX))

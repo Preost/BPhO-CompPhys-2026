@@ -10,7 +10,7 @@ import numpy as np
 
 theta = np.pi/6
 phi = -1*np.pi/6
-separation = 20
+separation = 20 
 
 # def launch(theta, phi):
 #     c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2
@@ -18,12 +18,20 @@ separation = 20
 #     result = random.choices(['match', 'mismatch'], weights=[1-q_mismatch, q_mismatch])[0]
 #     return result
 
-fig,ax = plt.subplots(1,4,layout="constrained") #, figsize = [10,10])
+fig,ax = plt.subplots(nrows = 1, ncols = 4, figsize=(12,6)) #,layout="constrained") #, figsize = [10,10])
 # ax[0] is slider
 # ax[1] is slider
+ax[2].set_axis_off()
 ax[2] = fig.add_subplot(projection='3d')
-# ax[4] is table
-
+ax[2].set_proj_type("ortho")
+ax[2].set_ylim([-10,10])
+ax[2].set_zlim([-10,10])
+# ax.view_init(elev = 30, azim = 45, roll = 0)
+ax[2].grid(False)
+ax[2].axis("off")
+ax[2].set_box_aspect([1,1,1])
+# ax[3] is table
+# print(ax[3])
 def wave(angle, depth): #TODO anim photons
     x = []
     ye,ze = [],[]
@@ -56,12 +64,11 @@ def inittable(theta, phi):
     c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2
     q_mismatch = np.sin(phi-theta)**2
     info = []
-    info.append(["Theta / rads",theta])
-    info.append(["Phi / rads",phi])
-    info.append(["Classical Mismatch Probability",c_mismatch])
-    info.append(["QM Mismatch Probability",q_mismatch])
-    ax[3].axis("off")
-    print(info)
+    info.append(["Theta / rads",np.round(theta,3)])
+    info.append(["Phi / rads",np.round(phi,3)])
+    info.append(["C MM Prob", np.round(c_mismatch,3)])
+    info.append(["QM MM Prob", np.round(q_mismatch,3)])
+    ax[3].axis("off") #TODO Nice names for mismatch probs
     table = ax[3].table(cellText = info, colLabels = ["Variable","Value"], loc="center")
     table.auto_set_font_size(False)
     table.set_fontsize(10)
@@ -72,17 +79,8 @@ setarrows(phi, separation, 'red')
 wave(theta, separation)
 inittable(theta,phi)
 
-# ax.plot([0,10],[0,0],[0,0])
-
-ax[2].set_proj_type("ortho")
-ax[2].set_ylim([-10,10])
-ax[2].set_zlim([-10,10])
-# ax.view_init(elev = 30, azim = 45, roll = 0)
-ax[2].grid(False)
-ax[2].set_axis_off()
-ax[2].set_box_aspect([1,1,1])
-# ax[2].set_xlabel('x')
-# ax[2].set_ylabel('y')
-# ax[2].set_zlabel('z')
+ax[0].set_axis_off()
+ax[1].set_axis_off()
+ax[3].set_axis_off()
 
 plt.show()

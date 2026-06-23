@@ -72,7 +72,7 @@ def plot_results(results_list):
         a.set_xlabel("Years (after matriculating)")
         a.set_ylabel("£")
         # a.grid()
-
+        
     ax[0,2].axis("off")
     ax[1,2].axis("off")
     ax[0,2].legend(*ax[0,0].get_legend_handles_labels(), loc="center")
