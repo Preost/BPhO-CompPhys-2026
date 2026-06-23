@@ -18,13 +18,16 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
 size = 20e-10
-pixelwidth = 64 #64
+pixelwidth = 10 #64
+# print(type(pixelwidth))
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
 z_coords = np.linspace(-size, size, pixelwidth)
 
+# print(x_coords)
 X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
+Xc, Yc = np.meshgrid(x_coords, y_coords)
 
 def calculate(x, y, z, n, l, m):
     r = np.sqrt(x**2 + y**2 + z**2)
@@ -44,18 +47,40 @@ def calculate(x, y, z, n, l, m):
 values = calculate(X, Y, Z, n, l, m)
 values /= np.max(values)
 
-vhigh = np.ma.masked_outside(values, 0.75, 1)
-print(vhigh)
-vmed = np.ma.masked_inside(values, 0.45, 0.5)
-vlow = np.ma.masked_inside(values, 0.15, 0.2)
+valbool = np.greater(values, 0.15)
+# print(valbool)
+filtered = np.where(valbool, values, np.nan)
+filteredX = np.where(valbool, Xc, np.nan)[:,:,0]
+print(filteredX)#[0][16])
+filteredY = np.where(valbool, Yc, np.nan)
+print(filteredY)
+# filteredZ = np.where(valbool, Z, np.nan)
+# print(np.ndim(filteredX))
+# print(np.shape(filteredX))
+# print(np.ndim(filteredZ())
+def colourise(val):
+    cmap = plt.get_cmap('inferno')
+    rgba = cmap(val)
+    rgba[..., 3] = val
+    return rgba
+
+valcol = colourise(filtered)
 
 fig = plt.figure(layout="constrained")
 ax = fig.add_subplot(projection = '3d')
-# x,y,z = vhigh
-ax.plot_trisurf(vhigh[0],vhigh[1],vhigh[2])
 
-# ax.plot_surface(vhigh[0], vhigh[1], vhigh[2], cmap = 'viridis')
-# ax.plot_surface(vmed[0])
-# ax.plot_surface(vlow)
+zslice = -size
+# print(np.ndim(np.full((len(filteredX),len(filteredY)), zslice)))
+while zslice < size:
+    zs = np.full_like(Xc, zslice)
+    # print(zs)
+    # print("zslice:", type(zslice), np.shape(zslice))
+    # print("X:", filteredX.shape)
+    # print("Y:", filteredY.shape)
+    # print("Z:", zs.shape)
+    # print(np.shape(Xc))
+    # print(np.shape(zs))
+    ax.plot_surface(filteredX, filteredY, zs)#np.full_like(filteredX, zslice), cmap = 'viridis')
+    zslice += size/10
 
 plt.show()
