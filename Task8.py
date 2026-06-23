@@ -5,7 +5,6 @@ probabilities for the detection of polarized entangled photons.'''
 import math 
 import random
 import matplotlib.pyplot as plt
-import matplotlib.animation as anim
 import numpy as np
 #import pyvista as pv 
 
@@ -38,7 +37,7 @@ ax.plot(x1, y1, z1, color = 'blue')
 ax.plot(x2, y2, z2, color = 'blue')
 """
 
-def wave(angle, depth):
+def wave(angle, depth): #TODO anim photons
     x = []
     ye,ze = [],[]
     ym,zm = [],[]

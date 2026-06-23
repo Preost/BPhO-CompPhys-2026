@@ -12,11 +12,9 @@ Animate the subsequent motion of the system.'''
 
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.animation as manimation
 import random
 import math
 
-<<<<<<< HEAD
 r = 0.01
 m = 1
 n = 1000
@@ -30,9 +28,6 @@ fig = plt.figure()
 ax = fig.add_subplot()
 
 particles = np.array([[random.uniform(0,10),random.uniform(0,10), random.uniform(-1,1), random.uniform(-1,1)] for i in range (0,n)])
-# for p in particles:
-    # if  (4 < p[0] and p[0] < 6) or (4 < p[1] and p[1] < 6): 
-        # p[0],p[1] = 1,1
 b = [5,5,0,0]
 pathx = []
 pathy = []
@@ -90,5 +85,3 @@ def smallcoll(a,b):
 def tick():
     return 0
     """
-=======
->>>>>>> refs/remotes/origin/main
