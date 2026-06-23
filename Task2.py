@@ -70,7 +70,7 @@ while True: #t < 10:
     pathx.append(b[0])
     pathy.append(b[1])
     ax.scatter(particles[...,0], particles[...,1], s=1)
-    ax.scatter(b[0],b[1],s = 1600, facecolors = 'none', edgecolors = 'red' )
+    ax.scatter(b[0],b[1],s = 1800, facecolors = 'none', edgecolors = 'red' )
     ax.plot(pathx, pathy, color = 'red')
     ax.set_xlim(0,size)
     ax.set_ylim(0,size)
@@ -78,21 +78,4 @@ while True: #t < 10:
     t +=dt
     plt.pause(0.01)
 
-# ax.scatter(particles[...,0], particles[...,1])
-# plt.show()
 
-"""
-print(smalls)
-def collision_check(a,b):
-    if round(a[0][0],2) == round(b[0][0],2):
-        return round(a[0][1],2) == round(b[0][1],2)
-    return False
-
-def smallcoll(a,b): 
-    parr = a[0] - b[0]
-    vb = 0.5
-
-
-def tick():
-    return 0
-    """
