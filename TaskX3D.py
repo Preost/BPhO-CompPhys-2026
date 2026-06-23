@@ -17,26 +17,26 @@ me = 9.11e-31
 mu = me # Approximation
 
 atomic_Z = 1
-n = 4
-l = 2
-m = 1
+n = 7
+l = 4
+m = -2
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
 size = 20
-pixelwidth = 100
+pixelwidth = 500
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
-z_coords = np.linspace(-size, size, pixelwidth)
 
 # X, Y, Z = np.meshgrid(np.arange(-20,20,0.04), np.arange(-20,20,0.04), np.arange(-20,20, 0.4))
-X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
+X, Y = np.meshgrid(x_coords, y_coords)
 
-def calculate(x, y, z, n, l, m):
+def calculate(x, y, n, l, m):
     r = np.sqrt(x**2 + y**2)
     theta = np.arctan2(y,x) + np.pi/2
-    phi = np.arccos(r,z)
+    # phi = np.arccos(r,z)
+    phi = np.pi/2
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1)
@@ -48,9 +48,9 @@ def calculate(x, y, z, n, l, m):
     psi = R * omega
     return np.abs(psi)**2
 
-space = calculate(X*1e-10, Y*1e-10, Z*1e-10, n, l, m)
+space = calculate(X*1e-10, Y*1e-10, n, l, m)
 space /= np.max(space)
-print(space)
+# print(space)
 
 # ax.set(xlim=(X.min(),X.max()), ylim=(Y.min(),Y.max()),zlim=(Z.min(), Z.max()))
 # fig.colorbar(C, ax=ax, fraction=0.02, pad=0.1, label='Name [units]')

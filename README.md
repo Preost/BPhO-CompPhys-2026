@@ -11,9 +11,10 @@
     - Write a paper
     - Make it all interactive (using this? https://github.com/Textualize/textual) 
     - Super duper task 10 extension? https://www.science.org/doi/10.1126/science.aea3321 (or just the extension Dr French set)
+    - Check for invalid quantum numbers for Task 10?
 
 https://matplotlib.org/stable/gallery/animation/random_walk.html
-^potentiallt useful link for Tasks 1 & 8 (and 2?)
+^potentially useful link for Tasks 1 & 8 (and 2?)
 
 
 ## Bonus stuff (not BPhO)

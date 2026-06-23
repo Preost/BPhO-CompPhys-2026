@@ -17,15 +17,15 @@ me = 9.11e-31
 mu = me # Approximation
 
 atomic_Z = 1
-n = 4
-l = 2
-m = 1
+n = 7
+l = 4
+m = -4
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
-size = 12e-10
-pixelwidth = 64
-space = np.empty((pixelwidth,pixelwidth, pixelwidth))
+size = 20e-10
+pixelwidth = 64 #64
+Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
 z_coords = np.linspace(-size, size, pixelwidth)
@@ -64,6 +64,24 @@ valcol = colourise(filtered)
 fig = plt.figure(layout="constrained")
 ax = fig.add_subplot(projection = '3d')
 ax.voxels(valbool, facecolors = valcol)
+# ax.set_aspect('equal')
+ax.set_xlabel('x / Å')
+ax.set_ylabel('y / Å')
+ax.set_zlabel('z/  Å')
+
+match l:
+    case 0:
+        orb = 'S'
+    case 1:
+        orb = 'P'
+    case 2:
+        orb = 'D'
+    case 3:
+        orb = 'F'
+    case 4:
+        orb = 'G'
+
+plt.title(f'Hydrogenic Orbital {n}{orb}\n n,l,m=({n},{l},{m}) Z={atomic_Z}')
 plt.show()
 # TODO fix axes and add title/label
 
