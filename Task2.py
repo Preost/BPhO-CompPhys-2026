@@ -30,14 +30,12 @@ ax = fig.add_subplot()
 fig.suptitle(f'Brownian Motion n={n}')
 
 particles = np.array([[random.uniform(0,10),random.uniform(0,10), random.uniform(-1,1), random.uniform(-1,1)] for i in range (0,n)])
-<<<<<<< HEAD
+
 b = [5,5,0,0]
-=======
 # for p in particles:
     # if  (4 < p[0] and p[0] < 6) or (4 < p[1] and p[1] < 6): 
         # p[0],p[1] = 1,1
 b = [size/2, size/2,0,0]
->>>>>>> 6600caa (t2)
 pathx = []
 pathy = []
 
