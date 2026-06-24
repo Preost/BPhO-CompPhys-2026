@@ -1,11 +1,12 @@
 # TASK #8. Quantum cryptography.
 '''Create a visual calculator of the classical and quantum mismatch
 probabilities for the detection of polarized entangled photons.'''
+# EXTENSION: animate photons or build into something a bit more thoroughly
 
-import random
 import matplotlib.pyplot as plt
-import numpy as np
 from matplotlib.widgets import Slider
+import numpy as np
+import random
 
 init_theta = np.pi/6
 init_phi = -1*np.pi/6
@@ -13,25 +14,18 @@ separation = 20
 
 fig,ax = plt.subplots(nrows = 1, ncols = 2, figsize=(12,6),layout="constrained") #, figsize = [10,10])
 
-# ax[0] is slider
-# ax[1] is slider
-# ax[2] is 3d visualisation
-# ax[3] is table
-
 ax[0].set_axis_off()
 ax[1].set_axis_off()
-# ax[2].set_axis_off()
-# ax[3].set_axis_off()
 
 fig.delaxes(ax[0])
 ax[0] = fig.add_subplot(1,2,1,projection='3d')
-# ax[2].set_proj_type("ortho")
+# ax[0].set_proj_type("ortho")
 ax[0].set_ylim([-10,10])
 ax[0].set_zlim([-10,10])
 ax[0].set_axis_off()
 ax[0].set_box_aspect([1,1,1])
 
-def wave(angle, depth): #TODO animate photons
+def wave(angle, depth):
     x = []
     ye,ze = [],[]
     ym,zm = [],[]
@@ -59,13 +53,13 @@ def setarrows(angle, depth, colour):
     ax[0].plot(x, y1, z1, color = colour)
     ax[0].plot(x, y2, z2, color = colour)
 
-def inittable(theta, phi):
+def inittable(theta, phi): # TODO make table a bit prettier
     c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2
     q_mismatch = np.sin(phi-theta)**2
     info = []
     info.append(["Theta / rads",np.round(theta,3)])
     info.append(["Phi / rads",np.round(phi,3)])
-    info.append(["C Mismatch Probability", np.round(c_mismatch,3)])#TODO Nicer names for mismatch probs
+    info.append(["C Mismatch Probability", np.round(c_mismatch,3)])
     info.append(["QM Mismatch Probability", np.round(q_mismatch,3)])
     ax[1].set_axis_off()
     table = ax[1].table(cellText = info, colLabels = ["Variable","Value"], loc="center")

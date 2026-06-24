@@ -2,15 +2,25 @@
 
 ## TODO:
 * After ALs:
+    - Task 2
+        - Calibrate visual size of particles to r and R
+        - EXT: Add an element of 3d-ness via opacity/blur effect?
+    - Task 7
+        - check over values (see NOTE flags) and formulae
+        - EXT: Write up particle-in-box model in a small paper, show that it obeys uncertainty principle
     - Task 8
-    - Task 10:
-        - Figure out 3D graphics
-        - Make 1d interactive (pick theta and phi from inside graph and click update)
-    - Animate Task 8
+        - Make table a bit prettier / formatting
+        - EXT: Animate EM wave / add polarised photon visualisation?
+    - Task 10
+        - Figure out genlaguerre 
+        - Fix Scaling
+        - Figure out 3D layer-based graphics
+        - Add axis labels and ticks to 1d sliders
+        - EXT: Implement formula for mu (currently approx mu=me)
+        - EXT: Add check for invalid quantum numbers?
     - Write a paper
     - Make it all interactive (using this? https://github.com/Textualize/textual) 
     - Super duper task 10 extension? https://www.science.org/doi/10.1126/science.aea3321 (or just the extension Dr French set)
-    - Check for invalid quantum numbers for Task 10?
 
 https://matplotlib.org/stable/gallery/animation/random_walk.html
 ^potentially useful link for Tasks 1 & 8 (and 2?)

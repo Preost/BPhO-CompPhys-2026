@@ -9,15 +9,14 @@ import numpy as np
 
 h_bar = 6.582119569e-16 # in eV Hz-1
 m = 9.1094e-31
-a=0.1316204 #reverse engineered from ppt but seems very large?
+a=0.1316204 #NOTE reverse engineered from ppt but seems very large?
 
 fig, ax = plt.subplots(1,2,figsize=(10,5))
 
 quantum_n = [1, 2, 3]
 En_data = []
-
 for n in quantum_n:
-    En = ((h_bar**2) * (math.pi)**2 * (n**2))/(2*m*(a**2))
+    En = ((h_bar**2) * (np.pi)**2 * (n**2))/(2*m*(a**2))
     En_data.append(En)
 ax[0].scatter(quantum_n, En_data, marker = 'x')
 p = np.polyfit(quantum_n + [0], En_data + [0], deg=3)
@@ -47,13 +46,13 @@ n2 = 1
 t=1
 
 for n in quantum_n:
-    x=0
     x_data = []
     p_data = []
+    x=0
     while x<a2:
         x_data.append(x)
-        # efactor = (-1j * En_data[n-1] * t)/h_bar # feels weird ot be calling En_data when we're using a different value for a
-        efactor = (-1j * ((h_bar**2) * (math.pi)**2 * (n**2))/(2*m*(a2**2))* t)/h_bar # right now I'm confused - I recalculated with the new a2 and it didn't change the graph one bit
+        # efactor = (-1j * En_data[n-1] * t)/h_bar # NOTE feels weird ot be calling En_data when we're using a different value for a
+        efactor = (-1j * (h_bar**2 * np.pi**2 * n**2)/(2*m*(a2**2))* t)/h_bar # NOTE right now I'm confused - I recalculated with the new a2 and it didn't change the graph one bit
         p = (2/a2)**0.5 * np.exp(efactor) *  np.sin((n*np.pi*x)/a2)
         p_data.append((abs(p))**2)
         x+=0.001

@@ -15,7 +15,7 @@ m = 1
 n = 200
 dt = 0.1
 Dt = 0.3
-R = 1#TODO Calibrate to drawing r = 0.25, s=100
+R = 1 #FIXME Calibrate to drawing r = 0.25, s=100
 C = 1
 M = 100
 size = 10
@@ -33,7 +33,7 @@ t=0
 while True: #t < 10:
     ax.clear()
     for p in particles:
-        if False: #np.round(t + random.uniform(-0.5,0.5),1) % Dt == 0: #NOTE random walking just adds visual noise for large number of particles
+        if False: #np.round(t + random.uniform(-0.5,0.5),1) % Dt == 0: #NOTE repeatedly randomising velocities just adds visual noise
             p[2] = random.uniform(-1,1)
             p[3] = random.uniform(-1,1)
         if (p[0] > size and p[2] > 0) or (p[0] < 0 and p[2] < 0):
@@ -42,7 +42,7 @@ while True: #t < 10:
             p[3] *= -C
         sepvec= np.array([p[0]-b[0],p[1]-b[1]])
         relv = np.array([p[2]-b[2],p[3]-b[3]])
-        if np.linalg.norm(sepvec) < R and np.dot(relv, sepvec) < 0: # and sep > 0.8*R:
+        if np.linalg.norm(sepvec) < R and np.dot(relv, sepvec) < 0:
             up = np.array([p[2],p[3]])
             ub = np.array([b[2],b[3]])
             loc = sepvec / np.linalg.norm(sepvec)

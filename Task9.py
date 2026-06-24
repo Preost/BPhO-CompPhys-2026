@@ -1,17 +1,17 @@
 # TASK #9. Compton scattering.
 '''Plot the following against photon scattering angle theta:
-    fractional wavelength shift delta-lambda/lambda, 
-    electron recoil speed v 
-    electron recoil angle phi'''
+   - fractional wavelength shift delta-lambda/lambda, 
+   - electron recoil speed v 
+   - electron recoil angle phi'''
+# EXTENSION implement binding energy for hydrogen as tax on electron?
+
+import numpy as np
+import matplotlib.pyplot as plt
 
 h = 6.63e-34
 e = 1.60e-19
 me = 9.11e-31
 c = 299792458
-import numpy as np
-import matplotlib.pyplot as plt
-
-# TODO: extension - implement binding energy for hydrogen as tax on electron (v optional)
 
 fig,ax = plt.subplots(2,2,layout="constrained",figsize=(6,6))
 def plots(pE):
@@ -25,7 +25,7 @@ def plots(pE):
         # vdata.append((1-(me*c**2)/(h*c/l - h*c/(dll+l)+ me*c**2))**0.5)
         vdata.append((1-((me*c**2)/((h*c/l)-(h*c/(dll+l))+(me*c**2)))**2)**0.5)
         try:
-            pdata.append(np.arctan(1/((1+h/(me*c*l))*np.tan(theta/2)))) # yes this has a divide by 0 but it seems to run anyway - will fix later
+            pdata.append(np.arctan(1/((1+h/(me*c*l))*np.tan(theta/2)))) # NOTE this has a divide by 0 but it seems to run anyway - will fix later
         except:
             pdata.append(inf)
         theta+=0.01

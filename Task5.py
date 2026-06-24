@@ -3,7 +3,6 @@
 from hydrogen atoms due to transitions between electron energy levels.'''
 
 import matplotlib.pyplot as plt
-import math
 
 c = 2.99792458e8
 e = 1.60217663e-19
@@ -27,7 +26,7 @@ for m in series:
     e_data = []
     for n in range(m+1, 10):  
         wnm = 1/((Ryd*Z**2)*(m**-2 - n**-2))
-        if wnm > 91.13e-19:
+        if wnm > 91.13e-19: #NOTE what is this value? is it just from the pdf as a threshold?
             em = -(me* Z**2 * e**4)/(8* e0**2 * h**2 * m**2)
             en = -(me* Z**2 * e**4)/(8* e0**2 * h**2 * n**2)
             w_data.append(wnm*1e9)
