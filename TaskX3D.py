@@ -6,9 +6,9 @@ Use the provided solutions to the Schrödinger Equation as a recipe
 
 import math
 import numpy as np
-import matplotlib.pyplot as plt
 import scipy.special as sspec
-import matplotlib.tri as tri
+import matplotlib.pyplot as plt
+
 e = 1.60e-19
 e0 = 8.85e-12
 h = 6.63e-34
@@ -19,24 +19,25 @@ mu = me # Approximation
 atomic_Z = 1
 n = 7
 l = 4
-m = -2
+m = -4
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
+orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
-size = 20
-pixelwidth = 500
-space = np.empty((pixelwidth,pixelwidth, pixelwidth))
+size = 20e-10
+pixelwidth = 64 #64
+Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
+z_coords = np.linspace(-size, size, pixelwidth)
 
 # X, Y, Z = np.meshgrid(np.arange(-20,20,0.04), np.arange(-20,20,0.04), np.arange(-20,20, 0.4))
-X, Y = np.meshgrid(x_coords, y_coords)
+X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 
-def calculate(x, y, n, l, m):
-    r = np.sqrt(x**2 + y**2)
+def calculate(x, y, z, n, l, m):
+    r = np.sqrt(x**2 + y**2 + z**2)
     theta = np.arctan2(y,x) + np.pi/2
-    # phi = np.arccos(r,z)
-    phi = np.pi/2
+    phi = np.arccos(r,z)
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1)
@@ -48,10 +49,36 @@ def calculate(x, y, n, l, m):
     psi = R * omega
     return np.abs(psi)**2
 
-space = calculate(X*1e-10, Y*1e-10, n, l, m)
-space /= np.max(space)
-# print(space)
+values = calculate(X, Y, Z, n, l, m)
+values /= np.max(values)
+valbool = np.greater(values, 0.15)
+filtered = np.where(valbool, values, np.nan)
 
+def colourise(val):
+    cmap = plt.get_cmap('inferno')
+    rgba = cmap(val)
+    rgba[..., 3] = val
+    return rgba
+
+valcol = colourise(filtered)
+
+fig = plt.figure(layout="constrained")
+ax = fig.add_subplot(projection = '3d')
+ax.voxels(valbool, facecolors = valcol)
+# ax.set_aspect('equal')
+ax.set_xlabel('x / Å')
+ax.set_ylabel('y / Å')
+ax.set_zlabel('z/  Å')
+# TODO fix axes scaling to be angstroms not voxels
+# ax.set_xticks([0, pixelwidth/4, pixelwidth/2, 3*pixelwidth/2, pixelwidth])
+# ax.set_yticks([0, pixelwidth/4, pixelwidth/2, 3*pixelwidth/2, pixelwidth])
+# ax.set_zticks([0, pixelwidth/4, pixelwidth/2, 3*pixelwidth/2, pixelwidth])
+# ax.set_xticklabels([-1*size*1e10, -0.5*size*1e10, 0, 0.5*size*1e10, size*1e10], color="1")
+
+plt.title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}')
+plt.show()
+
+"""
 # ax.set(xlim=(X.min(),X.max()), ylim=(Y.min(),Y.max()),zlim=(Z.min(), Z.max()))
 # fig.colorbar(C, ax=ax, fraction=0.02, pad=0.1, label='Name [units]')
 
@@ -61,4 +88,4 @@ plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
 plt.xlabel("x / Å")
 plt.ylabel("y / Å")
 plt.show()
-
+"""
