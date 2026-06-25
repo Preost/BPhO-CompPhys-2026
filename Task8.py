@@ -6,21 +6,14 @@ probabilities for the detection of polarized entangled photons.'''
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
 import numpy as np
-import random
-from matplotlib.gridspec import GridSpec
 
 init_theta = np.pi/6
 init_phi = -1*np.pi/6
 separation = 20 
 
-fig,ax = plt.subplots(nrows = 1, ncols = 2, figsize=(12,6),layout="constrained") #, figsize = [10,10])
-# fig,ax = plt.subplot_mosaic([['']])
-# fig = plt.figure() #layout constrained?
-# gs = GridSpec(2,4, figure = fig)
-ax[0].set_axis_off()
-ax[1].set_axis_off()
+fig,ax = plt.subplots(1, 2, figsize=(12,6),layout="constrained")
 
-fig.delaxes(ax[0])
+ax[0].set_axis_off()
 ax[0] = fig.add_subplot(1,2,1,projection='3d')
 # ax[0].set_proj_type("ortho")
 ax[0].set_ylim([-10,10])
@@ -56,16 +49,10 @@ def setarrows(angle, depth, colour):
     ax[0].plot(x, y1, z1, color = colour)
     ax[0].plot(x, y2, z2, color = colour)
 
-def inittable(theta, phi): # TODO make table a bit prettier
+def probs(theta, phi):
     c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2
     q_mismatch = np.sin(phi-theta)**2
-    info = []
-    info.append(["Theta / rads",np.round(theta,3)])
-    info.append(["Phi / rads",np.round(phi,3)])
-    info.append(["C Mismatch Probability", np.round(c_mismatch,3)])
-    info.append(["QM Mismatch Probability", np.round(q_mismatch,3)])
-    ax[1].set_axis_off()
-    table = ax[1].table(cellText = info, colLabels = ["Variable","Value"], loc="center")
+    return c_mismatch, q_mismatch
 
 def update(val):
     ax[0].clear()
@@ -73,7 +60,11 @@ def update(val):
     setarrows(theta_slider.val, 0, 'blue')
     setarrows(phi_slider.val, separation, 'red')
     wave(theta_slider.val, separation)
-    inittable(theta_slider.val,phi_slider.val)
+    mms = probs(theta_slider.val,phi_slider.val)
+    barchart = ax[1].bar(['Classical','Quantum'], mms)
+    ax[1].set_ylim(0,1)
+    ax[1].bar_label(barchart, np.round(mms,3), label_type='center')
+    ax[1].set_title(f'Mismatch Probabilities for θ={np.round(theta_slider.val,3)}, φ={np.round(phi_slider.val,3)}')
     ax[0].set_ylim([-10,10])
     ax[0].set_zlim([-10,10])
     ax[0].set_axis_off()
@@ -100,12 +91,22 @@ phi_slider = Slider(
     valinit=init_phi,
     orientation = 'vertical',
     initcolor='white')
+
+for text in ax_theta.texts:
+    text.set_color('blue')
+for text in ax_phi.texts:
+    text.set_color('red')
 phi_slider.on_changed(update)
 
 setarrows(init_theta, 0, 'blue')
 setarrows(init_phi, separation, 'red')
 wave(init_theta, separation)
-inittable(init_theta,init_phi)
+mms = probs(init_theta,init_phi)
+barchart = ax[1].bar(['Classical','Quantum'], mms)
 
+ax[1].set_ylim(0,1)
+ax[1].bar_label(barchart, np.round(mms,3), label_type='center')
+ax[1].set_title(f'Mismatch Probabilities for θ={np.round(theta_slider.val,3)}, φ={np.round(phi_slider.val,3)}')
 fig.suptitle("Comparing QM and Classical mismatch Probabilities for Photons")
+
 plt.show()
