@@ -7,13 +7,16 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
 import numpy as np
 import random
+from matplotlib.gridspec import GridSpec
 
 init_theta = np.pi/6
 init_phi = -1*np.pi/6
 separation = 20 
 
 fig,ax = plt.subplots(nrows = 1, ncols = 2, figsize=(12,6),layout="constrained") #, figsize = [10,10])
-
+# fig,ax = plt.subplot_mosaic([['']])
+# fig = plt.figure() #layout constrained?
+# gs = GridSpec(2,4, figure = fig)
 ax[0].set_axis_off()
 ax[1].set_axis_off()
 
