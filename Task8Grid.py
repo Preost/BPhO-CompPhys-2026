@@ -85,8 +85,10 @@ def update(val):
     setarrows(phi_slider.val, separation, 'red')
     wave(theta_slider.val, separation)
     mms = inittable(theta_slider.val,phi_slider.val)
-    ax4.bar(['C','QM'], [mms[0], mms[1]])
+    barchart = ax4.bar(['Classical','Quantum'], [mms[0], mms[1]])
     ax4.set_ylim(0,1)
+    ax4.bar_label(barchart, [np.round(mms[0],3), np.round(mms[1],3)], label_type='center')
+    ax4.set_title(f'Mismatch Probabilities for θ={np.round(theta_slider.val,3)}, φ={np.round(phi_slider.val,3)}')
     ax2.set_ylim([-10,10])
     ax2.set_zlim([-10,10])
     ax2.set_axis_off()
@@ -105,17 +107,26 @@ theta_slider = Slider(
 theta_slider.on_changed(update)
 
 # ax_phi = fig.add_axes([0.06, 0.15, 0.02, 0.70])
+# phi_label = plt.text(s = 'phi', color='red')
 phi_slider = Slider(
-    label="φ",
+    label= "φ",
     ax=ax1,
     valmin=-np.pi,
     valmax=np.pi,
     valinit=init_phi,
     orientation = 'vertical',
     initcolor='white')
+for text in ax0.texts:
+    text.set_color('blue')
+for text in ax1.texts:
+    text.set_color('red')
 phi_slider.on_changed(update)
-ax4.bar(['C','QM'], [0, 0]) #TODO change so plots for initial theta/phi
+init_c =1-(np.cos(init_theta)*np.cos(init_phi))**2 - (np.sin(init_theta)*np.sin(init_phi))**2
+init_qm = np.sin(init_phi-init_theta)**2
+barchart = ax4.bar(['Classical','Quantum'], [init_c, init_qm])
 ax4.set_ylim(0,1)
+ax4.bar_label(barchart, [np.round(init_c,3), np.round(init_qm,3)], label_type='center')
+ax4.set_title(f'Mismatch Probabilities for θ={np.round(init_theta,3)}, φ={np.round(init_phi,3)}')
 setarrows(init_theta, 0, 'blue')
 setarrows(init_phi, separation, 'red')
 wave(init_theta, separation)
