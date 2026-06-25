@@ -11,14 +11,14 @@ me = 9.11e-31
 mu = me # Approximation
 
 atomic_Z = 1
-n = 5
-l = 4
-m = -4
+n = 3
+l = 0
+m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
 size = 20e-10
-pixelwidth = 10 #64
+pixelwidth = 64 #64
 # print(type(pixelwidth))
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
@@ -28,6 +28,8 @@ z_coords = np.linspace(-size, size, pixelwidth)
 # print(x_coords)
 X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 Xc, Yc = np.meshgrid(x_coords, y_coords)
+# print(Xc)
+# print(X)
 
 def calculate(x, y, z, n, l, m):
     r = np.sqrt(x**2 + y**2 + z**2)
@@ -50,16 +52,13 @@ values /= np.max(values)
 valbool = np.greater(values, 0.15)
 # print(valbool)
 filtered = np.where(valbool, values, np.nan)
-filteredX = np.where(valbool, Xc, np.nan)[...,0]
-print(filteredX)#
-filteredY = np.where(valbool, Yc, np.nan)
-filteredY = filteredY[...,0]
-filteredX = filteredX[...,0] #TODO returns all NaNs??- fix this 
-print(filteredY)
-# filteredZ = np.where(valbool, Z, np.nan)
-# print(np.ndim(filteredX))
-# print(np.shape(filteredX))
-# print(np.ndim(filteredZ())
+# print(Xc.shape)
+filteredX = np.where(valbool, Xc, np.nan)[0]
+# print(filteredX.shape)
+# print(filteredY)
+filteredY = np.where(valbool, Yc, np.nan)[0]
+# filteredY = filteredY[...,0]
+# filteredX = filteredX[...,0] #TODO returns all NaNs??- fix this 
 def colourise(val):
     cmap = plt.get_cmap('inferno')
     rgba = cmap(val)
@@ -68,21 +67,32 @@ def colourise(val):
 
 valcol = colourise(filtered)
 
-fig = plt.figure(layout="constrained")
+fig = plt.figure()
 ax = fig.add_subplot(projection = '3d')
 
+
 zslice = -size
-# print(np.ndim(np.full((len(filteredX),len(filteredY)), zslice)))
-while zslice < size:
-    zs = np.full_like(Xc, zslice)
+# zs = np.full_like(filteredX, zslice)
+# ax.plot_surface(filteredX, filteredY, zs)
+zbool = np.where(valbool, True, False)
+# print(zbool)
+for zslice in range(0, pixelwidth):
+    # print(zslice)
+    zval = -size + zslice*size/10
+    zs = np.where(zbool, zval, np.nan)
+    # print(zs.shape)
+    # print('hi', zslice)
+# print(filteredY)
+
+    # zs = np.full_like(filteredX, zslice)
+    # zs = np.where(valbool, zslice, np.nan)[0]
     # print(zs)
-    # print("zslice:", type(zslice), np.shape(zslice))
-    # print("X:", filteredX.shape)
-    # print("Y:", filteredY.shape)
+    # print(zs.shape )
+# print(filteredY)
     # print("Z:", zs.shape)
-    # print(np.shape(Xc))
-    # print(np.shape(zs))
-    ax.plot_surface(filteredX, filteredY, zs)#np.full_like(filteredX, zslice), cmap = 'viridis')
-    zslice += size/10
+    # print('Y:', filteredY.shape)
+    zsc = zs[zslice]
+    ax.plot_surface(Xc, Yc, zsc, cmap = 'viridis')#np.full_like(filteredX, zslice), cmap = 'viridis')
+    # zslice += size/10
 
 plt.show()
