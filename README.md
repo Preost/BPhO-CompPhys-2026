@@ -2,11 +2,13 @@
 
 ## TODO:
 * After ALs:
+    - Task 1
+        - EXT: Animate walk? Dr French has code for this
     - Task 2
         - Calibrate visual size of particles to r and R
         - EXT: Add an element of 3d-ness via opacity/blur effect?
     - Task 7
-        - check over values (see NOTE flags) and formulae
+        - Verify formulae, although values now match
         - EXT: Write up particle-in-box model in a small paper, show that it obeys uncertainty principle
     - Task 8
         - Make table a bit prettier / formatting
