@@ -107,6 +107,6 @@ barchart = ax[1].bar(['Classical','Quantum'], mms)
 ax[1].set_ylim(0,1)
 ax[1].bar_label(barchart, np.round(mms,3), label_type='center')
 ax[1].set_title(f'Mismatch Probabilities for θ={np.round(theta_slider.val,3)}, φ={np.round(phi_slider.val,3)}')
-fig.suptitle("Comparing QM and Classical mismatch Probabilities for Photons")
+fig.suptitle("Comparing QM and Classical Mismatch Probabilities for Photons")
 
 plt.show()

@@ -18,7 +18,7 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
 size = 20e-10
-pixelwidth = 64 #64
+pixelwidth = 100#NOTE 64 seems to be maximum that displays slices- limitation in visualisation?
 # print(type(pixelwidth))
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
@@ -71,28 +71,29 @@ fig = plt.figure()
 ax = fig.add_subplot(projection = '3d')
 
 
-zslice = -size
+# zslice = -size
 # zs = np.full_like(filteredX, zslice)
 # ax.plot_surface(filteredX, filteredY, zs)
 zbool = np.where(valbool, True, False)
 # print(zbool)
-for zslice in range(0, pixelwidth):
+nslices = 10
+zvals = np.linspace(-size, size, nslices)
+# print(zvals)
+for i in range(len(zvals)):
+    zslice = zvals[i]
     # print(zslice)
-    zval = -size + zslice*size/10
+    zs = np.where(zbool, zslice, np.nan)
+    ax.plot_surface(Xc, Yc, zs[i])
+"""
     zs = np.where(zbool, zval, np.nan)
-    # print(zs.shape)
+print(zs)
     # print('hi', zslice)
 # print(filteredY)
 
     # zs = np.full_like(filteredX, zslice)
     # zs = np.where(valbool, zslice, np.nan)[0]
-    # print(zs)
-    # print(zs.shape )
-# print(filteredY)
-    # print("Z:", zs.shape)
-    # print('Y:', filteredY.shape)
     zsc = zs[zslice]
     ax.plot_surface(Xc, Yc, zsc, cmap = 'viridis')#np.full_like(filteredX, zslice), cmap = 'viridis')
     # zslice += size/10
-
+"""
 plt.show()
