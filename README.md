@@ -7,6 +7,9 @@
     - Task 2
         - Calibrate visual size of particles to r and R
         - EXT: Add an element of 3d-ness via opacity/blur effect?
+    - Task 3
+        - Fix scaling?- French is doing integrals??????
+        - EXT: Use Dulong-Petit limit for heat capacity plot
     - Task 7
         - Verify formulae, although values now match
         - EXT: Write up particle-in-box model in a small paper, show that it obeys uncertainty principle

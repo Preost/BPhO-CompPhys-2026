@@ -49,8 +49,8 @@ fE = {"Au": 0.2855e13,
       "Fe": 0.7893e13,
       "Si": 1.0832e13,
       "C": 3.7451e13}
-
-es.plot([0,1000],[25,25], "0.8", linestyle="--", linewidth = 0.4)
+# DP_limit = 3*R* #NOTE can implement Dulong-Petit limit to be really fancy schmancy
+es.plot([0,1000],[3*R,3*R], "0.8", linestyle="--", linewidth = 0.4)
 
 for element in fE:
     T_data = []
