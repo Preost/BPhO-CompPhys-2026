@@ -17,9 +17,9 @@ me = 9.11e-31
 mu = me # Approximation
 
 atomic_Z = 1
-n = 7
-l = 4
-m = -4
+n = 2
+l = 0
+m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}

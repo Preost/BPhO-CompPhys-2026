@@ -18,10 +18,10 @@ l = 1
 m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
+orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
 size = 10e-10
-asize = 20
-pixelwidth = 100
+pixelwidth = 64
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -60,6 +60,7 @@ grid.dimensions = np.array(coords.shape) +1
 grid.cell_data['values'] = values.ravel(order='F')
 pl = pv.Plotter()
 vol = pl.add_volume(grid, cmap='viridis')
-# vol.prop.interpolation_type = 'linear'
+vol.prop.interpolation_type = 'linear'#NOTE not sure what affect this has
+pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 pl.show_axes()
 pl.show()
