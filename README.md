@@ -17,6 +17,7 @@
         - Make table a bit prettier / formatting
         - EXT: Animate EM wave / add polarised photon visualisation?
     - Task 10
+        https://al2me6.github.io/evanescence/ use this for comparisons (also nb hybrid option)
         - Figure out genlaguerre 
         - Fix Scaling
         - Figure out 3D layer-based graphics
