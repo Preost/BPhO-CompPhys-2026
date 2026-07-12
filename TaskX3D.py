@@ -17,8 +17,8 @@ me = 9.11e-31
 mu = me # Approximation
 
 atomic_Z = 1
-n = 2
-l = 0
+n = 4
+l = 3
 m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
@@ -36,8 +36,8 @@ X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 
 def calculate(x, y, z, n, l, m):
     r = np.sqrt(x**2 + y**2 + z**2)
-    theta = np.arctan2(y,x) + np.pi/2
-    phi = np.arccos(r,z)
+    theta = np.arccos(z/r)
+    phi = np.arctan2(y,x)
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1)
@@ -65,7 +65,7 @@ valcol = colourise(filtered)
 fig = plt.figure(layout="constrained")
 ax = fig.add_subplot(projection = '3d')
 ax.voxels(valbool, facecolors = valcol)
-# ax.set_aspect('equal')
+ax.set_aspect('equal')
 ax.set_xlabel('x / Å')
 ax.set_ylabel('y / Å')
 ax.set_zlabel('z/  Å')
