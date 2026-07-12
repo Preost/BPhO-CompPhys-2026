@@ -13,15 +13,15 @@ me = 9.11e-31
 mu = me #NOTE Approximation
 
 atomic_Z = 1
-n = 3
-l = 1
+n = 4
+l = 3
 m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
-size = 10e-10
-pixelwidth = 64
+size = 20e-10
+pixelwidth = 400
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -29,12 +29,9 @@ z_coords = np.linspace(-size, size, pixelwidth)
 X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 
 def calculate(x, y, z, n, l, m): # compare orbitals to https://al2me6.github.io/evanescence/.
-    #FIXME incorrect shown for 310,320 etc. purely spherical ones are fine but for dumbbells it messes up the "x-axis" as seen in pyvista
-    #NOTE could be to do with what we're plotting? though surely a psi-squared plot should preserve shape even if it misses sign.
-    # I've tried out of desparation getting ChatGPT to check this function and it hallucinated a bunch of nonsense saying we were calculating phi or r incorrectly -- after trying 3-4 alternative ways of calculating phi I haven't had any luck there.
     r = np.sqrt(x**2 + y**2 + z**2)
-    theta = np.arctan2(y,x) # Azi
-    phi = np.arccos(r,z) # Elev
+    theta = np.arccos(z/r) # Elev
+    phi = np.arctan2(y,x) # Azi
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1)
@@ -43,7 +40,6 @@ def calculate(x, y, z, n, l, m): # compare orbitals to https://al2me6.github.io/
     R *= norm
     # Angular 
     omega = sspec.sph_harm_y(l, m, theta, phi) 
-        #NOTE why do the docs say this takes arguments backwards? it clearly doesn't: (a) the old sph_harm took the angles this way around and (b) putting them in the other way breaks it.
     psi = R * omega
     return np.abs(psi)**2
 
@@ -57,7 +53,7 @@ coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,
 
 grid = pv.ImageData()
 grid.dimensions = np.array(coords.shape) +1
-grid.cell_data['values'] = values.ravel(order='F')
+grid.cell_data['values'] = vallimit.ravel(order='F')
 pl = pv.Plotter()
 vol = pl.add_volume(grid, cmap='viridis')
 vol.prop.interpolation_type = 'linear'#NOTE not sure what affect this has

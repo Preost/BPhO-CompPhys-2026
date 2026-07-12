@@ -28,8 +28,8 @@ X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
 
 def calculate(x, y, z, n, l, m): 
     r = np.sqrt(x**2 + y**2 + z**2)
-    theta = np.arctan2(y,x) # Azi
-    phi = np.arccos(r,z) # Elev
+    theta = np.arccos(z/r) # Elev
+    phi = np.arctan2(y,x) # Azi
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1)

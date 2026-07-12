@@ -50,7 +50,7 @@ def update(val):# TODO FIXME changing theta scales whole thing, doesn't change s
     calculate1D(r_vals, theta_slider.val, phi_slider.val, n, l, m)
     fig.canvas.draw_idle()
 
-ax[0].set_title("Theta", color="0", pad=10)
+ax[0].set_title("Theta (Elev)", color="0", pad=10)
 theta_slider = Slider( 
     label="",
     ax=ax[0],
@@ -62,7 +62,7 @@ theta_slider = Slider(
 # TODO add axis marks and ticks
 theta_slider.on_changed(update)
 
-ax[1].set_title("Phi", color="0", pad=10)
+ax[1].set_title("Phi (Azi)", color="0", pad=10)
 phi_slider = Slider(
     label="",
     ax=ax[1],

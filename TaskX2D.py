@@ -17,9 +17,9 @@ me = 9.11e-31
 mu = me # Approximation
 
 atomic_Z = 1
-n = 7
-l = 4
-m = -2
+n = 3
+l = 2
+m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
@@ -32,9 +32,9 @@ X, Y = np.meshgrid(x_coords, y_coords)
 
 def calculate(x, y, n, l, m):
     r = np.sqrt(x**2 + y**2)
-    theta = np.arctan2(y,x) + np.pi/2
-    # phi = np.arccos(r,z)
-    phi = np.pi/2
+    # theta = np.arccos(z/r) # Elev
+    phi = np.arctan2(y,x) # Azi
+    theta = np.pi/2 # Elev
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
     L = sspec.genlaguerre(n-l-1, 2*l+1) # TODO: sort this
