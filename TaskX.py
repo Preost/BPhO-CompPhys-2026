@@ -19,7 +19,7 @@ a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
 size = 10e-10
-pixelwidth = 64
+pixelwidth = 200
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -62,6 +62,6 @@ zslice = pv.Plane(center=(0,0,zorigin), i_size =pixelwidth, j_size =pixelwidth, 
 pl.add_mesh(zslice, color='red',opacity=0.2, show_edges=True)#edge_opacity=1, edge_color='#800020')#, opacity=0.2)#, edge_color='black')#,) edge_color = 'red', opacity=0.2)#  line_width =2, show_edges=True)
 # _ = pl.add_mesh_clip_plane(vol, normal = [0,0,1])
 
-pl.show_axes()
+pl.show_grid()
 # pl.camera.zoom(2)
 pl.show()

@@ -4,6 +4,7 @@
 import numpy as np
 import pyvista as pv
 import scipy.special as sspec
+# pv.global_theme.font.family = 'arial'
 
 e = 1.60e-19
 e0 = 8.85e-12
@@ -21,7 +22,7 @@ a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
 size = 20e-10
-pixelwidth = 400
+pixelwidth = 64
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -57,6 +58,12 @@ grid.cell_data['values'] = vallimit.ravel(order='F')
 pl = pv.Plotter()
 vol = pl.add_volume(grid, cmap='viridis')
 vol.prop.interpolation_type = 'linear'#NOTE not sure what affect this has
+vol.mapper.dataset.center = (0,0,0)
 pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
-pl.show_axes()
+axes = pl.show_grid()
+#NOTE THIS ISN'T WORKING AAARGH
+axes.x_title='x / Å'
+axes.y_title='y / Å'
+axes.z_title='z / Å'
+axes.use_2d_mode
 pl.show()
