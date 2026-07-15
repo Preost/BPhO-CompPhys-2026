@@ -62,9 +62,10 @@ vol = pl.add_volume(grid, cmap='seismic')
 vol.mapper.dataset.center = (0,0,0)
 pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 axes = pl.show_grid()
-#NOTE THIS ISN'T WORKING AAARGH
-axes.x_title='x / Å'
-axes.y_title='y / Å'
-axes.z_title='z / Å'
-axes.use_2d_mode
+axes.x_title='x'
+axes.y_title='y'
+axes.z_title='z'
+axes.x_axis_range = (-size*1e10, size*1e10)
+axes.y_axis_range = (-size*1e10, size*1e10)
+axes.z_axis_range = (-size*1e10, size*1e10)
 pl.show()
