@@ -21,8 +21,8 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
-size = 20e-10
-pixelwidth = 64
+size = 15e-10
+pixelwidth = 320
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -42,13 +42,15 @@ def calculate(x, y, z, n, l, m): # compare orbitals to https://al2me6.github.io/
     # Angular 
     omega = sspec.sph_harm_y(l, m, theta, phi) 
     psi = R * omega
-    return np.abs(psi)**2
+    return psi #np.abs(psi)**2
 
-values = calculate(X, Y, Z, n, l, m)
+psis = calculate(X, Y, Z, n, l, m)
+values = np.abs(psis)**2 * np.sign(psis.real)
+# values = calculate(X, Y, Z, n, l, m)
 values /= np.max(values)
 
-valbool = np.greater(values, 0.15) # NOTE: does it look better with or without thresholds?
-vallimit = np.where(valbool, values, 0)
+valbool = np.greater(np.abs(values), 0.15) # NOTE: does it look better with or without thresholds?
+vallimit = np.where(valbool, values, np.nan)
 # grid = pv.examples.load_hydrogen_orbital(3, 2, -2)
 coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,pixelwidth))
 
@@ -56,8 +58,7 @@ grid = pv.ImageData()
 grid.dimensions = np.array(coords.shape) +1
 grid.cell_data['values'] = vallimit.ravel(order='F')
 pl = pv.Plotter()
-vol = pl.add_volume(grid, cmap='viridis')
-vol.prop.interpolation_type = 'linear'#NOTE not sure what affect this has
+vol = pl.add_volume(grid, cmap='seismic')
 vol.mapper.dataset.center = (0,0,0)
 pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 axes = pl.show_grid()
