@@ -8,7 +8,7 @@
         - Calibrate visual size of particles to r and R
         - EXT: Add an element of 3d-ness via opacity/blur effect?
     - Task 3
-        - Fix scaling?
+        - MAJOR- FIX SCALING ON IRRADIANCE GRAPH
         - EXT: Use Dulong-Petit limit for heat capacity plot
     - Task 7
         - Verify formulae, although values now match

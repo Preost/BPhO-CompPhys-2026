@@ -18,7 +18,7 @@ mu = me # Approximation TODO add formula
 
 atomic_Z = 1
 n = 4
-l = 1
+l = 2
 m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
