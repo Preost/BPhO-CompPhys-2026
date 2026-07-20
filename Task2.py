@@ -13,12 +13,12 @@ import random
 
 r = 0.01
 m = 1
-n = int(sys.argv[1]) #200
+n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 dt = 0.1
 Dt = 0.3
 R = 1 #FIXME Calibrate to drawing r = 0.25, s=100
-C = float(sys.argv[2]) #1
-M = 100
+C = float(sys.argv[2]) if len(sys.argv) > 2 else 1
+M = int(sys.argv[3]) if len(sys.argv) > 3 else 100
 size = 10
 
 fig = plt.figure(num='Task 2 — Brownian Motion Simulation in 2D')

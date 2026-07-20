@@ -9,10 +9,11 @@ import random
 import numpy as np
 import matplotlib.pyplot as plt
 
-dimensions_2_or_3 = int(sys.argv[1])
-number_of_walks = int(sys.argv[2])
-Number_of_steps = int(sys.argv[3])
-step_length = int(sys.argv[4])
+# NOTE if arguments are given (e.g python Task1.py 3 5 10000) then they will override the default values given here
+dimensions_2_or_3 = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+number_of_walks = int(sys.argv[2]) if len(sys.argv) > 2 else 10
+Number_of_steps = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
+step_length = 1 #can change this to random values
 
 fig = plt.figure(num='Task 1 — Random Walk in 2D or 3D')
 
@@ -21,7 +22,8 @@ def walks(num, N, s, dim = 2):
         ax = fig.add_subplot(projection = '3d')
     else:
         ax = fig.add_subplot()
-    ax.set_title(label = f'{num} Random Walks ({N} steps of length {s} in {dim}d)')
+    fig.suptitle(f'{num} Random Walks ({N} steps of length {s} in {dim}d)')
+    if len(sys.argv) < 4: ax.set_title("(Less than 3 arguments found. Try 'py Task1.py 3 1 100' for example.)")
     for n in range(num):
         random_walk(N,s, dim, ax)
 
