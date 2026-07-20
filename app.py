@@ -1,0 +1,153 @@
+from textual.app import App, ComposeResult
+from textual.containers import Vertical, Horizontal, Middle
+from textual.widgets import Header, Label, Static, Input, Button
+import subprocess
+import sys
+
+PAGES = [
+    {
+        "title": "BPhO Computational Challenge",
+        "subtitle": "Introduction",
+        "description": "With this TUI you can easily navigate between our submissions for the tasks set, set various variables, and run the programs. If you'd rather not use a terminal you can also access this app by running `textual serve app.py` and opening http://localhost:8000 in your web browser, or by running browserstart.bat.",
+        "notes": "Thank you for considering us.",
+        "script": "",
+        "fields": [],
+    },
+    {
+        "title": "Task 1",
+        "subtitle": "Random Walk in 2D or 3D",
+        "description": "Plots several random walks in 2 or 3 dimensions, stepping a fixed length in a random direction each time.",
+        "notes": "Please insert values for the following variables and click 'Run'",
+        "script": "Task1.py",
+        "fields": ["Dimensions__2_or_3", "Number_of_Walks", "Number_of_Steps", "Step_Length"],
+    },
+    {
+        "title": "Task 2",
+        "subtitle": "Brownian Motion Simulation in 2D",
+        "description": "Animates the movement of a large particle colliding with many smaller particles.",
+        "notes": "This task took a surprising amount of time to get the collision physics to work properly. We thought we'd solved it but then noticed that some particles were 'getting stuck' oscillating to and fro on the box edges or on the circumference of our large particle. Eventually we solved this by tightening the cases which cause collisions to occur to include velocity. A sign error resulted in very oblique collisions bouncing back on themselves rather than deflecting, which took some time to hunt down - but we found it eventually.",
+        "script": "Task2.py",
+        "fields": ["number_of_small_particles","coefficient_of_restitution__ideally_1"],
+    },
+    {
+        "title": "Task 3",
+        "subtitle": "Blackbody Radiation and Einstein's model of Molar Heat Capacity",
+        "description": "Plots graphs for the Planck model of blackbody radiation (spectral radiance against wavelength for several temperatures), and Einstein's model of molar heat capacity (molar heat capacity against temperature for several elements).",
+        "notes": "",
+        "script": "Task3.py",
+        "fields": [],
+    },
+    {
+        "title": "Task 4",
+        "subtitle": "Photoelectric Effect",
+        "description": "Plots stopping voltage against photon frequency for several elements with known work functions",
+        "notes": "Work functions for elements sourced from http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html. n.b if you click on the legend line for an element you can hide it on the main graph to reduce visual noise.",
+        "script": "Task4.py",
+        "fields": [],
+    },
+    {
+        "title": "Task 5",
+        "subtitle": "Hydrogen emission spectrum and Bohr’s model of a hydrogenic atom",
+        "description": "Plots photon energy vs wavelength for photon emissions from hydrogen atoms due to transitions between electron energy levels.",
+        "notes": "",
+        "script": "Task5.py",
+        "fields": [],
+    },
+    {
+        "title": "Task 6",
+        "subtitle": "Electron Diffraction",
+        "description": "Models the diffraction rings for electrons being diffracted through a sheet of graphite.",
+        "notes": "Accounts for two gap-sizes: 0.123nm and 0.213nm. Also attempts a degree of realism by varying colours. Slide the voltage slider on the left of the pyplot window to experiment.",
+        "script": "Task6.py",
+        "fields": [],
+    },
+    {
+        "title": "Task 7",
+        "subtitle": "Particle-in-a-box solution to the Schrödinger Equation",
+        "description": "Plots energy vs quantum number, and probability density vs displacement, for a quantum particle in a box.",
+        "notes": "",
+        "script": "Task7.py",
+        "fields": [],
+    },
+    {
+        "title": "Task 8",
+        "subtitle": "Visualising Quantum Mismatches",
+        "description": "Provides a slightly DIY interface which lets you vary theta and phi, visually see how they compare, and read off the associated quantum and classical mismatch probabilities",
+        "notes": "",
+        "script": "Task8.py",
+        "fields": [],
+    },
+    {
+        "title": "Task 9",
+        "subtitle": "Compton Scattering",
+        "description": "Plots the following for several photon energies against photon scattering angle theta:\n - fractional wavelength shift delta-lambda/lambda,\n - electron recoil speed v\n - electron recoil angle phi",
+        "notes": "",
+        "script": "Task9.py",
+        "fields": [],
+    },
+    {
+        "title": "placeholder",
+        "subtitle": "Runs placeholder.py",
+        "description": "Enter a message.",
+        "notes": "Enter a message.",
+        "script": "placeholder.py",
+        "fields": ["Message"],
+    },
+    {
+        "title": "placeholder",
+        "subtitle": "Runs placeholder.py",
+        "description": "Enter a message.",
+        "notes": "Enter a message.",
+        "script": "placeholder.py",
+        "fields": ["Message"],
+    },
+]
+
+class Header(Header):
+    DEFAULT_CSS = """
+    Header {
+        height: 2;
+        dock: top;
+    }
+    """
+
+class Demo(App):
+    page = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+    def compose(self) -> ComposeResult:
+        p = PAGES[self.page]
+        self.title = p["title"]
+        self.sub_title = p["subtitle"]
+        with Vertical():
+            yield Header()
+            # yield Label(p["title"])
+            # yield Label(p["subtitle"])
+            yield Static("\n")
+            yield Static(p["description"])
+            yield Static("\n")
+            yield Static(p["notes"])
+            if len(p["fields"]) != 0:
+                yield Static("\n")
+                for field in p["fields"]:
+                    yield Input(placeholder=field, id=field)
+                yield Static("\n")
+            with Horizontal():
+                yield Button("Previous Page", id="prev")
+                if self.page != 0:
+                    yield Button("Run", id="run")
+                yield Button("Next Page", id="next")
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "run":
+            p = PAGES[self.page]
+            args = [self.query_one(f"#{field}", Input).value for field in p["fields"]]
+            subprocess.Popen([sys.executable, p["script"], *args])
+
+        elif event.button.id == "next":
+            self.page = (self.page + 1) % len(PAGES)
+            self.refresh(recompose=True)
+
+        elif event.button.id == "prev":
+            self.page = (self.page - 1) % len(PAGES)
+            self.refresh(recompose=True)
+
+Demo().run()

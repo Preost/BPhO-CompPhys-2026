@@ -6,17 +6,18 @@ of momentum to model collisions with the larger particle.
 Animate the subsequent motion of the system.'''
 # EXTENSION Dr French mentioned adding microscope focus blur (ie make particles not on a plane translucent/smaller?) as a cool idea.
 
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
 import random
 
 r = 0.01
 m = 1
-n = 200
+n = int(sys.argv[1]) #200
 dt = 0.1
 Dt = 0.3
 R = 1 #FIXME Calibrate to drawing r = 0.25, s=100
-C = 1
+C = float(sys.argv[2]) #1
 M = 100
 size = 10
 

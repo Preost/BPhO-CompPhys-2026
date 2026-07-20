@@ -4,11 +4,18 @@ Each step is in a random direction, with angle theta from the
 horizontal chosen from a uniform distribution between 0 and 2pi radians.'''
 # Bonus: 3d? Done
 
+import sys
 import random
-import math
+import numpy as np
 import matplotlib.pyplot as plt
 
+dimensions_2_or_3 = int(sys.argv[1])
+number_of_walks = int(sys.argv[2])
+Number_of_steps = int(sys.argv[3])
+step_length = int(sys.argv[4])
+
 fig = plt.figure()
+
 def walks(num, N, s, dim = 2):
     if dim == 3:
         ax = fig.add_subplot(projection = '3d')
@@ -24,11 +31,11 @@ def random_walk(N, s, dim, axes):
     history_z = [0]
     if dim == 3:
         for i in range(0,N):
-            theta = random.uniform(0, 6.283185307179586) # 2pi
-            phi = random.uniform(0, 6.283185307179586)
-            step_x = s * math.cos(theta) * math.sin(phi)
-            step_y = s * math.sin(theta) * math.cos(phi)
-            step_z = s * math.cos(phi)
+            theta = random.uniform(0, 2*np.pi)
+            phi = random.uniform(0, 2*np.pi)
+            step_x = s * np.cos(theta) * np.sin(phi)
+            step_y = s * np.sin(theta) * np.cos(phi)
+            step_z = s * np.cos(phi)
             history_x.append(step_x + history_x[-1])
             history_y.append(step_y + history_y[-1]) 
             history_z.append(step_z + history_z[-1])
@@ -38,16 +45,16 @@ def random_walk(N, s, dim, axes):
 
     else:
         for i in range(0,N):
-            theta = random.uniform(0, 6.283185307179586)
-            step_x = s * math.cos(theta)
-            step_y = s * math.sin(theta)
+            theta = random.uniform(0, 2*np.pi)
+            step_x = s * np.cos(theta)
+            step_y = s * np.sin(theta)
             history_x.append(step_x + history_x[-1])
             history_y.append(step_y + history_y[-1]) 
         axes.plot(history_x, history_y)  
         axes.plot(history_x[-1], history_y[-1], 'kx')
         axes.plot(0, 0, 'k.')
 
-walks(10, 10000, 1, 3)
+walks(number_of_walks, Number_of_steps, step_length, dimensions_2_or_3)
 
 plt.grid()
 plt.show() 
