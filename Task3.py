@@ -14,7 +14,7 @@ compound = h*c/kB
 
 # PART 1: Planck Spectrum --------------------
 
-fig = plt.figure(figsize = (9,4), layout = "constrained")
+fig = plt.figure(num="Task 3 — Blackbody Radiation and Einstein's model of Molar Heat Capacity",  figsize = (9,4), layout = "constrained")
 pk = fig.add_subplot(121)
 pk.set_title("Planck Spectrum")
 pk.set_ylabel("Spectral radiance / Wm⁻²")

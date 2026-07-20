@@ -17,7 +17,7 @@ e = 1.60217663e-19
 #NOTE a0 gives correct value for prob density plot but not for energy plot (a is used for that- where did we get that?)?
 #NOTE French uses hbar in Js in his code
 # a0m = h_bar_J/(m*c*alpha)
-fig, ax = plt.subplots(1,2,figsize=(10,5))
+fig, ax = plt.subplots(1,2,figsize=(10,5), num="Task 7 — Particle-in-a-box Solution to the Schrödinger Equation")
 
 quantum_n = [1, 2, 3]
 En_data = []

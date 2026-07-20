@@ -13,7 +13,7 @@ e = 1.60e-19
 me = 9.11e-31
 c = 299792458
 
-fig,ax = plt.subplots(2,2,layout="constrained",figsize=(6,6))
+fig,ax = plt.subplots(2,2,layout="constrained",figsize=(6,6), num='Task 9 — Compton Scattering')
 def plots(pE):
     ldata,tdata,vdata,pdata = [],[],[],[]
     l = h * c/(pE*1000*e)

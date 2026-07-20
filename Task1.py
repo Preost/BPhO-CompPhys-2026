@@ -14,7 +14,7 @@ number_of_walks = int(sys.argv[2])
 Number_of_steps = int(sys.argv[3])
 step_length = int(sys.argv[4])
 
-fig = plt.figure()
+fig = plt.figure(num='Task 1 — Random Walk in 2D or 3D')
 
 def walks(num, N, s, dim = 2):
     if dim == 3:
