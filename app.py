@@ -1,6 +1,13 @@
+# Textual Terminal/Browser App
+"""
+Use this to navigate the other tasks via TUI or GUI.
+ - TUI : run python app.py
+ - GUI : run textual serve app.py (n.b requires installing textual-dev and setting up PATH)
+"""
+
 from textual.app import App, ComposeResult
-from textual.containers import Vertical, Horizontal, Middle
-from textual.widgets import Header, Label, Static, Input, Button
+from textual.containers import Vertical, Horizontal
+from textual.widgets import Header, Static, Input, Button
 import subprocess
 import sys
 
@@ -8,26 +15,32 @@ PAGES = [
     {
         "title": "BPhO Computational Challenge",
         "subtitle": "Introduction",
-        "description": "With this TUI you can easily navigate between our submissions for the tasks set, set various variables, and run the programs. If you'd rather not use a terminal you can also access this app by running `textual serve app.py` and opening http://localhost:8000 in your web browser, or by running browserstart.bat on Windows.\n\nYou can also change the theme by clicking the circle in the top left hand corner or pressing ctrl-p.\n\nWhere values are left blank, the script will run with default values.",
-        "notes": "Thank you for considering us. \n",
+        "description": "With this TUI you can easily navigate between our submissions for the tasks set, set various variables, and run the programs. If you'd rather not use a terminal you can also access this app by running `textual serve app.py` and opening http://localhost:8000 in your web browser, or by running browserstart.bat on Windows.\n\nYou can also change the theme by clicking the circle in the top left hand corner or pressing ctrl-p.\n\nWhere values are left blank, the script will run with default values, shown in square brackets. An example is below.\n\nThank you for considering us.",
+        "notes": "",
         "script": "",
-        "fields": [],
+        "fields": ["example"],
+        "descriptors": ["Example Variable [42]"],
+        "default_values": ["42"],
     },
     {
         "title": "Task 1",
         "subtitle": "Random Walk in 2D or 3D",
         "description": "Plots several random walks in 2 or 3 dimensions, stepping a fixed length in a random direction each time.",
-        "notes": "Please insert values for the following variables and click 'Run'. (Default values: 3, 10, 1000)",
+        "notes": "",
         "script": "Task1.py",
-        "fields": ["Dimensions__2_or_3", "Number_of_Walks", "Number_of_Steps"],
+        "fields": ["Dimensions", "Number_of_Walks", "Number_of_Steps"],
+        "descriptors": ["Dimensions (2 or 3) [3]", "Number of Walks [10]", "Number of Steps [1000]"], 
+        "default_values": ["3", "10", "1000"],
     },
     {
         "title": "Task 2",
         "subtitle": "Brownian Motion Simulation in 2D",
         "description": "Animates the movement of a large particle colliding with many smaller particles.",
-        "notes": "This task took a surprising amount of time to get the collision physics to work properly. We thought we'd solved it but then noticed that some particles were 'getting stuck' oscillating to and fro on the box edges or on the circumference of our large particle. Eventually we solved this by tightening the cases which cause collisions to occur to include velocity. \n A sign error resulted in very oblique collisions bouncing back on themselves rather than deflecting, which took some time to notice (at the time we had random impulses on all the small particles) and then hunt down - but we found it eventually. \n We also experimented with making collisions not perfectly elastic, which does exactly what you'd expect - kinetic energy leaves the system over time.\n\n(Default values: 200, 1, 100)",
+        "notes": "This task took a surprising amount of time to get the collision physics to work properly. We thought we'd solved it but then noticed that some particles were 'getting stuck' oscillating to and fro on the box edges or on the circumference of our large particle. Eventually we solved this by tightening the cases which cause collisions to occur to include velocity. \n\nA sign error resulted in very oblique collisions bouncing back on themselves rather than deflecting, which took some time to notice (at the time we had random impulses on all the small particles) and then hunt down - but we found it eventually. \n\nWe also experimented with making collisions not perfectly elastic, which does exactly what you'd expect - kinetic energy leaves the system over time.",
         "script": "Task2.py",
-        "fields": ["number_of_small_particles","coefficient_of_restitution__ideally_1","relative_mass_of_big_particle"],
+        "fields": ["number_of_small_particles","coefficient_of_restitution","rel_mass_of_big_particle"],
+        "descriptors": ["Number of Small Particles [200]","Coefficient of Restitution [1]","Relative Mass of Big Particle [100]"],
+        "default_values": ["200", "1", "100"],
     },
     {
         "title": "Task 3",
@@ -92,6 +105,8 @@ PAGES = [
         "notes": "Enter a message.",
         "script": "placeholder.py",
         "fields": ["Message"],
+        "descriptors": [],
+        "default_values": [],
     },
     {
         "title": "placeholder",
@@ -100,54 +115,56 @@ PAGES = [
         "notes": "Enter a message.",
         "script": "placeholder.py",
         "fields": ["Message"],
+        "descriptors": [],
+        "default_values": [],
     },
 ]
 
-class Header(Header):
+class Demo(App):
     DEFAULT_CSS = """
-    Header {
-        height: 2;
-        dock: top;
-    }
+    #header {height:3; dock:top; align-vertical:middle}
+    #marginned {margin: 0 16}
+    #button_bar {height:3; dock:bottom; align-horizontal:center}
+    Input {margin: 1 16; align-horizontal:center;}
     """
 
-class Demo(App):
     page = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     def compose(self) -> ComposeResult:
         p = PAGES[self.page]
         self.title = p["title"]
         self.sub_title = p["subtitle"] + f" (Page {self.page}/{len(PAGES)-1})"
-        with Vertical():
-            yield Header()
-            # yield Label(p["title"])
-            # yield Label(p["subtitle"])
+        yield Header(id="header")
+        with Vertical(id="marginned"):
             yield Static("\n")
             yield Static(p["description"])
             yield Static("\n")
             yield Static(p["notes"])
             if len(p["fields"]) != 0:
                 yield Static("\n")
-                for field in p["fields"]:
-                    yield Input(placeholder=field, id=field)
+                for field,descriptor in zip(p["fields"],p["descriptors"]):
+                    yield Input(placeholder=descriptor, id=field)
                 yield Static("\n")
-            with Horizontal():
-                yield Button("Previous Page", id="prev")
+            with Horizontal(id="button_bar"):
                 if self.page != 0:
+                    yield Button("Previous", id="prev")
                     yield Button("Run", id="run")
-                yield Button("Next Page", id="next")
+                yield Button("Next", id="next")
 
     def on_button_pressed(self, event: Button.Pressed):
-        if event.button.id == "run":
-            p = PAGES[self.page]
-            args = [self.query_one(f"#{field}", Input).value for field in p["fields"]]
-            subprocess.Popen([sys.executable, p["script"], *args])
-
-        elif event.button.id == "next":
-            self.page = (self.page + 1) % len(PAGES)
-            self.refresh(recompose=True)
-
-        elif event.button.id == "prev":
-            self.page = (self.page - 1) % len(PAGES)
-            self.refresh(recompose=True)
+        match event.button.id:
+            case "run":
+                p = PAGES[self.page]
+                args=[]
+                if len(p["fields"]) != 0:
+                    for field,default in zip(p["fields"],p["default_values"]):
+                        arg = self.query_one(f"#{field}", Input).value 
+                        args.append(arg if arg != "" else default)
+                subprocess.Popen([sys.executable, p["script"], *args])
+            case "next":
+                self.page = (self.page + 1) % len(PAGES)
+                self.refresh(recompose=True)
+            case "prev":
+                self.page = (self.page - 1) % len(PAGES)
+                self.refresh(recompose=True)
 
 Demo().run()
