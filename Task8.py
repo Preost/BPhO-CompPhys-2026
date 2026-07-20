@@ -85,7 +85,7 @@ theta_slider.on_changed(update)
 ax_phi = fig.add_axes([0.06, 0.15, 0.02, 0.70])
 phi_slider = Slider(
     label="φ",
-    ax=ax_phi,
+ax=ax_phi,
     valmin=-np.pi,
     valmax=np.pi,
     valinit=init_phi,

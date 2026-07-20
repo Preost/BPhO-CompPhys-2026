@@ -17,7 +17,7 @@ fig,ax = plt.subplots(2,2,layout="constrained",figsize=(6,6))
 def plots(pE):
     ldata,tdata,vdata,pdata = [],[],[],[]
     l = h * c/(pE*1000*e)
-    theta = 0
+    theta = 0.01
     while theta < np.pi:
         tdata.append(theta)
         dll = h*(1-np.cos(theta))/(me*c)
