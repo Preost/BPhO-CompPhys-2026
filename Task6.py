@@ -21,6 +21,7 @@ r=65e-3
 
 # fig,ax = plt.subplots(subplot_kw={"projection": "polar"}, figsize=(12,6), layout="constrained")
 fig = plt.figure(figsize=(12,6), layout="constrained")
+fig.suptitle("Electron Diffraction Model")
 ax = fig.add_axes([0.1, 0.25, 0.6, 0.63], projection='polar')
 # print(ax)
 # fig2, axG = plt.subplots(layout="constrained")
@@ -62,10 +63,10 @@ def update(val):
     n=1
     val_phi_d1 = 2*np.arcsin(n*l/(2*ds[0]))#d1 = 0.123e-9
     val_phi_d2 = 2*np.arcsin(n*l/(2*ds[1]))
-    ax3.plot(Pd1, Vs, color='black', label=f'{ds[0]}')
-    ax3.plot(Pd2, Vs, color='grey', label=f'{ds[1]}')
-    ax3.scatter([np.sin(val_phi_d1/2), np.sin(val_phi_d2/2)],[1/(val**0.5),1/(val**0.5)], color="green")
+    ax3.plot(Pd1, Vs, color='black', label=f'{ds[0]}', zorder=0)
+    ax3.plot(Pd2, Vs, color='grey', label=f'{ds[1]}', zorder=0)
     ax3.legend()
+    ax3.scatter([np.sin(val_phi_d1/2), np.sin(val_phi_d2/2)],[1/(val**0.5),1/(val**0.5)], color="green", zorder=1)
     ax3.set_xlabel('sin(φ/2)')
     ax3.set_ylabel('1/√V')
     fig.canvas.draw_idle()
@@ -102,9 +103,15 @@ for V in range(1000, 5000, 100):
     Pd1.append(np.sin(phi/2))
     phi = 2*np.arcsin(n*l/(2*ds[1]))
     Pd2.append(np.sin(phi/2))
-ax3.plot(Pd1, Vs, color="black", label=f'{ds[0]}')
-ax3.plot(Pd2, Vs, color='grey', label=f'{ds[1]}')
+l = h*(2*me*e*init_V)**-.5
+# if n*l/(2*d) < 1: #KEEPING n =1 # sin(phi/2) = nh/(2d √(2meV) < 1
+n=1
+init_phi_1 = 2*np.arcsin(n*l/(2*ds[0]))
+init_phi_2 = 2*np.arcsin(n*l/(2*ds[1]))
+ax3.plot(Pd1, Vs, color="black", label=f'{ds[0]}', zorder=0)
+ax3.plot(Pd2, Vs, color='grey', label=f'{ds[1]}', zorder=0)
 ax3.legend()
+ax3.scatter([np.sin(init_phi_1/2), np.sin(init_phi_2/2)],[1/(init_V**0.5),1/(init_V**0.5)], color='green', zorder=1)
 ax3.set_xlabel('sin(φ/2)')
 ax3.set_ylabel('1/√V')
 
@@ -116,4 +123,3 @@ ax.set_yticklabels(["20", "40", "60"], color="white",rotation=90)
 ax.grid(False)
 ax.plot([0, 0], [0, 65], color="white", linewidth=1.5)
 plt.show()
-fig.show()
