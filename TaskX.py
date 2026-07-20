@@ -19,9 +19,9 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
-size = 20e-10
+size = 50e-10
 radius = 1e-10
-pixelwidth = 10
+pixelwidth = 64
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_mu = np.linspace(-size-radius, size-radius, pixelwidth)
 x_v = np.linspace(-size+radius, size+radius, pixelwidth)
@@ -44,6 +44,7 @@ def CG(x, y, z, k, m, n):
     return cg
 R = radius*2
 from pydft import MoleculeBuilder, DFT
+# mol = MoleculeBuilder.print_list_molecules()
 def SF(): #for two 1s orbitals only! 
     #ZETA = 1
     # s = (1+R+(R**2)/e-3) * np.exp(-R)
@@ -56,10 +57,11 @@ def SF(): #for two 1s orbitals only!
     return coeff   
 
 coeff = SF()
-psi_a = CG(X_mu,Y,Z,n,l,m) *  coeff[0][0]
-psi_b = CG(X_v, Y,Z,n,l,m) * coeff[0][1]
-vals = np.abs(psi_a + psi_b)**2
-print(vals)
+# print(coeff)
+psi_a = CG(X_mu,Y,Z,n,l,m)*coeff[0][0] + CG(X_v, Y,Z,n,l,m)*coeff[1][0]
+psi_b = CG(X_mu,Y,Z,n,l,m)*coeff[0][1] + CG(X_v, Y,Z,n,l,m)*coeff[1][1]
+vals = np.abs(psi_b)**2 #ADD psi_b
+# print(vals)
 vals /= np.max(vals)
 valbool = np.greater(vals, 0.15)
 vallimit = np.where(valbool, vals, 0)

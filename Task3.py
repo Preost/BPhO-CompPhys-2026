@@ -6,6 +6,8 @@ atomic crystals such as gold, copper, iron.'''
 
 import matplotlib.pyplot as plt
 import numpy as np
+import warnings
+warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 h = 6.62607015e-34
 c = 299792458
