@@ -15,7 +15,7 @@ number_of_walks = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 Number_of_steps = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
 step_length = 1 #can change this to random values
 
-fig = plt.figure()
+fig = plt.figure(num='Task 1 — Random Walk in 2D or 3D')
 
 def walks(num, N, s, dim = 2):
     if dim == 3:

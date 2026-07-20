@@ -21,7 +21,7 @@ C = float(sys.argv[2]) if len(sys.argv) > 2 else 1
 M = int(sys.argv[3]) if len(sys.argv) > 3 else 100
 size = 10
 
-fig = plt.figure()
+fig = plt.figure(num='Task 2 — Brownian Motion Simulation in 2D—')
 ax = fig.add_subplot()
 fig.suptitle(f'Brownian Motion n={n}')
 

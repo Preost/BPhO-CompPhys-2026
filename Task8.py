@@ -11,7 +11,7 @@ init_theta = np.pi/6
 init_phi = -1*np.pi/6
 separation = 20 
 
-fig,ax = plt.subplots(1, 2, figsize=(12,6),layout="constrained")
+fig,ax = plt.subplots(1, 2, figsize=(12,6),layout="constrained", num='Task 8 — Visualising Quantum Mismatches')
 
 ax[0].set_axis_off()
 ax[0] = fig.add_subplot(1,2,1,projection='3d')

@@ -13,7 +13,7 @@ me = 9.1093837e-31
 Ryd = (me * e**4)/(8*e0**2*h**3*c)
 Z=1
 
-fig, ax = plt.subplots(layout="constrained")
+fig, ax = plt.subplots(num="Task 5 — Hydrogen Emission Spectrum and Bohr's Model of a Hydrogenic Atom", layout="constrained")
 
 series = {1:"Lyman",
           2:"Balmer",
