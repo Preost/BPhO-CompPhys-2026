@@ -8,8 +8,8 @@ PAGES = [
     {
         "title": "BPhO Computational Challenge",
         "subtitle": "Introduction",
-        "description": "With this TUI you can easily navigate between our submissions for the tasks set, set various variables, and run the programs. If you'd rather not use a terminal you can also access this app by running `textual serve app.py` and opening http://localhost:8000 in your web browser, or by running browserstart.bat.",
-        "notes": "Thank you for considering us.",
+        "description": "With this TUI you can easily navigate between our submissions for the tasks set, set various variables, and run the programs. If you'd rather not use a terminal you can also access this app by running `textual serve app.py` and opening http://localhost:8000 in your web browser, or by running browserstart.bat on Windows. \nYou can also change the theme by clicking the circle in the top left hand corner or pressing ctrl-p.",
+        "notes": "Thank you for considering us. \n",
         "script": "",
         "fields": [],
     },
@@ -25,7 +25,7 @@ PAGES = [
         "title": "Task 2",
         "subtitle": "Brownian Motion Simulation in 2D",
         "description": "Animates the movement of a large particle colliding with many smaller particles.",
-        "notes": "This task took a surprising amount of time to get the collision physics to work properly. We thought we'd solved it but then noticed that some particles were 'getting stuck' oscillating to and fro on the box edges or on the circumference of our large particle. Eventually we solved this by tightening the cases which cause collisions to occur to include velocity. A sign error resulted in very oblique collisions bouncing back on themselves rather than deflecting, which took some time to hunt down - but we found it eventually.",
+        "notes": "This task took a surprising amount of time to get the collision physics to work properly. We thought we'd solved it but then noticed that some particles were 'getting stuck' oscillating to and fro on the box edges or on the circumference of our large particle. Eventually we solved this by tightening the cases which cause collisions to occur to include velocity. \n A sign error resulted in very oblique collisions bouncing back on themselves rather than deflecting, which took some time to notice (at the time we had random impulses on all the small particles) and then hunt down - but we found it eventually. \n We also experimented with making collisions not perfectly elastic, which does exactly what you'd expect - kinetic energy leaves the system over time.",
         "script": "Task2.py",
         "fields": ["number_of_small_particles","coefficient_of_restitution__ideally_1"],
     },
@@ -116,7 +116,7 @@ class Demo(App):
     def compose(self) -> ComposeResult:
         p = PAGES[self.page]
         self.title = p["title"]
-        self.sub_title = p["subtitle"]
+        self.sub_title = p["subtitle"] + f" (Page {self.page}/{len(PAGES)-1})"
         with Vertical():
             yield Header()
             # yield Label(p["title"])

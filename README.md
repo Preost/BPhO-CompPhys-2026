@@ -10,20 +10,20 @@
     - Task 3
         - MAJOR- FIX SCALING ON IRRADIANCE GRAPH
         - EXT: Use Dulong-Petit limit for heat capacity plot
+    - Task 6
+        - Add graph I forgot to plot (1/root(V) vs sin(phi/2) straight line graph)
     - Task 7
         - Verify formulae, although values now match
         - EXT: Write up particle-in-box model in a small paper, show that it obeys uncertainty principle
     - Task 8
-        - Make table a bit prettier / formatting
         - EXT: Animate EM wave / add polarised photon visualisation?
     - Task 10
         https://al2me6.github.io/evanescence/ use this for comparisons (also nb hybrid option)
-        - Figure out genlaguerre 
         - Fix Scaling
-        - Figure out 3D layer-based graphics
-        - Add axis labels and ticks to 1d sliders
+        - Add axis ticks to 1d sliders
         - EXT: Implement formula for mu (currently approx mu=me)
         - EXT: Add check for invalid quantum numbers?
+        - EXT: Molecular stuff!
     - Write a paper
     - Make it all interactive (using this? https://github.com/Textualize/textual) 
     - Super duper task 10 extension? https://www.science.org/doi/10.1126/science.aea3321 (or just the extension Dr French set)
