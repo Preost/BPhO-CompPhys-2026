@@ -10,8 +10,6 @@
     - Task 3
         - MAJOR- FIX SCALING ON IRRADIANCE GRAPH
         - EXT: Use Dulong-Petit limit for heat capacity plot
-    - Task 6
-        - Add graph I forgot to plot (1/root(V) vs sin(phi/2) straight line graph)
     - Task 7
         - Verify formulae, although values now match
         - EXT: Write up particle-in-box model in a small paper, show that it obeys uncertainty principle
