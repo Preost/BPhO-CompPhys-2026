@@ -45,7 +45,9 @@ def calculate(x, y, z, n, l, m):
     norm = np.sqrt(math.factorial(n-l-1)/(2*n*math.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
     # Angular 
-    omega = sspec.sph_harm_y(l, m, theta, phi)
+    if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
+    elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
+    elif m < 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
     psi = R * omega
     return np.abs(psi)**2
 

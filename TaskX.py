@@ -8,7 +8,7 @@ e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*np.pi)
 me = 9.11e-31
-mu = me #NOTE Approximation
+mu = me # Approximation
 
 atomic_Z = 1
 n = 1

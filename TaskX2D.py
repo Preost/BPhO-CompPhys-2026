@@ -26,7 +26,7 @@ a = me * a0 / (mu * atomic_Z)
 size = 20
 pixelwidth = 500
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
-x_coords = np.linspace(-size, size, pixelwidth)
+x_coords = np.linspace(-size, size, pixelwidth) #TODO add option of xy, xz, yz planes
 y_coords = np.linspace(-size, size, pixelwidth)
 X, Y = np.meshgrid(x_coords, y_coords)
 
@@ -37,21 +37,19 @@ def calculate(x, y, n, l, m):
     theta = np.pi/2 # Elev
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
-    L = sspec.genlaguerre(n-l-1, 2*l+1) # TODO: sort this
+    L = sspec.genlaguerre(n-l-1, 2*l+1)
     R = L(s_x) * s_x**l * np.exp(-0.5*s_x)
     norm = np.sqrt(sspec.factorial(n-l-1)/(2*n*sspec.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
     # Angular 
-    omega = sspec.sph_harm_y(l, m, theta, phi)
+    if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
+    elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
+    elif m < 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
     psi = R * omega
     return np.abs(psi)**2
 
 space = calculate(X*1e-10, Y*1e-10, n, l, m)
 space /= np.max(space)
-# print(space)
-
-# ax.set(xlim=(X.min(),X.max()), ylim=(Y.min(),Y.max()),zlim=(Z.min(), Z.max()))
-# fig.colorbar(C, ax=ax, fraction=0.02, pad=0.1, label='Name [units]')
 
 im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size,-size,size])
 plt.colorbar(im, fraction=0.046, pad=0.025)

@@ -14,12 +14,12 @@ e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*np.pi)
 me = 9.11e-31
-mu = me # Approximation TODO add formula
+mu = me # Approximation
 
 atomic_Z = 1
 n = 4
 l = 2
-m = 0
+m = -2
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
@@ -32,19 +32,21 @@ fig,ax = plt.subplots(1,3,layout="constrained")
 def calculate1D(r, theta, phi, n, l, m):
     s_x = (2*r) / (a*n)
     # Radial (Laguerre)
-    L = sspec.genlaguerre(n-l-1, 2*l+1) # FIXME genlaguerre doesn't affet results
+    L = sspec.genlaguerre(n-l-1, 2*l+1)
     R = L(s_x) * s_x**l * np.exp(-0.5*s_x)
     norm = np.sqrt(sspec.factorial(n-l-1)/(2*n*sspec.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
     # Angular 
-    omega = sspec.sph_harm_y(l, m, theta, phi)
+    if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
+    elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
+    elif m < 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
     psi = R * omega
     # return np.abs(psi)**2
     ax[2].plot(r,np.abs(psi)**2)
 
 calculate1D(r_vals, init_theta, init_phi, n, l, m)
 
-def update(val):# TODO FIXME changing theta scales whole thing, doesn't change shape, while changing phi does nothing
+def update(val):
     ax[2].clear()
     # print(theta_slider.val,phi_slider.val)
     calculate1D(r_vals, theta_slider.val, phi_slider.val, n, l, m)
@@ -73,7 +75,6 @@ phi_slider = Slider(
     initcolor='white')
 phi_slider.on_changed(update)
 
-# TODO FIXME fix scaling (could be to do with "A" and "mu")
 fig.suptitle(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
 ax[2].set_xlabel("x / Å")
 ax[2].set_ylabel("Probability Density")

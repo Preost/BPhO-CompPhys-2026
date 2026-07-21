@@ -40,12 +40,14 @@ def calculate(x, y, z, n, l, m): # compare orbitals to https://al2me6.github.io/
     norm = np.sqrt(sspec.factorial(n-l-1)/(2*n*sspec.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
     # Angular 
-    omega = sspec.sph_harm_y(l, m, theta, phi) 
+    if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
+    elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
+    elif m < 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
     psi = R * omega
     return psi #np.abs(psi)**2
 
 psis = calculate(X, Y, Z, n, l, m)
-values = np.abs(psis)**2 * np.sign(psis.real)
+values = np.abs(psis)**2 # * np.sign(psis.real)
 # values = calculate(X, Y, Z, n, l, m)
 values /= np.max(values)
 
@@ -58,7 +60,7 @@ grid = pv.ImageData()
 grid.dimensions = np.array(coords.shape) +1
 grid.cell_data['values'] = vallimit.ravel(order='F')
 pl = pv.Plotter()
-vol = pl.add_volume(grid, cmap='seismic')
+vol = pl.add_volume(grid, cmap='plasma')
 vol.mapper.dataset.center = (0,0,0)
 pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 axes = pl.show_grid()
