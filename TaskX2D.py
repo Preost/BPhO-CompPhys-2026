@@ -14,7 +14,9 @@ e0 = 8.85e-12
 h = 6.63e-34
 h_ = h/(2*np.pi)
 me = 9.11e-31
-mu = me # Approximation
+A = 1 #Hydrogen mass number (protium)
+M = A * 1.66054e-27 #M = Au
+mu = (me*M)/(me+M)
 
 atomic_Z = 1
 n = 3

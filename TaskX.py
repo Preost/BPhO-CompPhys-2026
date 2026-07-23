@@ -19,12 +19,15 @@ a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 
-size = 50e-10
-radius = 1e-10
+size = 1.2e-10 #?
+radius = 0.74e-10 #H2 bond length
 pixelwidth = 64
+eff_width = size/pixelwidth
+x_px = int(np.round((size+radius)/eff_width))
 Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
-x_mu = np.linspace(-size-radius, size-radius, pixelwidth)
-x_v = np.linspace(-size+radius, size+radius, pixelwidth)
+x_mu = np.linspace(-size-(radius/2), size-(radius/2), x_px)#(size+radius)/eff_width)
+x_v = np.linspace(-size+(radius/2), size+(radius/2), x_px)# (size+radius)/eff_width)
+x_coords = np.linspace(-size-(radius/2), size+(radius/2), pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
 z_coords = np.linspace(-size, size, pixelwidth)
 X_mu, Y, Z = np.meshgrid(x_mu, y_coords, z_coords)
@@ -32,7 +35,7 @@ X_v , Y, Z = np.meshgrid(x_v, y_coords, z_coords)
 
 def GTO(x, y, z, k, m, n, a, c): #l = k+m+n #Cartesian primitive GTO
     r2 = x**2 + y**2 + z**2
-    g_r = x**k * y**m * z**n * np.exp(-a*r2)
+    g_r = (x**k) * (y**m) * (z**n) * np.exp(-a*r2)
     return c * g_r
 av = [None, 2.22766, 0.405771, 0.109818]
 cv = [None, 0.154329, 0.535328, 0.444635]
@@ -46,25 +49,46 @@ R = radius*2
 from pydft import MoleculeBuilder, DFT
 # mol = MoleculeBuilder.print_list_molecules()
 def SF(): #for two 1s orbitals only! 
-    #ZETA = 1
-    # s = (1+R+(R**2)/e-3) * np.exp(-R)
-    # S = [[1,s],[s,1]]  
-    # print(S)
     H2 = MoleculeBuilder().from_name("H2")
     dft = DFT(H2, basis='sto3g')
     res = dft.scf(1e-6, verbose=False)
     coeff = res['orbc']
-    return coeff   
+    return coeff
 
-coeff = SF()
+# coeff = SF()
 # print(coeff)
-psi_a = CG(X_mu,Y,Z,n,l,m)*coeff[0][0] + CG(X_v, Y,Z,n,l,m)*coeff[1][0]
-psi_b = CG(X_mu,Y,Z,n,l,m)*coeff[0][1] + CG(X_v, Y,Z,n,l,m)*coeff[1][1]
-vals = np.abs(psi_b)**2 #ADD psi_b
+g = 1/(2**0.5)
+C = [[g,g],[g,-g]]
+
+# print(coeff)
+# psi_a = CG(X_mu,Y,Z,n,l,m)*coeff[0][0] + CG(X_v, Y,Z,n,l,m)*coeff[1][0]
+# print(psi_a)
+# psi_b = CG(X_mu,Y,Z,n,l,m)*coeff[0][1] + CG(X_v, Y,Z,n,l,m)*coeff[1][1]
+# vals = np.abs(psi_a*psi_b)**2 #ADD psi_b
 # print(vals)
-vals /= np.max(vals)
-valbool = np.greater(vals, 0.15)
-vallimit = np.where(valbool, vals, 0)
+
+sz = 4
+npts = 100
+x = np.linspace(-sz/2,sz/2,npts)
+# zz, yy, xx = np.meshgrid(x, x, x, indexing='ij')
+zz, xx = np.meshgrid(x, x, indexing='ij')#.ravel(order='F')#, indexing='ij')
+gridpoints = np.zeros((zz.shape[0], xx.shape[1], 3))
+gridpoints[:,:,0] = xx
+gridpoints[:,:,2] = zz
+gridpoints[:,:,1] = xx # set y-values to 0
+gridpoints = gridpoints.reshape((-1,3))
+print(gridpoints.shape)
+H2 = MoleculeBuilder().from_name("H2")
+dft = DFT(H2, basis='sto3g')
+res = dft.scf(1e-6, verbose=False)
+orbc = res['orbc']
+molgrid = dft.get_molgrid_copy()
+field = molgrid.get_amplitude_at_points(gridpoints, orbc[:,0])
+print(field.shape)
+
+# vals /= np.max(vals)
+# valbool = np.greater(vals, 0.15)
+# vallimit = np.where(valbool, vals, np.nan)
 
 
 """
@@ -97,11 +121,11 @@ n_vallimit = process(n_resvals)
 # vallimit = np.where(valbool, values, 0)
 coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,pixelwidth))
 """
-coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,pixelwidth))
+# coords = np.linspace(-size, size, x_px * (pixelwidth**3)).reshape((x_px,pixelwidth,pixelwidth))
 
 grid = pv.ImageData()
-grid.dimensions = np.array(coords.shape) +1
-grid.cell_data['values'] = vallimit.ravel(order='F')
+grid.dimensions = np.array((npts, npts, 3)) +1
+grid.cell_data['values'] = field.ravel(order='F') #VALS OR VALLIMIT??
 
 pl = pv.Plotter()
 vol = pl.add_volume(grid, cmap='viridis')
@@ -119,9 +143,8 @@ axes = pl.show_grid()
 axes.x_title='x'
 axes.y_title='y'
 axes.z_title='z'
-axes.x_axis_range = (-size*1e10, size*1e10)
-axes.y_axis_range = (-size*1e10, size*1e10)
-axes.z_axis_range = (-size*1e10, size*1e10)
+# axes.x_axis_range = ((-size-(radius/2))*1e10, (size+(radius/2))*1e10)
+# axes.y_axis_range = (-size*1e10, size*1e10)
+# axes.z_axis_range = (-size*1e10, size*1e10)
 # pl.camera.zoom(2)
 pl.show()
-
