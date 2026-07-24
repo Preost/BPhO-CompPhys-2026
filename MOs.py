@@ -1,0 +1,96 @@
+import matplotlib.pyplot as plt 
+import numpy as np
+import pyvista as pv
+
+#H-H bond distance 1.4 a.u.
+#A at (0,0,-0.7) B at (0,0,0.7)
+#STO-3G used
+#Matrices from textbook
+
+S = [[1.000, 0.6593], [0.6593, 1.000]] #Overlap
+T = [[0.7600, 0.2365], [0.2365, 0.7600]] #Kinetic
+V1 = [[-1.2266, -0.5974], [-0.5974, -0.6538]] #Nuc. Attr.
+V2 = [[-0.6538, -0.5974], [-0.5874, -1.2266]] #Nuc. Attr.
+H_core = [[-1.1204, -0.9584], [-0.9584, -1.1204]] #Core Hamiltonian
+U = [[-0.7071, 0.7071], [0.7071, 0.7071]] #Diagonalization
+e_mat = [[0.3407, 0.000],[0.000, 1.6593]] #Diagonalization
+X = [[-1.2115, 0.5489], [1.2115, 0.5489]] #Unitary Transformation
+P = [[0.6027, 0.6027], [0.6027, 0.6027]] #Density
+G = [[0.7549, 0.3645], [0.3645, 0.7549]] #Two-electron
+F = [[-0.3655, -0.5939], [-0.5939, -0.3655]] #Fock
+F_prime = [[0.6703, 0.000], [0.000, -0.5782]] #Orthonormal Fock
+C = [[0.5489, -1.2115], [0.5489, 1.2115]] #Yayy!
+#Bonding psi = 0.5489phi1 + 0.5489phi2
+#Energy = -0.5782 Ht
+#Anti-Bonding psi = -1.2115phi1 + 1.2115phi2
+#Energy = 0.6703 Ht
+
+#[a, c] zeta = 1
+s_1 = [[2.22766, 0.154329],
+      [0.405771, 0.535328],
+      [0.109818, 0.444635]]
+# def GTOs():
+    # for v in s_1:
+        # av = v[0]
+        # cv = v[1]
+    
+def calc_coords(x, y, z, k, m, n):
+    G_sum = 0
+    for v in s_1:
+        g_v_r = (x**k)*(y**m)*(z**n) * np.exp(-1* (x**2+y**2+z**2))
+        G_sum += (v[1]*g_v_r)
+    return G_sum
+
+k = 0
+n = 1
+l = 0 
+m = 0
+
+size = 3 #a.u.
+blength = 1.4 #a.u.
+pixelwidth = 100
+zixelwidth = int(np.round(pixelwidth * (size + blength) / size, 0))
+x_coords = np.linspace(-size, size, pixelwidth)
+y_coords = np.linspace(-size, size, pixelwidth)
+z_coords_A = np.linspace(-size-(blength/2), size-(blength/2), pixelwidth)
+z_coords_B = np.linspace(-size+(blength/2), size+(blength/2), pixelwidth)
+X, Y, Z_A = np.meshgrid(x_coords, y_coords, z_coords_A)
+X, Y, Z_B = np.meshgrid(x_coords, y_coords, z_coords_B)
+# print(C[0][0])
+# print(C[1][0])
+GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][0]
+GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][0] #HELP FIXME TODO the problem probably is not here but we think it is
+# GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][1]
+# GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][1]
+# GA = np.zeros(GB.shape)
+# GB = np.zeros(GB.shape)
+z_coords_comb = np.linspace(-size-(blength/2), size+(blength/2), zixelwidth)
+psiX, psiY, psiZ = np.meshgrid(x_coords, y_coords, z_coords_comb)
+GA_long = np.pad(GA, ((0,0), (0,0), (0,zixelwidth-pixelwidth)))
+GB_long = np.pad(GB, ((0,0), (0,0), (zixelwidth-pixelwidth,0)))
+psi = GA_long + GB_long
+
+values = np.abs(psi)**2 * np.sign(psi)
+# values = calculate(X, Y, Z, n, l, m)
+values /= np.max(np.abs(values))
+
+valbool = np.greater(np.abs(values), 0.15) # NOTE: does it look better with or without thresholds?
+vallimit = np.where(valbool, values, np.nan)
+# grid = pv.examples.load_hydrogen_orbital(3, 2, -2)
+# coords = np.linspace(-size, size, pixelwidth**2 * zixelwidth).reshape((pixelwidth,pixelwidth,zixelwidth))
+
+grid = pv.ImageData()
+grid.dimensions = np.array(values.shape) +1
+grid.cell_data['values'] = vallimit.ravel(order='F')
+pl = pv.Plotter()
+vol = pl.add_volume(grid, cmap='seismic')
+# vol.mapper.dataset.center = (0,0,0)
+# pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
+axes = pl.show_grid()
+axes.x_title='x'
+axes.y_title='y'
+axes.z_title='z'
+# axes.x_axis_range = (-size*1e10, size*1e10)
+# axes.y_axis_range = (-size*1e10, size*1e10)
+# axes.z_axis_range = (-size*1e10, size*1e10)
+pl.show()

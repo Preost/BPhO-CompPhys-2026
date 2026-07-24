@@ -85,11 +85,12 @@ orbc = res['orbc']
 molgrid = dft.get_molgrid_copy()
 field = molgrid.get_amplitude_at_points(gridpoints, orbc[:,0])
 print(field.shape)
+fig, ax = plt.subplots()
+
 
 # vals /= np.max(vals)
 # valbool = np.greater(vals, 0.15)
 # vallimit = np.where(valbool, vals, np.nan)
-
 
 """
 def psi(x, y, z, n, l, m): 
@@ -120,12 +121,12 @@ n_vallimit = process(n_resvals)
 # valbool = np.greater(values, 0.15) # NOTE: does it look better with or without thresholds?
 # vallimit = np.where(valbool, values, 0)
 coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,pixelwidth))
-"""
-# coords = np.linspace(-size, size, x_px * (pixelwidth**3)).reshape((x_px,pixelwidth,pixelwidth))
 
+# coords = np.linspace(-size, size, x_px * (pixelwidth**3)).reshape((x_px,pixelwidth,pixelwidth))
+"""
 grid = pv.ImageData()
 grid.dimensions = np.array((npts, npts, 3)) +1
-grid.cell_data['values'] = field.ravel(order='F') #VALS OR VALLIMIT??
+grid.cell_data['values'] = field#.ravel(order='F') #VALS OR VALLIMIT??
 
 pl = pv.Plotter()
 vol = pl.add_volume(grid, cmap='viridis')
@@ -133,12 +134,12 @@ vol.mapper.dataset.center = (0,0,0)
 vol.prop.interpolation_type = 'linear'#NOTE not sure what affect this has
 pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 # vol.center = (0,0,0)
-
+"""
 # zorigin = 0
 # zslice = pv.Plane(center=(0,0,zorigin), i_size =pixelwidth, j_size =pixelwidth, i_resolution=10, j_resolution=10)
 # pl.add_mesh(zslice, color='red',opacity=0.2, show_edges=True)#edge_opacity=1, edge_color='#800020')#, opacity=0.2)#, edge_color='black')#,) edge_color = 'red', opacity=0.2)#  line_width =2, show_edges=True)
 # _ = pl.add_mesh_clip_plane(vol, normal = [0,0,1])
-
+"""
 axes = pl.show_grid()
 axes.x_title='x'
 axes.y_title='y'
@@ -146,5 +147,5 @@ axes.z_title='z'
 # axes.x_axis_range = ((-size-(radius/2))*1e10, (size+(radius/2))*1e10)
 # axes.y_axis_range = (-size*1e10, size*1e10)
 # axes.z_axis_range = (-size*1e10, size*1e10)
-# pl.camera.zoom(2)
+# pl.camera.zoom(2)"""
 pl.show()
