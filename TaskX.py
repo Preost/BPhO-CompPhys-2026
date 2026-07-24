@@ -77,14 +77,14 @@ gridpoints[:,:,0] = xx
 gridpoints[:,:,2] = zz
 gridpoints[:,:,1] = xx # set y-values to 0
 gridpoints = gridpoints.reshape((-1,3))
-print(gridpoints.shape)
+# print(gridpoints.shape)
 H2 = MoleculeBuilder().from_name("H2")
 dft = DFT(H2, basis='sto3g')
 res = dft.scf(1e-6, verbose=False)
 orbc = res['orbc']
 molgrid = dft.get_molgrid_copy()
 field = molgrid.get_amplitude_at_points(gridpoints, orbc[:,0])
-print(field.shape)
+# print(field.shape)
 
 # vals /= np.max(vals)
 # valbool = np.greater(vals, 0.15)
