@@ -40,7 +40,7 @@ def GTO(x, y, z, k, m, n, a, c): #l = k+m+n #Cartesian primitive GTO
 av = [None, 2.22766, 0.405771, 0.109818]
 cv = [None, 0.154329, 0.535328, 0.444635]
 def CG(x, y, z, k, m, n):
-    cg = 0
+cg = 0
     for v in range(1, 4):
         term = GTO(x,y,z,k,m,n,av[v],cv[v])
         cg += term

@@ -37,18 +37,19 @@ s_1 = [[2.22766, 0.154329],
 def calc_coords(x, y, z, k, m, n):
     G_sum = 0
     for v in s_1:
-        g_v_r = (x**k)*(y**m)*(z**n) * np.exp(-1* (x**2+y**2+z**2))
+        N = (2*v[0]/np.pi)**3/4
+        g_v_r = N* (x**k)*(y**m)*(z**n) * np.exp(-1* v[0] * (x**2+y**2+z**2))
         G_sum += (v[1]*g_v_r)
     return G_sum
 
 k = 0
-n = 1
+n = 0
 l = 0 
 m = 0
 
 size = 3 #a.u.
 blength = 1.4 #a.u.
-pixelwidth = 100
+pixelwidth = 200
 zixelwidth = int(np.round(pixelwidth * (size + blength) / size, 0))
 x_coords = np.linspace(-size, size, pixelwidth)
 y_coords = np.linspace(-size, size, pixelwidth)
@@ -56,12 +57,13 @@ z_coords_A = np.linspace(-size-(blength/2), size-(blength/2), pixelwidth)
 z_coords_B = np.linspace(-size+(blength/2), size+(blength/2), pixelwidth)
 X, Y, Z_A = np.meshgrid(x_coords, y_coords, z_coords_A)
 X, Y, Z_B = np.meshgrid(x_coords, y_coords, z_coords_B)
-# print(C[0][0])
-# print(C[1][0])
+#Bonding (Should be)
 GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][0]
 GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][0] #HELP FIXME TODO the problem probably is not here but we think it is
+#Antibonding (Should be)
 # GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][1]
 # GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][1]
+#Debug zeros
 # GA = np.zeros(GB.shape)
 # GB = np.zeros(GB.shape)
 z_coords_comb = np.linspace(-size-(blength/2), size+(blength/2), zixelwidth)
@@ -83,7 +85,7 @@ grid = pv.ImageData()
 grid.dimensions = np.array(values.shape) +1
 grid.cell_data['values'] = vallimit.ravel(order='F')
 pl = pv.Plotter()
-vol = pl.add_volume(grid, cmap='seismic')
+vol = pl.add_volume(grid, cmap='seismic')#, opacity=[1,0,1])
 # vol.mapper.dataset.center = (0,0,0)
 # pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 axes = pl.show_grid()
