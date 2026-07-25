@@ -29,14 +29,16 @@ else:
     l = int(sys.argv[2])
     m = int(sys.argv[3])
 
-size = int(sys.argv[4])*1e-10 if len(sys.argv) > 4 else 15e-10
-pixelwidth = int(sys.argv[5]) if len(sys.argv) > 5 else 320
+size = int(sys.argv[4])*1e-10 if len(sys.argv) > 4 else 10e-10
+pixelwidth = int(sys.argv[5]) if len(sys.argv) > 5 else 100
 
-Space = np.empty((pixelwidth,pixelwidth, pixelwidth))
-x_coords = np.linspace(-size, size, pixelwidth)
-y_coords = np.linspace(-size, size, pixelwidth)
-z_coords = np.linspace(-size, size, pixelwidth)
-X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
+coords = np.linspace(-size, size, pixelwidth)
+X, Y, Z = np.meshgrid(coords, coords, coords)
+
+def y(l, m, theta, phi):
+    Y = np.sqrt((2*l+1)/(4*np.pi) * sspec.factorial(l-m)/sspec.factorial(l+m)) * 1
+                
+    return None
 
 def calculate(x, y, z, n, l, m): # compare orbitals to https://al2me6.github.io/evanescence/.
     r = np.sqrt(x**2 + y**2 + z**2)
@@ -49,26 +51,26 @@ def calculate(x, y, z, n, l, m): # compare orbitals to https://al2me6.github.io/
     norm = np.sqrt(sspec.factorial(n-l-1)/(2*n*sspec.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
     # Angular 
-    if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
+    if m < 0: omega = 1j/np.sqrt(2) * (sspec.sph_harm_y(l, m, theta, phi) - (-1)**m * sspec.sph_harm_y(l, -1*m, theta, phi))
     elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
-    elif m > 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
+    elif m > 0: omega = 1/np.sqrt(2) * (sspec.sph_harm_y(l, -1*m, theta, phi) + (-1)**m * sspec.sph_harm_y(l, m, theta, phi))    
     psi = R * omega
     return psi #np.abs(psi)**2
 
 def plot(X, Y, Z, n, l, m):
     psis = calculate(X, Y, Z, n, l, m)
-    values = np.abs(psis)**2 # * np.sign(psis.real)
-    values /= np.max(values)
+    values = np.abs(psis)**2 * np.sign(np.real(psis))
+    values /= np.max(np.abs(values))
 
     valbool = np.greater(np.abs(values), 0.15) # NOTE: does it look better with or without thresholds?
-    vallimit = np.where(valbool, values, np.nan)
+    vallimit = np.where(valbool, values, 0)#np.nan)
     coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,pixelwidth))
 
     grid = pv.ImageData()
     grid.dimensions = np.array(coords.shape) +1
-    grid.cell_data['values'] = vallimit.ravel(order='F')
+    grid.cell_data['values'] = values.ravel(order='F')
     pl = pv.Plotter()
-    vol = pl.add_volume(grid, cmap='plasma')
+    vol = pl.add_volume(grid, cmap='seismic',clim=[-1,1],opacity=[1,0,1]) #TODO make opacity nicer
     vol.mapper.dataset.center = (0,0,0)
     pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
     axes = pl.show_grid()
