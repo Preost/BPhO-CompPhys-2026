@@ -1,12 +1,10 @@
 # Textual Terminal/Browser App
-"""
-Use this to navigate the other tasks via TUI or GUI.
- - TUI : run python app.py
- - GUI : run textual serve app.py (n.b requires installing textual-dev and setting up PATH)
-"""
+# Use this to navigate the other tasks via TUI or GUI.
+#  - TUI : run python app.py
+#  - GUI : run textual serve app.py (n.b requires installing textual-dev and setting up PATH)
 
 from textual.app import App, ComposeResult
-from textual.containers import Vertical, Horizontal
+from textual.containers import Vertical, VerticalScroll, Horizontal
 from textual.widgets import Header, Static, Input, Button
 import subprocess
 import sys
@@ -99,14 +97,34 @@ PAGES = [
         "fields": [],
     },
     {
-        "title": "placeholder",
-        "subtitle": "Runs placeholder.py",
-        "description": "Enter a message.",
-        "notes": "Enter a message.",
-        "script": "placeholder.py",
-        "fields": ["Message"],
-        "descriptors": [],
-        "default_values": [],
+        "title": "Task 10.1",
+        "subtitle": "Hydrogenic Orbitals (1D)",
+        "description": "Plots the probability density for an electron against radius, for values of theta and phi set with sliders. N.B although the values do change, the shape stays the same - showing that the angular and radial components are independent.",
+        "notes": "The angle definitions here match those scipy uses: phi is the azimuthal angle, and theta is the elevation.",
+        "script": "TaskX1D.py",
+        "fields": ["n","l","m"],
+        "descriptors": ["n [3]","l [2]","m [1]"],
+        "default_values": ["3","2","1"],
+    },
+    {
+        "title": "Task 10.2",
+        "subtitle": "Hydrogenic Orbitals (2D)",
+        "description": "Shows an XY-plane for quantum numbels n, l, m",
+        "notes": "",
+        "script": "TaskX2D.py",
+        "fields": ["n","l","m"],
+        "descriptors": ["n [3]","l [2]","m [1]"], #TODO add size/pixelwidth calls
+        "default_values": ["3","2","1"],
+    },   
+    {
+        "title": "Task 10.3",
+        "subtitle": "Hydrogenic Orbitals (3D)",
+        "description": "Shows a 3D voxel-like plot for quantum numbels n, l, m", #TODO add signed/unsigned
+        "notes": "",
+        "script": "TaskX3D.py",
+        "fields": ["n","l","m"],
+        "descriptors": ["n [3]","l [2]","m [1]"], #TODO add size/pixelwidth calls
+        "default_values": ["3","2","1"],
     },
     {
         "title": "placeholder",
@@ -134,7 +152,8 @@ class Demo(App):
         self.title = p["title"]
         self.sub_title = p["subtitle"] + f" (Page {self.page}/{len(PAGES)-1})"
         yield Header(id="header")
-        with Vertical(id="marginned"):
+        # with Vertical(id="marginned"):
+        with VerticalScroll(id="marginned"):
             yield Static("\n")
             yield Static(p["description"])
             yield Static("\n")
@@ -144,11 +163,11 @@ class Demo(App):
                 for field,descriptor in zip(p["fields"],p["descriptors"]):
                     yield Input(placeholder=descriptor, id=field)
                 yield Static("\n")
-            with Horizontal(id="button_bar"):
-                if self.page != 0:
-                    yield Button("Previous", id="prev")
-                    yield Button("Run", id="run")
-                yield Button("Next", id="next")
+        with Horizontal(id="button_bar"):
+            if self.page != 0:
+                yield Button("Previous", id="prev")
+                yield Button("Run", id="run")
+            yield Button("Next", id="next")
 
     def on_button_pressed(self, event: Button.Pressed):
         match event.button.id:

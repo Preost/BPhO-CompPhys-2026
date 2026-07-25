@@ -7,7 +7,7 @@ Use the provided solutions to the Schrödinger Equation as a recipe
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.special as sspec
-import matplotlib.tri as tri
+import sys
 
 e = 1.60e-19
 e0 = 8.85e-12
@@ -19,18 +19,28 @@ M = A * 1.66054e-27 #M = Au
 mu = (me*M)/(me+M)
 
 atomic_Z = 1
-n = 3
-l = 2
-m = 0
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
 
-size = 20
-pixelwidth = 500
+orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
+
+if len(sys.argv) < 4:
+    n, l, m = 3, 2, 1
+    print(f"Values for n, l, or m missing in system arguments - running instead with script values ({n}, {l}, {m}). Try calling as 'py Task1.py n l m'.")
+else:
+    n = int(sys.argv[1])
+    l = int(sys.argv[2])
+    m = int(sys.argv[3])
+
+size = int(sys.argv[4]) if len(sys.argv) > 4 else 20
+pixelwidth = int(sys.argv[5]) if len(sys.argv) > 5 else 500
+
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 x_coords = np.linspace(-size, size, pixelwidth) #TODO add option of xy, xz, yz planes
 y_coords = np.linspace(-size, size, pixelwidth)
 X, Y = np.meshgrid(x_coords, y_coords)
+
+fig = plt.figure(num = "Task 10.2 — Hydrogenic Orbitals (2D)")
 
 def calculate(x, y, n, l, m):
     r = np.sqrt(x**2 + y**2)
@@ -46,17 +56,21 @@ def calculate(x, y, n, l, m):
     # Angular 
     if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
     elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
-    elif m < 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
+    elif m > 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
     psi = R * omega
     return np.abs(psi)**2
 
-space = calculate(X*1e-10, Y*1e-10, n, l, m)
-space /= np.max(space)
+def plot():
+    space = calculate(X*1e-10, Y*1e-10, n, l, m)
+    space /= np.max(space)
 
-im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size,-size,size])
-plt.colorbar(im, fraction=0.046, pad=0.025)
-plt.title(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
-plt.xlabel("x / Å")
-plt.ylabel("y / Å")
-plt.show()
+    im = plt.imshow(space, cmap='inferno', extent=[-size,size,-size,size,-size,size])
+    plt.colorbar(im, fraction=0.046, pad=0.025)
+    plt.title(f"Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}")
+    plt.xlabel("x / Å")
+    plt.ylabel("y / Å")
+    plt.show()
 
+if n > 0 and l >= 0 and l < n and np.abs(m) <= l:
+    plot()
+else: print(f"Invalid values for n, l, m ({n}, {l}, {m}) encountered. Please ensure\n 1. n > 0 \n 2. 0 <= l < n \n 3. -l <= m <= l")
