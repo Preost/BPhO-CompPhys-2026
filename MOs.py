@@ -1,12 +1,13 @@
 import matplotlib.pyplot as plt 
 import numpy as np
 import pyvista as pv
+import math
 
 #H-H bond distance 1.4 a.u.
 #A at (0,0,-0.7) B at (0,0,0.7)
 #STO-3G used
 #Matrices from textbook
-
+#H2 Molecule
 S = [[1.000, 0.6593], [0.6593, 1.000]] #Overlap
 T = [[0.7600, 0.2365], [0.2365, 0.7600]] #Kinetic
 V1 = [[-1.2266, -0.5974], [-0.5974, -0.6538]] #Nuc. Attr.
@@ -25,19 +26,34 @@ C = [[0.5489, -1.2115], [0.5489, 1.2115]] #Yayy!
 #Anti-Bonding psi = -1.2115phi1 + 1.2115phi2
 #Energy = 0.6703 Ht
 
+#BH3 Molecule
+#MO2: 1sB 2sB 2pxB 2pyB 2pzB 1sH1 1sH2 1sH3
+
+BH3_coeff = [
+  [-0.9895, 0.0067, -0.0000, -0.0000, 0.0000, -0.0171, -0.0171, -0.0171], # -7.7226
+  [-0.3303, 0.1968, 0.0000, -0.0002, 0.0000, 0.3569, 0.3571, 0.3571],     # -0.8924
+  [0.0000, -0.0003, -0.0000, -0.6040, -0.0000, -0.4635, 0.2317, 0.2317],  # -0.6778
+  [-0.0000, 0.0000, -0.6040, 0.0000, -0.0000, 0.0000, -0.4015, 0.4015],   # -0.6777
+  [0.0000, -0.0000, -0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000],  #  0.1034
+  [0.0000, 0.0000, -2.1380, 0.0000, 0.0000, -0.0000, 2.0702, -2.0702],    #  1.5390
+  [0.0008, 0.0681, 0.0000, 2.1383, 0.0000, -2.4184, 1.1667, 1.1667],      #  1.5395
+  [-0.0699, -4.4676, -0.0000, 0.0345, -0.0000, 1.8161, 1.8737, 1.8737]]   #  1.5793
+
 #[a, c] zeta = 1
 s_1 = [[2.22766, 0.154329],
-      [0.405771, 0.535328],
-      [0.109818, 0.444635]]
-# def GTOs():
-    # for v in s_1:
-        # av = v[0]
-        # cv = v[1]
+       [0.405771, 0.535328],
+       [0.109818, 0.444635]]
+s_2 = [[0.994203, -0.0999672],
+       [0.231031, 0.399515],
+       [0.0751386, 0.700115]]
+p_2 = [[0.994203, 0.155916], 
+       [0.231031, 0.607684], 
+       [0.0751386, 0.391957]]
     
-def calc_coords(x, y, z, k, m, n):
+def calc_coords(x, y, z, k, m, n, coeff_set):
     G_sum = 0
-    for v in s_1:
-        N = (2*v[0]/np.pi)**3/4
+    for v in coeff_set:
+        N = (2*v[0]/np.pi)**3/4 * ((8*v[0])**(l+m+n)*math.factorial(l)*math.factorial(m)*math.factorial(n)/(math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*l)))**0.5
         g_v_r = N* (x**k)*(y**m)*(z**n) * np.exp(-1* v[0] * (x**2+y**2+z**2))
         G_sum += (v[1]*g_v_r)
     return G_sum
@@ -47,37 +63,66 @@ n = 0
 l = 0 
 m = 0
 
-size = 3 #a.u.
-blength = 1.4 #a.u.
-pixelwidth = 200
-zixelwidth = int(np.round(pixelwidth * (size + blength) / size, 0))
-x_coords = np.linspace(-size, size, pixelwidth)
-y_coords = np.linspace(-size, size, pixelwidth)
-z_coords_A = np.linspace(-size-(blength/2), size-(blength/2), pixelwidth)
-z_coords_B = np.linspace(-size+(blength/2), size+(blength/2), pixelwidth)
-X, Y, Z_A = np.meshgrid(x_coords, y_coords, z_coords_A)
-X, Y, Z_B = np.meshgrid(x_coords, y_coords, z_coords_B)
-#Bonding (Should be)
-GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][0]
-GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][0] #HELP FIXME TODO the problem probably is not here but we think it is
+little_size = 2
+big_size = 5
+little_pix = 64
+big_pix = int(np.round(little_pix * (big_size/little_size),0))
+diff = int((big_pix - little_pix)/2)
+x_coords = np.linspace(-little_size, little_size, little_pix)
+y_coords = np.linspace(-little_size, little_size, little_pix)
+z_coords = np.linspace(-little_size, little_size, little_pix)
+X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
+# B_1s = (X, Y, Z, 
+def paddy(orbital, r, azi, elev):
+    disp = np.array([r*np.cos(azi)*np.sin(elev),r*np.sin(azi)*np.sin(elev),r*np.cos(elev)])
+    disp_pix = [int(np.round(i * little_pix / little_size,0)) for i in disp]
+    return np.pad(orbital, (
+        (diff + disp_pix[0],diff - disp_pix[0]),
+        (diff + disp_pix[1],diff - disp_pix[1]),
+        (diff + disp_pix[2],diff - disp_pix[2])))
+
+B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0, 0, 0)
+B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, s_2), 0, 0, 0)
+B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)
+B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, p_2), 0, 0, 0)
+B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)#FIXME negative l???
+H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
+# y_coords = np.linspace(-size, size, pixelwidth)
+# z_coords_A = np.linspace(-size-(blength/2), size-(blength/2), pixelwidth)
+r = 1.19
+H_1s_A = paddy(H_1s, r, 0, np.pi/2)
+H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
+H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
+
+AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
+psi = 0
+MO = 2
+for i in range(0, len(AOs)):
+    coeff = BH3_coeff[MO-1][i]
+    psi += AOs[i] * coeff
+
+"""
+# GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][0]
+# GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][0] #HELP FIXME TODO the problem probably is not here but we think it is
 #Antibonding (Should be)
 # GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][1]
 # GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][1]
 #Debug zeros
 # GA = np.zeros(GB.shape)
 # GB = np.zeros(GB.shape)
-z_coords_comb = np.linspace(-size-(blength/2), size+(blength/2), zixelwidth)
-psiX, psiY, psiZ = np.meshgrid(x_coords, y_coords, z_coords_comb)
-GA_long = np.pad(GA, ((0,0), (0,0), (0,zixelwidth-pixelwidth)))
-GB_long = np.pad(GB, ((0,0), (0,0), (zixelwidth-pixelwidth,0)))
-psi = GA_long + GB_long
-
-values = np.abs(psi)**2 * np.sign(psi)
+# z_coords_comb = np.linspace(-size-(blength/2), size+(blength/2), zixelwidth)
+# psiX, psiY, psiZ = np.meshgrid(x_coords, y_coords, z_coords_comb)
+# GA_long = np.pad(GA, ((0,0), (0,0), (0,zixelwidth-pixelwidth)))
+# GB_long = np.pad(GB, ((0,0), (0,0), (zixelwidth-pixelwidth,0)))
+# psi = GA_long + GB_long
+"""
+# values = np.abs(psi)**2* np.sign(psi)
+values = np.abs(psi)#* np.sign(psi)
 # values = calculate(X, Y, Z, n, l, m)
 values /= np.max(np.abs(values))
 
 valbool = np.greater(np.abs(values), 0.15) # NOTE: does it look better with or without thresholds?
-vallimit = np.where(valbool, values, np.nan)
+vallimit = np.where(valbool, values, 0)
 # grid = pv.examples.load_hydrogen_orbital(3, 2, -2)
 # coords = np.linspace(-size, size, pixelwidth**2 * zixelwidth).reshape((pixelwidth,pixelwidth,zixelwidth))
 
@@ -85,13 +130,13 @@ grid = pv.ImageData()
 grid.dimensions = np.array(values.shape) +1
 grid.cell_data['values'] = vallimit.ravel(order='F')
 pl = pv.Plotter()
-vol = pl.add_volume(grid, cmap='seismic')#, opacity=[1,0,1])
+vol = pl.add_volume(grid, cmap='PiYG',clim = [-1,1], opacity = [1,0,1])
 # vol.mapper.dataset.center = (0,0,0)
 # pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
 axes = pl.show_grid()
-axes.x_title='x'
-axes.y_title='y'
-axes.z_title='z'
+# axes.x_title='x'
+# axes.y_title='y'
+# axes.z_title='z'
 # axes.x_axis_range = (-size*1e10, size*1e10)
 # axes.y_axis_range = (-size*1e10, size*1e10)
 # axes.z_axis_range = (-size*1e10, size*1e10)
