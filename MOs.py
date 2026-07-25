@@ -6,7 +6,7 @@ import pyvista as pv
 #A at (0,0,-0.7) B at (0,0,0.7)
 #STO-3G used
 #Matrices from textbook
-
+#H2 Molecule
 S = [[1.000, 0.6593], [0.6593, 1.000]] #Overlap
 T = [[0.7600, 0.2365], [0.2365, 0.7600]] #Kinetic
 V1 = [[-1.2266, -0.5974], [-0.5974, -0.6538]] #Nuc. Attr.
@@ -25,14 +25,20 @@ C = [[0.5489, -1.2115], [0.5489, 1.2115]] #Yayy!
 #Anti-Bonding psi = -1.2115phi1 + 1.2115phi2
 #Energy = 0.6703 Ht
 
+#BH3 Molecule
+#MO2: 1sB 2sB 2pxB 2pyB 2pzB 1sH1 1sH2 1sH3
+CBH3 = [-0.3303, 0.1968, 0.0000, -0.0002, 0.0000, 0.3569, 0.3571, 0.3571]
+
 #[a, c] zeta = 1
 s_1 = [[2.22766, 0.154329],
-      [0.405771, 0.535328],
-      [0.109818, 0.444635]]
-# def GTOs():
-    # for v in s_1:
-        # av = v[0]
-        # cv = v[1]
+       [0.405771, 0.535328],
+       [0.109818, 0.444635]]
+s_2 = [[0.994203, -0.0999672],
+       [0.231031, 0.399515],
+       [0.0751386, 0.700115]]
+p_2 = [[0.994203, 0.155916], 
+       [0.231031, 0.607684], 
+       [0.0751386, 0.391957]]
     
 def calc_coords(x, y, z, k, m, n):
     G_sum = 0
@@ -58,11 +64,11 @@ z_coords_B = np.linspace(-size+(blength/2), size+(blength/2), pixelwidth)
 X, Y, Z_A = np.meshgrid(x_coords, y_coords, z_coords_A)
 X, Y, Z_B = np.meshgrid(x_coords, y_coords, z_coords_B)
 #Bonding (Should be)
-GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][0]
-GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][0] #HELP FIXME TODO the problem probably is not here but we think it is
+# GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][0]
+# GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][0] #HELP FIXME TODO the problem probably is not here but we think it is
 #Antibonding (Should be)
-# GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][1]
-# GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][1]
+GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][1]
+GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][1]
 #Debug zeros
 # GA = np.zeros(GB.shape)
 # GB = np.zeros(GB.shape)
@@ -76,7 +82,7 @@ values = np.abs(psi)**2 * np.sign(psi)
 # values = calculate(X, Y, Z, n, l, m)
 values /= np.max(np.abs(values))
 
-valbool = np.greater(np.abs(values), 0.15) # NOTE: does it look better with or without thresholds?
+valbool = np.greater(np.abs(values), 0.05) # NOTE: does it look better with or without thresholds?
 vallimit = np.where(valbool, values, np.nan)
 # grid = pv.examples.load_hydrogen_orbital(3, 2, -2)
 # coords = np.linspace(-size, size, pixelwidth**2 * zixelwidth).reshape((pixelwidth,pixelwidth,zixelwidth))
