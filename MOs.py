@@ -70,21 +70,16 @@ def calc_coords(x, y, z, l, m, n, coeff_set):
         G_sum += (v[1]*g_v_r)
     return G_sum
 
-# k = 0
-# n = 0
-# l = 0 
-# m = 0
-
 little_size = 4
 big_size = 7
 little_pix = 100
 big_pix = int(np.round(little_pix * (big_size/little_size),0))
 diff = int((big_pix - little_pix)/2)
-x_coords = np.linspace(-little_size, little_size, little_pix)
-y_coords = np.linspace(-little_size, little_size, little_pix)
-z_coords = np.linspace(-little_size, little_size, little_pix)
-X, Y, Z = np.meshgrid(x_coords, y_coords, z_coords)
-# B_1s = (X, Y, Z, 
+coords = np.linspace(-little_size, little_size, little_pix)
+big_coords = np.linspace(-big_size, big_size, big_pix)
+X, Y, Z = np.meshgrid(coords, coords, coords)
+big_X, big_Y, big_Z = np.meshgrid(big_coords, big_coords, big_coords)
+
 def paddy(orbital, r, azi, elev):
     disp = np.array([r*np.cos(azi)*np.sin(elev),r*np.sin(azi)*np.sin(elev),r*np.cos(elev)])
     disp_pix = [int(np.round(i * little_pix / little_size,0)) for i in disp]
@@ -92,65 +87,56 @@ def paddy(orbital, r, azi, elev):
         (diff + disp_pix[0],diff - disp_pix[0]),
         (diff + disp_pix[1],diff - disp_pix[1]),
         (diff + disp_pix[2],diff - disp_pix[2])))
-"""
-B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0, 0, 0)
-B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, s_2), 0, 0, 0)
-B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)
-B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, p_2), 0, 0, 0)
-B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)#FIXME negative l???
-H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
-r = 1.19
-H_1s_A = paddy(H_1s, r, 0, np.pi/2)
-H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
-H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
 
-AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
-psi = 0
-MO = 1
-for i in range(0, len(AOs)):
-    coeff = BH3_coeff[MO-1][i]
-    psi += AOs[i] * coeff
+# B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, B_s_1), 0, 0, 0)
+# B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, B_s_2), 0, 0, 0)
+# B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, B_p_2), 0, 0, 0)
+# B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, B_p_2), 0, 0, 0)
+# B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, B_p_2), 0, 0, 0)#FIXME negative l???
+# H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
+# r = 1.19
+# H_1s_A = paddy(H_1s, r, 0, np.pi/2)
+# H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
+# H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
+#
+# AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
+# psi = 0
+# MO = 4
+# for i in range(0, len(AOs)):
+#     coeff = BH3_coeff[MO-1][i]
+#     psi += AOs[i] * coeff
 
-"""
-l = 0
-m =0
-n=0
-GA = paddy(calc_coords(X, Y, Z, l, m, n, s_1) * C[0][0], 0.7, 0, np.pi/2)
-GB = paddy(calc_coords(X, Y, Z, l, m, n, s_1) * C[1][0], 0.7, np.pi, np.pi/2)
-#Antibonding (Should be)
-# GA = calc_coords(X, Y, Z_A, k, m, n) * C[0][1]
-# GB = calc_coords(X, Y, Z_B, k, m, n) * C[1][1]
-#Debug zeros
-# GA = np.zeros(GB.shape)
-# GB = np.zeros(GB.shape)
-# z_coords_comb = np.linspace(-size-(blength/2), size+(blength/2), zixelwidth)
-# psiX, psiY, psiZ = np.meshgrid(x_coords, y_coords, z_coords_comb)
-# GA_long = np.pad(GA, ((0,0), (0,0), (0,zixelwidth-pixelwidth)))
-# GB_long = np.pad(GB, ((0,0), (0,0), (zixelwidth-pixelwidth,0)))
+
+# Bonding
+# GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][0], 0.7, 0, np.pi/2)
+# GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][0], 0.7, np.pi, np.pi/2)
+# Antibonding
+GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][1], 0.7, 0, np.pi/2)
+GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][1], 0.7, np.pi, np.pi/2)
 psi = GA + GB
 
-# values = np.abs(psi)**2* np.sign(psi)
 values = np.abs(psi) * np.sign(psi)
-# values = calculate(X, Y, Z, n, l, m)
 values /= np.max(np.abs(values))
 
-valbool = np.greater(np.abs(values), 0.05) # NOTE: does it look better with or without thresholds?
-vallimit = np.where(valbool, values, 0)
-# grid = pv.examples.load_hydrogen_orbital(3, 2, -2)
-# coords = np.linspace(-size, size, pixelwidth**2 * zixelwidth).reshape((pixelwidth,pixelwidth,zixelwidth))
-
-grid = pv.ImageData()
-grid.dimensions = np.array(values.shape) +1
-grid.cell_data['values'] = values.ravel(order='F')
+grid = pv.StructuredGrid(big_X, big_Y, big_Z)
+grid["values"] = values.ravel(order="F")
+grid_point_data = grid.cell_data_to_point_data()
+contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05, -0.01, -0.001, 0.001, 0.01, 0.05, 0.2, 0.4, 0.8], scalars="values")
 pl = pv.Plotter()
-vol = pl.add_volume(grid, cmap='seismic',clim = [-0.1,0.1], opacity = [1,0,1])
-vol.mapper.dataset.center = (0,0,0)
-# pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
-# pl.add_title(f'MO #{MO} for BH3', font_size=12)
-axes = pl.show_grid()
-axes.x_title='x'
-axes.y_title='y'
-axes.z_title='z'
+pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
+
+# grid = pv.ImageData()
+# grid.dimensions = np.array(values.shape) +1
+# grid.cell_data['values'] = values.ravel(order='F')
+# pl = pv.Plotter()
+# vol = pl.add_volume(grid, cmap='seismic',clim = [-0.1,0.1], opacity = [1,0,1])
+# vol.mapper.dataset.center = (0,0,0)
+# # pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
+# # pl.add_title(f'MO #{MO} for BH3', font_size=12)
+# axes = pl.show_grid()
+# axes.x_title='x'
+# axes.y_title='y' #FIXME axes broken for isosurfaces
+# axes.z_title='z'
 # axes.x_axis_range = (-size*1e10, size*1e10)
 # axes.y_axis_range = (-size*1e10, size*1e10)
 # axes.z_axis_range = (-size*1e10, size*1e10)
