@@ -62,12 +62,8 @@ def plot(X, Y, Z, n, l, m):
     values = np.abs(psis)**2 * np.sign(np.real(psis))
     values /= np.max(np.abs(values))
 
-    valbool = np.greater(np.abs(values), 0.15) # NOTE: does it look better with or without thresholds?
-    vallimit = np.where(valbool, values, 0)#np.nan)
-    coords = np.linspace(-size, size, pixelwidth**3).reshape((pixelwidth,pixelwidth,pixelwidth))
-
     grid = pv.ImageData()
-    grid.dimensions = np.array(coords.shape) +1
+    grid.dimensions = np.array(values.shape) +1
     grid.cell_data['values'] = values.ravel(order='F')
     pl = pv.Plotter()
     vol = pl.add_volume(grid, cmap='seismic',clim=[-1,1],opacity=[1,0,1]) #TODO make opacity nicer
