@@ -8,55 +8,75 @@ import sys
 import random
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider
 
 # NOTE if arguments are given (e.g python Task1.py 3 5 10000) then they will override the default values given here
-dimensions_2_or_3 = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-number_of_walks = int(sys.argv[2]) if len(sys.argv) > 2 else 10
-Number_of_steps = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
-step_length = 1 #can change this to random values
+dim = int(sys.argv[1]) if len(sys.argv) > 1 else 3    # dimensions (2 or 3)
+walkers = int(sys.argv[2]) if len(sys.argv) > 2 else 10   # number of walks
+steps = int(sys.argv[3]) if len(sys.argv) > 3 else 1000 # Number of steps
+length = 1 #can change this to random values
 
+if len(sys.argv) < 4:
+    print(f"Less than 3 arguments found - using defaults ({walkers} walkers taking {steps} steps of length {length} in {dim}d). Try 'py Task1.py 3 1 100' for example to change this from within the terminal.")
 fig = plt.figure(num='Task 1 — Random Walk in 2D or 3D')
-
-def walks(num, N, s, dim = 2):
-    if dim == 3:
-        ax = fig.add_subplot(projection = '3d')
-    else:
+fig.suptitle(f'Random Walks: {walkers} Walkers taking {steps} steps of length {length} in {dim}d')
+if dim == 3:
+    ax = fig.add_subplot(projection = '3d')
+elif dim == 2:
         ax = fig.add_subplot()
-    fig.suptitle(f'{num} Random Walks ({N} steps of length {s} in {dim}d)')
-    if len(sys.argv) < 4: ax.set_title("(Less than 3 arguments found. Try 'py Task1.py 3 1 100' for example.)")
-    for n in range(num):
-        random_walk(N,s, dim, ax)
 
-def random_walk(N, s, dim, axes):
-    history_x = [0]
-    history_y = [0]
-    history_z = [0]
+def walks():
+    history = np.empty((walkers,steps+1,dim))
+    for w in range(walkers):
+        history[w][0] = [0 for d in range(dim)]
+        for n in range(1,steps+1):
+            next_step = np.random.rand(dim) * 2 - np.ones(dim)
+            next_step /= np.sqrt(np.dot(next_step,next_step))
+            next_step *= length
+            history[w][n] = history[w][n-1] + next_step
+    return history
+
+history = walks()
+
+def plot_walks():
     if dim == 3:
-        for i in range(0,N):
-            theta = random.uniform(0, 2*np.pi)
-            phi = random.uniform(0, 2*np.pi)
-            step_x = s * np.cos(theta) * np.sin(phi)
-            step_y = s * np.sin(theta) * np.cos(phi)
-            step_z = s * np.cos(phi)
-            history_x.append(step_x + history_x[-1])
-            history_y.append(step_y + history_y[-1]) 
-            history_z.append(step_z + history_z[-1])
-        axes.plot(history_x, history_y, history_z)   
-        axes.plot(history_x[-1], history_y[-1], history_z[-1], 'kx')
-        axes.plot(0, 0, 0, 'k.')
+        for w in range(walkers):
+            ax.plot(history[w,:,0],history[w,:,1],history[w,:,2])
+            ax.plot(history[w,-1,0],history[w,-1,1],history[w,-1,2], "kx")
+            ax.plot(0, 0, 0, 'k.')
+    elif dim == 2:
+        for w in range(walkers):
+            ax.plot(history[w,:,0],history[w,:,1])
+            ax.plot(history[w,-1,0],history[w,-1,1],"kx")
+            ax.plot(0, 0, 'k.')
+    plt.grid()
+    plt.show() 
 
-    else:
-        for i in range(0,N):
-            theta = random.uniform(0, 2*np.pi)
-            step_x = s * np.cos(theta)
-            step_y = s * np.sin(theta)
-            history_x.append(step_x + history_x[-1])
-            history_y.append(step_y + history_y[-1]) 
-        axes.plot(history_x, history_y)  
-        axes.plot(history_x[-1], history_y[-1], 'kx')
-        axes.plot(0, 0, 'k.')
+def update(val):
+    lim = val
+    ax.clear()
+    if dim == 3:
+        for w in range(walkers):
+            ax.plot(history[w,0:lim+1,0],history[w,0:lim+1,1],history[w,0:lim+1,2])
+            ax.plot(history[w,lim,0],history[w,lim,1],history[w,lim,2], "kx")
+            ax.plot(0, 0, 0, 'k.')
+    elif dim == 2:
+        for w in range(walkers):
+            ax.plot(history[w,:lim+1,0],history[w,:lim+1,1])
+            ax.plot(history[w,lim,0],history[w,lim,1],"kx")
+            ax.plot(0, 0, 'k.')
+    fig.canvas.draw_idle()
 
-walks(number_of_walks, Number_of_steps, step_length, dimensions_2_or_3)
+slider_ax = fig.add_axes([0.2, 0.05, 0.6, 0.02])
+step_slider = Slider(
+    label="Step No.",
+    ax=slider_ax,
+    valmin=0,
+    valmax=steps,
+    valinit=steps,
+    valstep = 1,
+    orientation = 'horizontal',
+    initcolor='white')
+step_slider.on_changed(update)
 
-plt.grid()
-plt.show() 
+plot_walks()

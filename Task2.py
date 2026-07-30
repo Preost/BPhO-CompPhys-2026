@@ -22,7 +22,8 @@ M = int(sys.argv[3]) if len(sys.argv) > 3 else 100
 size = 10
 
 fig = plt.figure(num='Task 2 — Brownian Motion Simulation in 2D')
-ax = fig.add_subplot()
+ax = fig.add_subplot(adjustable="box")
+plt.get_current_fig_manager().window.resizable(False, False) #blocking window resizing becuase scaling of large particle breaks down
 fig.suptitle(f'Brownian Motion n={n}')
 
 particles = np.array([[random.uniform(0,10),random.uniform(0,10), random.uniform(-1,1), random.uniform(-1,1)] for i in range (0,n)])
@@ -34,9 +35,9 @@ t=0
 while True: #t < 10:
     ax.clear()
     for p in particles:
-        if False: #np.round(t + random.uniform(-0.5,0.5),1) % Dt == 0: #NOTE repeatedly randomising velocities just adds visual noise
-            p[2] = random.uniform(-1,1)
-            p[3] = random.uniform(-1,1)
+        # if np.round(t + random.uniform(-0.5,0.5),1) % Dt == 0: #NOTE repeatedly randomising velocities just adds visual noise
+        #     p[2] = random.uniform(-1,1)
+        #     p[3] = random.uniform(-1,1)
         if (p[0] > size and p[2] > 0) or (p[0] < 0 and p[2] < 0):
             p[2] *= -C
         if (p[1] > size and p[3] > 0) or (p[1] < 0 and p[3] < 0):
@@ -61,10 +62,10 @@ while True: #t < 10:
     b[1] += b[3] * dt
     pathx.append(b[0])
     pathy.append(b[1])
-    points = ax.get_window_extent().width * fig.dpi / 72
-    print(points) #1572.083333
+    # points = ax.get_window_extent().width * fig.dpi / 72 #attempt at making large particle scale - for some reason doesn't seem to scale linearly
+    # print(points) #1572.083333 
     ax.scatter(particles[...,0], particles[...,1], s=1)
-    ax.scatter(b[0],b[1],s = points * 1800/1572, facecolors = 'none', edgecolors = 'red' )
+    ax.scatter(b[0],b[1],s = 2000, facecolors = 'none', edgecolors = 'red' )
     ax.plot(pathx, pathy, color = 'red')
     ax.set_xlim(0,size)
     ax.set_ylim(0,size)
