@@ -39,6 +39,15 @@ BH3_coeff = [
   [0.0008, 0.0681, 0.0000, 2.1383, 0.0000, -2.4184, 1.1667, 1.1667],      #  1.5395
   [-0.0699, -4.4676, -0.0000, 0.0345, -0.0000, 1.8161, 1.8737, 1.8737]]   #  1.5793
 
+H2O_coeff = [
+ [-9.92676084e-01, -2.28108510e-01,  7.00237461e-16, -1.32626239e-01, -1.40476142e-16, -1.17099426e-01,  1.65886939e-15],
+ [-3.22198992e-02,  8.03609345e-01, -2.96135001e-15,  6.30316576e-01, 6.21381673e-16,  7.33030533e-01, -1.02826465e-14],
+ [-3.89221693e-17,  1.41012753e-16, -1.59425124e-16,  1.13258665e-15, -1.00000000e+00,  1.76476240e-16, -1.50216085e-16],
+ [1.25952762e-16,  1.10490196e-15,  6.26324514e-01,  2.26742984e-15, -5.58394029e-17,  1.25336276e-14,  9.25238819e-01],
+ [4.74586742e-03, -2.00937662e-01, -5.90275596e-16,  7.10564148e-01, 8.84425137e-16, -7.83207169e-01,  9.66396500e-15],
+ [7.23842444e-03,  1.76839865e-01,  4.45849857e-01, -3.04323263e-01, -4.28099668e-17, -7.36780535e-01, -7.90758094e-01],
+ [7.23842444e-03,  1.76839865e-01, -4.45849857e-01, -3.04323263e-01, -2.06059050e-16, -7.36780535e-01,  7.90758094e-01]]
+
 #[a, c] zeta = 1
 s_1 = [[2.22766, 0.154329],
        [0.405771, 0.535328],
@@ -88,43 +97,73 @@ def paddy(orbital, r, azi, elev):
         (diff + disp_pix[1],diff - disp_pix[1]),
         (diff + disp_pix[2],diff - disp_pix[2])))
 
-# B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, B_s_1), 0, 0, 0)
-# B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, B_s_2), 0, 0, 0)
-# B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, B_p_2), 0, 0, 0)
-# B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, B_p_2), 0, 0, 0)
-# B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, B_p_2), 0, 0, 0)#FIXME negative l???
-# H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
-# r = 1.19
-# H_1s_A = paddy(H_1s, r, 0, np.pi/2)
-# H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
-# H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
-#
-# AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
-# psi = 0
-# MO = 4
-# for i in range(0, len(AOs)):
-#     coeff = BH3_coeff[MO-1][i]
-#     psi += AOs[i] * coeff
+def BH3():
+    B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0, 0, 0)
+    B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, s_2), 0, 0, 0)
+    B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)
+    B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, p_2), 0, 0, 0)
+    B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)#FIXME negative l???
+    H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
+    r = 1.19
+    H_1s_A = paddy(H_1s, r, 0, np.pi/2)
+    H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
+    H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
 
+    AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
+    psi = 0
+    MO = 4
+    for i in range(0, len(AOs)):
+        coeff = BH3_coeff[MO-1][i]
+        psi += AOs[i] * coeff
+    return psi
 
-# Bonding
-# GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][0], 0.7, 0, np.pi/2)
-# GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][0], 0.7, np.pi, np.pi/2)
-# Antibonding
-GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][1], 0.7, 0, np.pi/2)
-GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][1], 0.7, np.pi, np.pi/2)
-psi = GA + GB
+def H2():
+    # Bonding
+    GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][0], 0.7, 0, np.pi/2)
+    GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][0], 0.7, np.pi, np.pi/2)
+    # Antibonding
+    # GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][1], 0.7, 0, np.pi/2)
+    # GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][1], 0.7, np.pi, np.pi/2)
+    psi = GA + GB
+    return psi
+from pydft import MoleculeBuilder, DFT
+def H2O():
+    # mol = MoleculeBuilder.print_list_molecules()
+    mol = MoleculeBuilder().from_name("h2o")
+    dft = DFT(mol, basis='sto3g')
+    res = dft.scf(1e-4, verbose=False)
+    H2O_coeff = res['orbc']
+    print(res['orbe'])
+    # print(H2O_coeff)
+    O_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0, 0, 0)
+    O_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, s_2), 0, 0, 0)
+    O_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)
+    O_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, p_2), 0, 0, 0)
+    O_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)#FIXME negative l???
+    H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
+    r = 1.811
+    H_1s_A = paddy(H_1s, r, 0, 2.2301)
+    H_1s_B = paddy(H_1s, r, np.pi, 2.2301)
+    AOs = [O_1s, O_2s, O_2px, O_2py, O_2pz, H_1s_A, H_1s_B]
+    psi = 0
+    MO = 1
+    for i in range(0, len(AOs)):
+        coeff = H2O_coeff[MO-1][i]
+        psi += AOs[i] * coeff
+    return psi
 
+psi = BH3()
 values = np.abs(psi) * np.sign(psi)
 values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
 grid_point_data = grid.cell_data_to_point_data()
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05, -0.01, -0.001, 0.001, 0.01, 0.05, 0.2, 0.4, 0.8], scalars="values")
+contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05,-0.01, 0.01, 0.05, 0.2, 0.4, 0.8], scalars="values")
+node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 pl = pv.Plotter()
 pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-
+pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
 # grid = pv.ImageData()
 # grid.dimensions = np.array(values.shape) +1
 # grid.cell_data['values'] = values.ravel(order='F')
