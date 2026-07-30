@@ -37,15 +37,20 @@ def build_C(S, T, Vs, F):
     C = np.matmul(X, C_prime)
     return C
 
-s_1 = [[2.22766, 0.154329],
-       [0.405771, 0.535328],
-       [0.109818, 0.444635]]
-s_2 = [[0.994203, -0.0999672],
-       [0.231031, 0.399515],
-       [0.0751386, 0.700115]]
-p_2 = [[0.994203, 0.155916], 
-       [0.231031, 0.607684], 
-       [0.0751386, 0.391957]]
+# s_1 = [[2.22766, 0.154329],
+#        [0.405771, 0.535328],
+#        [0.109818, 0.444635]]
+# s_2 = [[0.994203, -0.0999672],
+#        [0.231031, 0.399515],
+#        [0.0751386, 0.700115]]
+# p_2 = [[0.994203, 0.155916], 
+#        [0.231031, 0.607684], 
+#        [0.0751386, 0.391957]]
+
+s_1 = [[3.425251, 0.154329],
+       [0.623914, 0.535328],
+       [0.168855, 0.444635]]
+
 def calc_coords(x, y, z, l, m, n, coeff_set):
     G_sum = 0
     for v in coeff_set:
@@ -75,16 +80,20 @@ def paddy(orbital, r, azi, elev):
 GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0.7, 0, np.pi/2)
 GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0.7, np.pi, np.pi/2)
 
-N = 3
-dx = big_size/big_pix
-print(dx)
-tensor = np.multiply.outer(GA, GB.conj())
-for i in range(N):
-    axis = -1 if i < N/2 else -2
-    tensor = np.sum(tensor, axis=axis)
-rho = tensor * dx**N
-print(tensor)
-print(tensor.shape)
+def overlap_matrix(arrays):
+    dV=(little_size/little_pix)**3
+    vecs = [a.ravel().copy() for a in arrays]
+    for v in vecs:
+        v /= np.sqrt(np.dot(v, v) * dV)
+    n = len(vecs)
+    S = np.eye(n)
+    for i in range(n):
+        for j in range(i + 1, n): #upper triangle
+            overlap = np.dot(vecs[i], vecs[j]) * dV
+            S[i, j] = overlap
+            S[j, i] = overlap
+    return S
+print(overlap_matrix([GA,GB]))
 
 """
 S_BH3 = [[1.0000, 0.2693, 0.0000, 0.0000, 0.0000, 0.2282, 0.2284, 0.2284],

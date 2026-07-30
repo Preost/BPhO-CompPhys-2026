@@ -33,7 +33,7 @@ else:
     m = int(sys.argv[3])
 
 size = int(sys.argv[4])*1e-10 if len(sys.argv) > 4 else 10e-10
-pixelwidth = int(sys.argv[5]) if len(sys.argv) > 5 else 1000
+pixelwidth = int(sys.argv[5]) if len(sys.argv) > 5 else 500
 
 space = np.empty((pixelwidth,pixelwidth, pixelwidth))
 coords = np.linspace(-size, size, pixelwidth)
@@ -41,7 +41,7 @@ X, Y = np.meshgrid(coords, coords)
 
 fig = plt.figure(num = "Task 10.2 — Hydrogenic Orbitals (2D)")
 
-def calculate(x, y, n, l, m): # compare orbitals to https://al2me6.github.io/evanescence/.
+def calculate2D(x, y, n, l, m): # compare orbitals to https://al2me6.github.io/evanescence/.
     r = np.sqrt(x**2 + y**2)
     theta = np.pi / 2 # Elev
     phi = np.arctan2(y,x) # Azi
@@ -59,14 +59,15 @@ def calculate(x, y, n, l, m): # compare orbitals to https://al2me6.github.io/eva
     return psi
 
 def plot():
-    psis = calculate(X, Y, n, l, m)
-    # FIXME broken for m = 0
-    # FIXME broken for l - |m| = 1
-    sign = np.sign(np.real(psis))
-    space = np.abs(psis)**2 * sign
-    # space /= np.max(np.abs(space))
+    psis = calculate2D(X, Y, n, l, m)
+    space = np.abs(psis)**2 * np.sign(np.real(psis))
+    cmax = np.max(np.abs(space))
+    threshold = 1
+    if cmax < threshold: 
+        print(f"Maximum value found {cmax} < threshold {threshold}! Possible node detected - colourmap re-scaled to not exaggerate floating-point errors.")
+        cmax = threshold
 
-    im = plt.imshow(space, cmap='seismic', extent=[-size,size,-size,size], vmin = -np.max(np.abs(space)), vmax = np.max(np.abs(space)))
+    im = plt.imshow(space, cmap='seismic', extent=[-size,size,-size,size], vmin = -1*cmax, vmax = cmax)
     plt.colorbar(im, fraction=0.046, pad=0.025)
     plt.title(f"Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}")
     plt.xlabel("x / Å")

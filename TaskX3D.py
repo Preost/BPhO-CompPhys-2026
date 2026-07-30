@@ -62,20 +62,26 @@ def plot(X, Y, Z, n, l, m):
     values = np.abs(psis)**2 * np.sign(np.real(psis))
     values /= np.max(np.abs(values))
 
-    grid = pv.ImageData()
-    grid.dimensions = np.array(values.shape) +1
-    grid.cell_data['values'] = values.ravel(order='F')
+    grid = pv.StructuredGrid(X, Y, Z)
+    grid["values"] = values.ravel(order="F")
+    contours = grid.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05, -0.01, 0.01, 0.05, 0.2, 0.4, 0.8], scalars="values")
     pl = pv.Plotter()
-    vol = pl.add_volume(grid, cmap='seismic',clim=[-1,1],opacity=[1,0,1]) #TODO make opacity nicer
-    vol.mapper.dataset.center = (0,0,0)
+    pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
+
+    # grid = pv.ImageData()
+    # grid.dimensions = np.array(values.shape) +1
+    # grid.cell_data['values'] = values.ravel(order='F')
+    # pl = pv.Plotter()
+    # vol = pl.add_volume(grid, cmap='seismic',clim=[-1,1],opacity=[1,0,1]) #TODO make opacity nicer
+    # vol.mapper.dataset.center = (0,0,0)
     pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
-    axes = pl.show_grid()
-    axes.x_title='x'
-    axes.y_title='y'
-    axes.z_title='z'
-    axes.x_axis_range = (-size*1e10, size*1e10)
-    axes.y_axis_range = (-size*1e10, size*1e10)
-    axes.z_axis_range = (-size*1e10, size*1e10)
+    # axes = pl.show_grid()
+    # axes.x_title='x'
+    # axes.y_title='y'
+    # axes.z_title='z' #FIXME axes seem broken for isosurfaces
+    # axes.x_axis_range = (-size*1e10, size*1e10)
+    # axes.y_axis_range = (-size*1e10, size*1e10)
+    # axes.z_axis_range = (-size*1e10, size*1e10)
     pl.show()
 
 if n > 0 and l >= 0 and l < n and np.abs(m) <= l:

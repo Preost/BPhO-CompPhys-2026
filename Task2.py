@@ -61,8 +61,10 @@ while True: #t < 10:
     b[1] += b[3] * dt
     pathx.append(b[0])
     pathy.append(b[1])
+    points = ax.get_window_extent().width * fig.dpi / 72
+    print(points) #1572.083333
     ax.scatter(particles[...,0], particles[...,1], s=1)
-    ax.scatter(b[0],b[1],s = 1800, facecolors = 'none', edgecolors = 'red' )
+    ax.scatter(b[0],b[1],s = points * 1800/1572, facecolors = 'none', edgecolors = 'red' )
     ax.plot(pathx, pathy, color = 'red')
     ax.set_xlim(0,size)
     ax.set_ylim(0,size)
