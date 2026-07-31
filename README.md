@@ -11,6 +11,10 @@
         - EXT: Animate EM wave / add polarised photon visualisation?
     - Task 10
         - Add axis ticks to 1d sliders
-        - EXT: Molecular stuff!
-    - Write a paper
-    - Super duper task 10 extension? https://www.science.org/doi/10.1126/science.aea3321 (or just the extension Dr French set)
+    - MOs
+        - two-electron integrals (Robert?)
+        - neaten up matrix calcs
+        - expand matrix calcs to BH3
+        - expand MOs to water, methane, etc
+    - Write paper on MOs
+    - Make video
