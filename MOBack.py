@@ -15,6 +15,8 @@ V2 = np.array([[-0.6538, -0.5974], [-0.5874, -1.2266]]) #Nuc. Attr. TODO
 # H_core = np.add(T, np.add(V1, V2))
 
 # P = np.multiply((1+S[0][1])**-1, np.ones_like(S))
+P = [[0.6027,0.6027],
+[0.6027, 0.6027]]
 G = np.array([[0.7549, 0.3645], [0.3645, 0.7549]]) #Two-electron TODO
 # F = np.add(H_core, G)
 # F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
@@ -22,16 +24,18 @@ G = np.array([[0.7549, 0.3645], [0.3645, 0.7549]]) #Two-electron TODO
 # C = np.matmul(X, C_prime)
 # print(C)
 
-def build_C(S, T, Vs, F):
+def build_C():
+    S, T, V = mat_calcs([GA, GB])
     S_eigenvals, S_eigenvecs = np.linalg.eig(S)
     e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
     U = np.fliplr(S_eigenvecs) #NOTE also jank as shit
     X = np.matmul(U, sp.linalg.fractional_matrix_power(e_mat, -0.5))
     H_core = np.zeros_like(S)
-    for V in Vs:
-        H_core = np.add(H_core, V)
+    # for V in Vs:
+    H_core = np.add(H_core, V)
     P = np.multiply((1+S[0][1])**-1, np.ones_like(S))
-    # F = np.add(H_core, G)
+    G = get_G(tetensor)
+    F = np.add(H_core, G)
     F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
     C_prime = np.fliplr(np.linalg.eig(F_prime)[1])
     C = np.matmul(X, C_prime)
@@ -121,10 +125,8 @@ def mat_calcs(arrays):
             d2z = (np.roll(arrays[j], -1, axis=2) - 2*arrays[j] + np.roll(arrays[j], 1, axis=2)) / dz**2
             T[i,j] = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z)) * dx * dy * dz
             V[i,j] = np.sum(arrays[i] * VAB * arrays[j]) * dV
-    # print(S)
-    # print(T)
-    print(V)
-mat_calcs([GA, GB])
+    return S, T, V
+# mat_calcs([GA, GB])
 """PYQINT
 from pyqint import PyQInt, CGF
 from copy import deepcopy
@@ -195,11 +197,27 @@ V_BH3 = [[-25.6690, -3.8155, 0.0000, 0.0001, 0.0000, -3.3930, -3.3949, -3.3949],
 [-3.3949, -4.5192, -2.6214, 1.5144, 0.0000, -2.7560, -5.8350, -2.7577],
 [-3.3949, -4.5192, 2.6214, 1.5144, 0.0000, -2.7560, -2.7577, -5.8350]]
 """
-from pydft import MoleculeBuilder, DFT
+# from pydft import MoleculeBuilder, DFT
+from pyqint import PyQInt, MoleculeBuilder, HF
 mol = MoleculeBuilder().from_name("H2")
-dft = DFT(mol, basis='sto3g')
-res = dft.scf(1e-6, verbose=False)
-F = res['fock']
+res = HF(mol, 'sto3g').rhf()
+# res = dft.scf(1e-6, verbose=False)
+# F = res['fock']
 # print(np.round(build_C(np.transpose(S_BH3), np.transpose(T_BH3), np.transpose(V_BH3), F),4))
-print(res['nuclear'])
-
+tetensor = res['tetensor']
+# print(tetensor.flatten())
+# print(np.sum(tetensor))
+# print(tetensor.shape)
+def get_G(tensor):
+    G = np.zeros_like(P)
+    for i in range(2):
+        for j in range(2):
+            kl_sum = 0
+            for k in range(2): #2 because 2x2 schtuffs
+                for l in range(2):
+                    P_val = P[k][l]
+                    crap = tetensor[i][j][l][k]- 0.5*tetensor[i][k][l][j]
+                    kl_sum += P_val * crap
+            G[i, j] = kl_sum
+    return(G)
+print(build_C())

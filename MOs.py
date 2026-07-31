@@ -20,7 +20,8 @@ P = [[0.6027, 0.6027], [0.6027, 0.6027]] #Density
 G = [[0.7549, 0.3645], [0.3645, 0.7549]] #Two-electron
 F = [[-0.3655, -0.5939], [-0.5939, -0.3655]] #Fock
 F_prime = [[0.6703, 0.000], [0.000, -0.5782]] #Orthonormal Fock
-C = [[0.5489, -1.2115], [0.5489, 1.2115]] #Yayy!
+# C = [[0.5489, -1.2115], [0.5489, 1.2115]] #Yayy!
+C =[[ 0.63841934, -0.80413047],[ 0.63841934,  0.80413047]] #MINE!!!!!!!
 #Bonding psi = 0.5489phi1 + 0.5489phi2
 #Energy = -0.5782 Ht
 #Anti-Bonding psi = -1.2115phi1 + 1.2115phi2
@@ -152,7 +153,7 @@ def H2O():
         psi += AOs[i] * coeff
     return psi
 
-psi = BH3()
+psi = H2()
 values = np.abs(psi) * np.sign(psi)
 values /= np.max(np.abs(values))
 
@@ -163,7 +164,7 @@ contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05,-0.01, 0
 node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 pl = pv.Plotter()
 pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
+# pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
 # grid = pv.ImageData()
 # grid.dimensions = np.array(values.shape) +1
 # grid.cell_data['values'] = values.ravel(order='F')
