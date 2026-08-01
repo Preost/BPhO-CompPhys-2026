@@ -82,7 +82,7 @@ def paddy(orbital, r, azi, elev):
     disp_pix = [int(np.round(i * little_pix / little_size,0)) for i in disp]
     return np.pad(orbital, (
         (diff + disp_pix[0], diff - disp_pix[0]),
-        (diff + disp_pix[1], diff - disp_pix[1]),
+(diff + disp_pix[1], diff - disp_pix[1]),
         (diff + disp_pix[2], diff - disp_pix[2])))
 
 grid_spacing = 2*little_size/little_pix
@@ -116,7 +116,7 @@ def mat_calcs(arrays):
     T = np.empty((N, N))
     V = np.empty((N, N))
     for i in range(N):
-        for j in range(N):
+for j in range(N):
             #OVERLAP (S)
             S[i,j] = np.sum(flarrays[i] * flarrays[j])*dV
             #KINETIC (T) + POTENTIAL (V)
@@ -124,7 +124,7 @@ def mat_calcs(arrays):
             d2y = (np.roll(arrays[j], -1, axis=1) - 2*arrays[j] + np.roll(arrays[j], 1, axis=1)) / dy**2
             d2z = (np.roll(arrays[j], -1, axis=2) - 2*arrays[j] + np.roll(arrays[j], 1, axis=2)) / dz**2
             T[i,j] = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z)) * dx * dy * dz
-            V[i,j] = np.sum(arrays[i] * VAB * arrays[j]) * dV
+    V[i,j] = np.sum(arrays[i] * VAB * arrays[j]) * dV
     return S, T, V
 # mat_calcs([GA, GB])
 """PYQINT
@@ -205,6 +205,7 @@ res = HF(mol, 'sto3g').rhf()
 # F = res['fock']
 # print(np.round(build_C(np.transpose(S_BH3), np.transpose(T_BH3), np.transpose(V_BH3), F),4))
 tetensor = res['tetensor']
+# P = res['density']
 # print(tetensor.flatten())
 # print(np.sum(tetensor))
 # print(tetensor.shape)
@@ -220,4 +221,5 @@ def get_G(tensor):
                     kl_sum += P_val * crap
             G[i, j] = kl_sum
     return(G)
+# print(get_G(tetensor))
 print(build_C())

@@ -16,5 +16,6 @@
         - neaten up matrix calcs
         - expand matrix calcs to BH3
         - expand MOs to water, methane, etc
+        - improve nodes? (sheets not blocks)
     - Write paper on MOs
     - Make video
