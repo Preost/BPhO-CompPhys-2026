@@ -72,6 +72,10 @@ def update(val):
     fig.canvas.draw_idle()
 
 ax_theta = fig.add_axes([0.02, 0.15, 0.02, 0.70])
+ax_theta.add_artist(ax_theta.yaxis)
+ax_theta.set_yticks([-np.pi, 0, np.pi], labels = ['-π', '0', 'π'])
+ax_theta.tick_params(labelsize=8, labelcolor='blue', right=False, left=False, labelright=True, labelleft=False, direction='in')
+ax_theta.tick_params(axis='y', pad=-2)
 theta_slider = Slider(
     label="θ",
     ax=ax_theta,
@@ -83,6 +87,10 @@ theta_slider = Slider(
 theta_slider.on_changed(update)
 
 ax_phi = fig.add_axes([0.06, 0.15, 0.02, 0.70])
+ax_phi.add_artist(ax_phi.yaxis)
+ax_phi.set_yticks([-np.pi, 0, np.pi], labels = ['-π', '0', 'π'])
+ax_phi.tick_params(labelsize=8, labelcolor='red', right=False, left=False, labelright=True, labelleft=False, direction='in')
+ax_phi.tick_params(axis='y', pad=-2)
 phi_slider = Slider(
     label="φ",
 ax=ax_phi,

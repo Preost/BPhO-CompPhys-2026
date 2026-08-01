@@ -172,7 +172,7 @@ def BH3():
         coeff = C[MO-1][i]
         psi += AOs[i] * coeff
     return psi
-psi = H2()
+psi = BH3()
 
 values = np.abs(psi) * np.sign(psi)
 values /= np.max(np.abs(values))
@@ -181,17 +181,11 @@ grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
 # print(grid['values'].shape)
 grid_point_data = grid.cell_data_to_point_data()
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, 0.2, 0.4, 0.8], scalars="values")
+contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 # print(node)
 pl = pv.Plotter()
-# for bad in ["vtkOriginalPointIds", "vtkOriginalCellIds", "vtkValidPointMask"]:
-    # contours.point_data.pop(bad, None)
-# print(contours.point_data)
-# for point in contours.point_data:
-    # if point.type!= 'np.float32':
-        # print(point.type)
-        # print(contours.point_data)
+
 pl.add_mesh(contours, scalars=contours["values"].astype(np.float32), cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
 # if node.n_cells != 0:
     # pl.add_mesh(node, scalars='values', color='green', opacity=0.2)

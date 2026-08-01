@@ -33,9 +33,17 @@ else:
 r_max = int(sys.argv[4]) if len(sys.argv) > 4 else 10
 
 fig = plt.figure(figsize = [8,5],num='Task 10.1 — Hydrogenic Orbitals (1D)')
-ax = fig.add_axes([0.3,0.1,0.65,0.75])
+ax = fig.add_axes([0.35,0.1,0.6,0.75])
 thax = fig.add_axes([0.1,0.1,0.1,0.75])
+thax.add_artist(thax.yaxis)
+thax.set_yticks([0, np.pi/2, np.pi], labels = ['0', 'π/2', 'π'])
+thax.tick_params(labelsize=8, right=False, left=False, labelright=True, labelleft=False, direction='in')
+thax.tick_params(axis='y', pad=-10)
 phax = fig.add_axes([0,0.1,0.1,0.75])
+phax.add_artist(phax.yaxis)
+phax.set_yticks([0, np.pi, 2*np.pi], labels = ['0', 'π', '2π'])
+phax.tick_params(labelsize=8, right=False, left=False, labelright=True, labelleft=False, direction='in')
+phax.tick_params(axis='y', pad=-10)
 
 def calculate1D(r, theta, phi, n, l, m):
     s_x = (2*r) / (a*n)
@@ -54,7 +62,7 @@ def calculate1D(r, theta, phi, n, l, m):
 
 def plot1D(r_max, n, l, m):
     init_theta = np.pi/2
-    init_phi = np.pi/2
+    init_phi = np.pi
     r_vals = np.linspace(0, r_max*1e-10, 1000)
 
     calculate1D(r_vals, init_theta, init_phi, n, l, m)
@@ -63,6 +71,9 @@ def plot1D(r_max, n, l, m):
         ax.clear()
         # print(theta_slider.val,phi_slider.val)
         calculate1D(r_vals, theta_slider.val, phi_slider.val, n, l, m)
+        #NOTE added the following two lines in- not sure if it looks better or worse
+        ax.set_xlabel("r / m")
+        ax.set_ylabel("Probability Density")
         fig.canvas.draw_idle()
 
     thax.set_title("θ (Elev)", color="0", pad=10)
