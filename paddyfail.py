@@ -27,7 +27,7 @@ BH3_coeff = [
   [0.0000, -0.0003, -0.0000, -0.0000, -0.0000, -0.4635, 0.2317, 0.2317],  # -0.6778 NOTE 2py orig -0.6040
   [-0.0000, 0.0000, -0.0000, 0.0000, -0.0000, 0.0000, -0.4015, 0.4015],   # -0.6777 NOTE 2px orig -0.6040
   [0.0000, -0.0000, -0.0000, -0.0000, 0.0000, -0.0000, -0.0000, 0.0000],  #  0.1034 NOTE 2pz orig  1.0000
-[0.0000, 0.0000, -2.1380, 0.0000, 0.0000, -0.0000, 2.0702, -2.0702],    #  1.5390
+  [0.0000, 0.0000, -2.1380, 0.0000, 0.0000, -0.0000, 2.0702, -2.0702],    #  1.5390
   [0.0008, 0.0681, 0.0000, 2.1383, 0.0000, -2.4184, 1.1667, 1.1667],      #  1.5395
   [-0.0699, -4.4676, -0.0000, 0.0345, -0.0000, 1.8161, 1.8737, 1.8737]]   #  1.5793
 
@@ -36,9 +36,11 @@ little_size = 3
 big_size = 7
 little_pix =100
 big_pix = int(np.round(little_pix * (big_size/little_size),0))
+if big_pix % 2 != little_pix % 2: #Paddy only supports adding even numbers so easiest to keep things even
+    big_pix += 1 
 diff = int(np.round((big_pix - little_pix)/2,0))
 coords = np.linspace(-little_size, little_size, little_pix)
-big_coords = np.linspace(-big_size, big_size, big_pix-1) # NOTE jank as shit #NOTE Changed 'big_pix-1' to 'big_pix+1' for sizes 4,n 7
+big_coords = np.linspace(-big_size, big_size, big_pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
 big_X, big_Y, big_Z = np.meshgrid(big_coords, big_coords, big_coords, indexing='ij')
 
@@ -61,12 +63,13 @@ def calc_coords(x, y, z, l, m, n, coeff_set):
 #Pad Gaussians
 def paddy(orbital, r, azi, elev):
     disp = np.array([r*np.cos(azi)*np.sin(elev), r*np.sin(azi)*np.sin(elev), r*np.cos(elev)])
-    # print(disp)
     disp_pix = [int(np.round(i * little_pix / little_size,0)) for i in disp]
     return np.pad(orbital, (
         (diff + disp_pix[0], diff - disp_pix[0]),
         (diff + disp_pix[1], diff - disp_pix[1]),
-        (diff + disp_pix[2], diff - disp_pix[2])))
+        (diff + disp_pix[2], diff - disp_pix[2])),
+                  mode = 'linear_ramp') #solves the paddy lines but creates antibonding where idk if there should be any
+                  # ) #TODO molly look here - either comment the line above or this one and see what happens
 
 def mat_calcs(arrays, Zcharges, R):
     flarrays = [f.flatten() for f in arrays]
@@ -111,8 +114,6 @@ def get_G(tensor, P):
 #Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs(b_funcs, b_Zs, b_Rs)
-    # print(S)
-    # print(S, T, V)
     S_eigenvals, S_eigenvecs = np.linalg.eig(S)
     e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
     U = np.fliplr(S_eigenvecs) #NOTE also jank as shit
@@ -150,15 +151,12 @@ values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
-# print(grid['values'].shape)
 grid_point_data = grid.cell_data_to_point_data()
 contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, 0.2, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-# print(node)
 pl = pv.Plotter()
 # for bad in ["vtkOriginalPointIds", "vtkOriginalCellIds", "vtkValidPointMask"]:
     # contours.point_data.pop(bad, None)
-# print(contours.point_data)
 # for point in contours.point_data:
     # if point.type!= 'np.float32':
         # print(point.type)
