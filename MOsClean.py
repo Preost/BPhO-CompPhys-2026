@@ -40,7 +40,7 @@ if big_pix % 2 != little_pix % 2: #Paddy only supports adding even numbers so ea
     big_pix += 1 
 diff = int(np.round((big_pix - little_pix)/2,0))
 coords = np.linspace(-little_size, little_size, little_pix)
-big_coords = np.linspace(-big_size, big_size, big_pix-1) # NOTE jank as shit #NOTE Changed 'big_pix-1' to 'big_pix+1' for sizes 4,n 7
+big_coords = np.linspace(-big_size, big_size, big_pix) # NOTE jank as shit #NOTE Changed 'big_pix-1' to 'big_pix+1' for sizes 4,n 7
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
 big_X, big_Y, big_Z = np.meshgrid(big_coords, big_coords, big_coords, indexing='ij')
 
@@ -68,7 +68,8 @@ def paddy(orbital, r, azi, elev):
     return np.pad(orbital, (
         (diff + disp_pix[0], diff - disp_pix[0]),
         (diff + disp_pix[1], diff - disp_pix[1]),
-        (diff + disp_pix[2], diff - disp_pix[2])))
+        (diff + disp_pix[2], diff - disp_pix[2])),
+                  mode='linear_ramp')
 
 def mat_calcs(arrays, Zcharges, R):
     flarrays = [f.flatten() for f in arrays]
@@ -174,9 +175,9 @@ def BH3():
         coeff = C[MO-1][i]
         psi += AOs[i] * coeff
     return psi
-psi = BH3()
+psi = H2()
 
-values = np.abs(psi) * np.sign(psi)
+values = np.abs(psi)**2 * np.sign(psi)
 values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(big_X, big_Y, big_Z)

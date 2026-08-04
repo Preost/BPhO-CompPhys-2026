@@ -133,11 +133,13 @@ def H2():
     tetensor = res['tetensor']
 
     GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, 0, np.pi/2)
+    print(GA)
     GA /= np.sqrt(np.sum(np.abs(GA)**2)*dV)
     GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, np.pi, np.pi/2)
     GB /= np.sqrt(np.sum(np.abs(GB)**2)*dV)
 
     C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], tetensor)
+    print(C)
     #Bonding H2
     psi = (GA*C[0][0]) + (GB*C[1][0])
     #Antibonding H2
