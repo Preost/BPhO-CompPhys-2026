@@ -1,4 +1,5 @@
 import numpy as np
+print(np.__version__)
 import math
 import pyvista as pv
 from pyqint import PyQInt, MoleculeBuilder, HF
@@ -110,6 +111,7 @@ def get_G(tensor, P):
                     crap = tensor[i][j][l][k]- 0.5*tensor[i][k][l][j]
                     kl_sum += P_val * crap
             G[i, j] = kl_sum
+    print(G)
     return G
 #Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
@@ -133,7 +135,7 @@ def H2():
     tetensor = res['tetensor']
 
     GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, 0, np.pi/2)
-    print(GA)
+    # print(GA)
     GA /= np.sqrt(np.sum(np.abs(GA)**2)*dV)
     GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, np.pi, np.pi/2)
     GB /= np.sqrt(np.sum(np.abs(GB)**2)*dV)
@@ -141,9 +143,9 @@ def H2():
     C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], tetensor)
     print(C)
     #Bonding H2
-    psi = (GA*C[0][0]) + (GB*C[1][0])
+    # psi = (GA*C[0][0]) + (GB*C[1][0])
     #Antibonding H2
-    # psi = (GA*C[0][1]) + (GB*C[1][1])
+    psi = (GA*C[0][1]) + (GB*C[1][1])
     return psi
 
 psi = H2()

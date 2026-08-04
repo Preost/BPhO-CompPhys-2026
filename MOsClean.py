@@ -96,6 +96,7 @@ def mat_calcs(arrays, Zcharges, R):
             T[i,j] = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z)) * dx * dy * dz
             #Potential V
             V[i,j] = np.sum(arrays[i] * VAB * arrays[j]) * dV
+    # print(S, T, V)
     return S, T, V
 
 def get_G(tensor, P):
@@ -125,6 +126,7 @@ def build_C(b_funcs, b_Zs, b_Rs, tensor): #Basis Functions, Nuclear Charges, Nuc
     G = get_G(tensor, P)
     F = np.add(H_core, G)
     F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
+    print(np.linalg.eig(F_prime))
     C_prime = np.fliplr(np.linalg.eig(F_prime)[1])
     C = np.matmul(X, C_prime)
     return C
@@ -168,9 +170,9 @@ def BH3():
     positions = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [1.19000000e+00, 0.00000000e+00, 7.28664845e-17], [-5.95000000e-01,  1.03057023e+00,  7.28664845e-17], [-5.95000000e-01, -1.03057023e+00,  7.28664845e-17]]
     psi = 0
     MO = 4
-    # C = build_C(AOs, charges, positions, tetensor)
+    C = build_C(AOs, charges, positions, tetensor)
     # print(C)
-    C = BH3_coeff
+    # C = BH3_coeff
     for i in range(0, len(AOs)):
         coeff = C[MO-1][i]
         psi += AOs[i] * coeff
