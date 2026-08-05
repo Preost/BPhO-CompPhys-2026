@@ -116,7 +116,7 @@ def BH3():
 
     AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
     psi = 0
-    MO = 4
+    MO = 2
     for i in range(0, len(AOs)):
         coeff = BH3_coeff[MO-1][i]
         psi += AOs[i] * coeff
@@ -157,7 +157,8 @@ def H2O():
         psi += AOs[i] * coeff
     return psi
 
-psi = H2()
+# psi = H2()
+psi = BH3()
 values = np.abs(psi) * np.sign(psi)
 values /= np.max(np.abs(values))
 
@@ -168,7 +169,8 @@ contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05,-0.01, 0
 node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 pl = pv.Plotter()
 pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
+# if node.n_cells != 0:
+    # pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
 # pl.add_title(f'MO #{MO} for BH3', font_size=12) #TODO find a good way of autotitling
 pl.show()
 
