@@ -1,7 +1,7 @@
 import numpy as np
 import math
 import pyvista as pv
-from pyqint import PyQInt, MoleculeBuilder, HF
+from pyqint import PyQInt, MoleculeBuilder, HF, Molecule
 import scipy as sp
 
 #Coefficients from Elements of Electronic Structure Theory
@@ -55,7 +55,7 @@ dV = grid_spacing**3
 def calc_coords(x, y, z, l, m, n, coeff_set): 
     G_sum = 0
     for v in coeff_set:
-        N = (2*v[0]/np.pi)**0.75 * ((8*v[0])**(l+m+n)*math.factorial(l)*math.factorial(m)*math.factorial(n)/(math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*l)))**0.5
+        N = (2*v[0]/np.pi)**0.75 * ((8*v[0])**(l+m+n)*math.factorial(l)*math.factorial(m)*math.factorial(n)/(math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*n)))**0.5
         g_v_r = N* (x**l)*(y**m)*(z**n) * np.exp(-1* v[0] * (x**2+y**2+z**2))
         G_sum += (v[1]*g_v_r)
     return G_sum
@@ -113,20 +113,26 @@ def get_G(tensor, P):
             G[i, j] = kl_sum
     return G
 #Coefficient Matrix 
-def build_C(b_funcs, b_Zs, b_Rs, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
+def build_C(b_funcs, b_Zs, b_Rs, density, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs(b_funcs, b_Zs, b_Rs)
+    # mol = MoleculeBuilder().from_name("borane")
+    # res = HF(mol, 'sto3g').rhf()
+    # print(res['cgfs'])
     # print(S)
+    # return
     # print(S, T, V)
     S_eigenvals, S_eigenvecs = np.linalg.eig(S)
     e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
     U = np.fliplr(S_eigenvecs) #NOTE also jank as shit
     X = np.matmul(U, sp.linalg.fractional_matrix_power(e_mat, -0.5))
     H_core = np.add(T, V)
-    P = np.multiply((1+S[0][1])**-1, np.ones_like(S))
-    G = get_G(tensor, P)
+    # P = np.multiply((1+S[0][1])**-1, np.ones_like(S))
+    # P = density
+    # print(P)
+    G = get_G(tensor, density)
     F = np.add(H_core, G)
     F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
-    print(np.linalg.eig(F_prime))
+    # print(np.linalg.eig(F_prime))
     C_prime = np.fliplr(np.linalg.eig(F_prime)[1])
     C = np.matmul(X, C_prime)
     return C
@@ -135,13 +141,14 @@ def H2():
     mol = MoleculeBuilder().from_name("H2")
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
-
+    density = res['density']
+# print(res['overlap'])
     GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, 0, np.pi/2)
     GA /= np.sqrt(np.sum(np.abs(GA)**2)*dV)
     GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, np.pi, np.pi/2)
     GB /= np.sqrt(np.sum(np.abs(GB)**2)*dV)
 
-    C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], tetensor)
+    C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], density, tetensor)
     #Bonding H2
     psi = (GA*C[0][0]) + (GB*C[1][0])
     #Antibonding H2
@@ -149,14 +156,23 @@ def H2():
     return psi
 
 def BH3():
-    mol = MoleculeBuilder().from_name("borane")
+    # print(res['overlap'])
+
+    mol = Molecule('borane')
+    mol.add_atom('B', 0.0, 0.0, 0.0)
+    mol.add_atom('H', 1.19, 0.0, 0.0)
+    mol.add_atom('H', -0.595, 1.03057, 0.0)
+    mol.add_atom('H', -0.595, -1.0357, 0.0)
+    # print(mol)
+    # mol = MoleculeBuilder().from_name("borane")
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
+    density = res['density']
     B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, B_s_1), 0, 0, 0)
-    B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, B_s_2), 0, 0, 0)
-    B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, B_p_2), 0, 0, 0)
-    B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, B_p_2), 0, 0, 0)
-    B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, B_p_2), 0, 0, 0)#FIXME negative l???
+    B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, B_s_2), 0, 0, 0)
+    B_2px = paddy(calc_coords(X, Y, Z, 1, 0, 0, B_p_2), 0, 0, 0)
+    B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 0, B_p_2), 0, 0, 0)
+    B_2pz = paddy(calc_coords(X, Y, Z, 0, 0, 1, B_p_2), 0, 0, 0)#FIXME negative l???
     H_1s =  calc_coords(X, Y, Z, 0, 0, 0, H_s_1)
     r = 1.19
     H_1s_A = paddy(H_1s, r, 0, np.pi/2)
@@ -169,16 +185,19 @@ def BH3():
     charges = [5.0, 5.0, 5.0, 5.0, 5.0, 1.0, 1.0, 1.0] #TODO dict for charges?
     positions = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [1.19000000e+00, 0.00000000e+00, 7.28664845e-17], [-5.95000000e-01,  1.03057023e+00,  7.28664845e-17], [-5.95000000e-01, -1.03057023e+00,  7.28664845e-17]]
     psi = 0
-    MO = 4
-    C = build_C(AOs, charges, positions, tetensor)
+    MO = 2
+    # C = build_C(AOs, charges, positions, density, tetensor)
     # print(C)
-    # C = BH3_coeff
+    # print(C)
+    C = BH3_coeff
     for i in range(0, len(AOs)):
-        coeff = C[MO-1][i]
+        coeff = C[i][MO-1]
         psi += AOs[i] * coeff
     return psi
-psi = H2()
-
+psi = BH3()
+# mol = MoleculeBuilder().from_name("borane")
+# res = HF(mol, 'sto3g').rhf()
+# print(res['density'])
 values = np.abs(psi)**2 * np.sign(psi)
 values /= np.max(np.abs(values))
 
@@ -186,7 +205,7 @@ grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
 # print(grid['values'].shape)
 grid_point_data = grid.cell_data_to_point_data()
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
+contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, -0.005, -0.001, 0.001, 0.005, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 # print(node)
 pl = pv.Plotter()

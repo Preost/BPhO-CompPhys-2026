@@ -17,3 +17,4 @@
         - improve nodes? (sheets not blocks)
     - Write paper on MOs
     - Make video
+    - Use universal constants file thingy (Robert that's your territory)
