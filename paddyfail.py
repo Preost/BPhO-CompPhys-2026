@@ -1,5 +1,4 @@
 import numpy as np
-print(np.__version__)
 import math
 import pyvista as pv
 from pyqint import PyQInt, MoleculeBuilder, HF
@@ -7,30 +6,30 @@ import scipy as sp
 
 #Coefficients from Elements of Electronic Structure Theory
 #TODO Neaten up when expanding to Carbon, Oxygen etc.
-H_s_1 = [[3.425251, 0.154329],
-       [0.623914, 0.535328],
-       [0.168855, 0.444635]]
+H_s_1 = [[3.425251,  0.154329],
+         [0.623914,  0.535328],
+         [0.168855,  0.444635]]
 
 B_s_1 = [[48.791113, 0.154329],
-    [8.887362, 0.535328],
-    [2.405267, 0.444635]]
+         [ 8.887362, 0.535328],
+         [ 2.405267, 0.444635]]
 
 B_s_2 = [[2.236956, -0.099967],
-    [0.519821, 0.399513],
-    [0.169062, 0.700115]]
+         [0.519821,  0.399513],
+         [0.169062,  0.700115]]
 
-B_p_2 = [[2.236956, 0.155916],
-    [0.519821, 0.607684],
-    [0.169062, 0.391957]]
-BH3_coeff = [
-  [-0.9895, 0.0067, -0.0000, -0.0000, 0.0000, -0.0171, -0.0171, -0.0171], # -7.7226
-  [-0.3303, 0.1968, 0.0000, -0.0002, 0.0000, 0.3569, 0.3571, 0.3571],     # -0.8924
-  [0.0000, -0.0003, -0.0000, -0.0000, -0.0000, -0.4635, 0.2317, 0.2317],  # -0.6778 NOTE 2py orig -0.6040
-  [-0.0000, 0.0000, -0.0000, 0.0000, -0.0000, 0.0000, -0.4015, 0.4015],   # -0.6777 NOTE 2px orig -0.6040
-  [0.0000, -0.0000, -0.0000, -0.0000, 0.0000, -0.0000, -0.0000, 0.0000],  #  0.1034 NOTE 2pz orig  1.0000
-  [0.0000, 0.0000, -2.1380, 0.0000, 0.0000, -0.0000, 2.0702, -2.0702],    #  1.5390
-  [0.0008, 0.0681, 0.0000, 2.1383, 0.0000, -2.4184, 1.1667, 1.1667],      #  1.5395
-  [-0.0699, -4.4676, -0.0000, 0.0345, -0.0000, 1.8161, 1.8737, 1.8737]]   #  1.5793
+B_p_2 = [[2.236956,  0.155916],
+         [0.519821,  0.607684],
+         [0.169062,  0.391957]]
+
+BH3_coeff = [[-0.9895,  0.0067, -0.0000, -0.0000,  0.0000, -0.0171, -0.0171, -0.0171], #-7.7226
+             [-0.3303,  0.1968,  0.0000, -0.0002,  0.0000,  0.3569,  0.3571,  0.3571], #-0.8924
+             [ 0.0000, -0.0003, -0.0000, -0.0000, -0.0000, -0.4635,  0.2317,  0.2317], #-0.6778 NOTE 2py orig -0.6040
+             [-0.0000,  0.0000, -0.0000,  0.0000, -0.0000,  0.0000, -0.4015,  0.4015], #-0.6777 NOTE 2px orig -0.6040
+             [ 0.0000, -0.0000, -0.0000, -0.0000,  0.0000, -0.0000, -0.0000,  0.0000], # 0.1034 NOTE 2pz orig  1.0000
+             [ 0.0000,  0.0000, -2.1380,  0.0000,  0.0000, -0.0000,  2.0702, -2.0702], # 1.5390
+             [ 0.0008,  0.0681,  0.0000,  2.1383,  0.0000, -2.4184,  1.1667,  1.1667], # 1.5395
+             [-0.0699, -4.4676, -0.0000,  0.0345, -0.0000,  1.8161,  1.8737,  1.8737]] # 1.5793
 
 #Set up grids
 little_size = 3
@@ -69,8 +68,7 @@ def paddy(orbital, r, azi, elev):
         (diff + disp_pix[0], diff - disp_pix[0]),
         (diff + disp_pix[1], diff - disp_pix[1]),
         (diff + disp_pix[2], diff - disp_pix[2])),
-                  mode = 'linear_ramp') #solves the paddy lines but creates antibonding where idk if there should be any
-                  # ) #TODO molly look here - either comment the line above or this one and see what happens
+                  mode = 'linear_ramp')
 
 def mat_calcs(arrays, Zcharges, R):
     flarrays = [f.flatten() for f in arrays]
@@ -83,7 +81,7 @@ def mat_calcs(arrays, Zcharges, R):
         delta_y = big_Y - RA[1]
         delta_z = big_Z - RA[2]
         r = np.sqrt(delta_x**2 + delta_y**2 + delta_z**2)
-        r[r < 1e-12] = 1e-12 #Avoid division by zero errors
+        # r[r < 1e-12] = 1e-12 #Avoid division by zero errors
         VAB -= ZA / r
     V = np.empty((N, N))
     for i in range(N):
@@ -113,6 +111,7 @@ def get_G(tensor, P):
             G[i, j] = kl_sum
     print(G)
     return G
+
 #Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs(b_funcs, b_Zs, b_Rs)
@@ -142,10 +141,8 @@ def H2():
 
     C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], tetensor)
     print(C)
-    #Bonding H2
-    # psi = (GA*C[0][0]) + (GB*C[1][0])
-    #Antibonding H2
-    psi = (GA*C[0][1]) + (GB*C[1][1])
+    # psi = (GA*C[0][0]) + (GB*C[1][0]) #Bonding H2
+    psi = (GA*C[0][1]) + (GB*C[1][1]) #Antibonding H2
     return psi
 
 psi = H2()
@@ -157,7 +154,7 @@ grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
 grid_point_data = grid.cell_data_to_point_data()
 contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, 0.2, 0.4, 0.8], scalars="values")
-# node = grid_point_data.contour(isosurfaces=[0], scalars='values')
+node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 pl = pv.Plotter()
 # for bad in ["vtkOriginalPointIds", "vtkOriginalCellIds", "vtkValidPointMask"]:
     # contours.point_data.pop(bad, None)
