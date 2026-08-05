@@ -6,13 +6,9 @@ atomic crystals such as gold, copper, iron.'''
 
 import matplotlib.pyplot as plt
 import numpy as np
+from constants import h, c, kB, R
 import warnings
 warnings.filterwarnings("ignore", category=RuntimeWarning)
-
-h = 6.62607015e-34
-c = 299792458
-kB = 1.380649e-23
-R = 8.314
 
 # PART 1: Planck Spectrum --------------------
 
@@ -29,7 +25,7 @@ for T in temps:
     i_data = []
     for w in range(10, 2500, 10):
         w_data.append(w)
-        i_data.append(((2*h*c**2)/((w*1e-9)**5)) * (1/(np.exp((h*c)/(w*1e-9*kB*T))-1)) )# / (np.pi * 1e9)) # this is a factor off from French's
+        i_data.append(((2*h*c**2)/((w*1e-9)**5)) * (1/(np.exp((h*c)/(w*1e-9*kB*T))-1)) )# / (np.pi * 1e9)) # FIXME this is a factor off from French's
     pk.plot(w_data, i_data, label = f'{T}K')
 
 pk.set_xlim([0,2500])

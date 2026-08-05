@@ -6,41 +6,41 @@ import scipy as sp
 
 #Coefficients from Elements of Electronic Structure Theory
 #TODO Neaten up when expanding to Carbon, Oxygen etc.
-H_s_1 = [[3.425251, 0.154329],
-       [0.623914, 0.535328],
-       [0.168855, 0.444635]]
+H_s_1 = [[3.425251,  0.154329],
+         [0.623914,  0.535328],
+         [0.168855,  0.444635]]
 
 B_s_1 = [[48.791113, 0.154329],
-    [8.887362, 0.535328],
-    [2.405267, 0.444635]]
+         [ 8.887362, 0.535328],
+         [ 2.405267, 0.444635]]
 
 B_s_2 = [[2.236956, -0.099967],
-    [0.519821, 0.399513],
-    [0.169062, 0.700115]]
+         [0.519821,  0.399513],
+         [0.169062,  0.700115]]
 
-B_p_2 = [[2.236956, 0.155916],
-    [0.519821, 0.607684],
-    [0.169062, 0.391957]]
-BH3_coeff = [
-  [-0.9895, 0.0067, -0.0000, -0.0000, 0.0000, -0.0171, -0.0171, -0.0171], # -7.7226
-  [-0.3303, 0.1968, 0.0000, -0.0002, 0.0000, 0.3569, 0.3571, 0.3571],     # -0.8924
-  [0.0000, -0.0003, -0.0000, -0.0000, -0.0000, -0.4635, 0.2317, 0.2317],  # -0.6778 NOTE 2py orig -0.6040
-  [-0.0000, 0.0000, -0.0000, 0.0000, -0.0000, 0.0000, -0.4015, 0.4015],   # -0.6777 NOTE 2px orig -0.6040
-  [0.0000, -0.0000, -0.0000, -0.0000, 0.0000, -0.0000, -0.0000, 0.0000],  #  0.1034 NOTE 2pz orig  1.0000
-[0.0000, 0.0000, -2.1380, 0.0000, 0.0000, -0.0000, 2.0702, -2.0702],    #  1.5390
-  [0.0008, 0.0681, 0.0000, 2.1383, 0.0000, -2.4184, 1.1667, 1.1667],      #  1.5395
-  [-0.0699, -4.4676, -0.0000, 0.0345, -0.0000, 1.8161, 1.8737, 1.8737]]   #  1.5793
+B_p_2 = [[2.236956,  0.155916],
+         [0.519821,  0.607684],
+         [0.169062,  0.391957]]
+
+BH3_coeff = [[-0.9895,  0.0067, -0.0000, -0.0000,  0.0000, -0.0171, -0.0171, -0.0171], #-7.7226
+             [-0.3303,  0.1968,  0.0000, -0.0002,  0.0000,  0.3569,  0.3571,  0.3571], #-0.8924
+             [ 0.0000, -0.0003, -0.0000, -0.0000, -0.0000, -0.4635,  0.2317,  0.2317], #-0.6778 NOTE 2py orig -0.6040
+             [-0.0000,  0.0000, -0.0000,  0.0000, -0.0000,  0.0000, -0.4015,  0.4015], #-0.6777 NOTE 2px orig -0.6040
+             [ 0.0000, -0.0000, -0.0000, -0.0000,  0.0000, -0.0000, -0.0000,  0.0000], # 0.1034 NOTE 2pz orig  1.0000
+             [ 0.0000,  0.0000, -2.1380,  0.0000,  0.0000, -0.0000,  2.0702, -2.0702], # 1.5390
+             [ 0.0008,  0.0681,  0.0000,  2.1383,  0.0000, -2.4184,  1.1667,  1.1667], # 1.5395
+             [-0.0699, -4.4676, -0.0000,  0.0345, -0.0000,  1.8161,  1.8737,  1.8737]] # 1.5793
 
 #Set up grids
 little_size = 3
 big_size = 7
-little_pix =100
+little_pix = 100
 big_pix = int(np.round(little_pix * (big_size/little_size),0))
 if big_pix % 2 != little_pix % 2: #Paddy only supports adding even numbers so easiest to keep things even
     big_pix += 1 
 diff = int(np.round((big_pix - little_pix)/2,0))
 coords = np.linspace(-little_size, little_size, little_pix)
-big_coords = np.linspace(-big_size, big_size, big_pix) # NOTE jank as shit #NOTE Changed 'big_pix-1' to 'big_pix+1' for sizes 4,n 7
+big_coords = np.linspace(-big_size, big_size, big_pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
 big_X, big_Y, big_Z = np.meshgrid(big_coords, big_coords, big_coords, indexing='ij')
 
@@ -96,7 +96,6 @@ def mat_calcs(arrays, Zcharges, R):
             T[i,j] = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z)) * dx * dy * dz
             #Potential V
             V[i,j] = np.sum(arrays[i] * VAB * arrays[j]) * dV
-    # print(S, T, V)
     return S, T, V
 
 def get_G(tensor, P):
@@ -112,15 +111,19 @@ def get_G(tensor, P):
                     kl_sum += P_val * crap
             G[i, j] = kl_sum
     return G
+
 #Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, density, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs(b_funcs, b_Zs, b_Rs)
+<<<<<<< HEAD
     # mol = MoleculeBuilder().from_name("borane")
     # res = HF(mol, 'sto3g').rhf()
     # print(res['cgfs'])
     # print(S)
     # return
     # print(S, T, V)
+=======
+>>>>>>> refs/remotes/origin/main
     S_eigenvals, S_eigenvecs = np.linalg.eig(S)
     e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
     U = np.fliplr(S_eigenvecs) #NOTE also jank as shit
@@ -132,7 +135,10 @@ def build_C(b_funcs, b_Zs, b_Rs, density, tensor): #Basis Functions, Nuclear Cha
     G = get_G(tensor, density)
     F = np.add(H_core, G)
     F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
+<<<<<<< HEAD
     # print(np.linalg.eig(F_prime))
+=======
+>>>>>>> refs/remotes/origin/main
     C_prime = np.fliplr(np.linalg.eig(F_prime)[1])
     C = np.matmul(X, C_prime)
     return C
@@ -144,15 +150,21 @@ def H2():
     density = res['density']
 # print(res['overlap'])
     GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, 0, np.pi/2)
-    GA /= np.sqrt(np.sum(np.abs(GA)**2)*dV)
     GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, H_s_1), 0.7, np.pi, np.pi/2)
-    GB /= np.sqrt(np.sum(np.abs(GB)**2)*dV)
+    for AO in [GA, GB]:
+        AO /= np.sqrt(np.sum(np.abs(AO)**2)*dV)
 
+<<<<<<< HEAD
     C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], density, tetensor)
     #Bonding H2
     psi = (GA*C[0][0]) + (GB*C[1][0])
     #Antibonding H2
     # psi = (GA*C[0][1]) + (GB*C[1][1])
+=======
+    C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], tetensor)
+    psi = (GA*C[0][0]) + (GB*C[1][0]) #Bonding H2
+    # psi = (GA*C[0][1]) + (GB*C[1][1]) #Antibonding H2
+>>>>>>> refs/remotes/origin/main
     return psi
 
 def BH3():
@@ -179,11 +191,17 @@ def BH3():
     H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
     H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
 
-    AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
-    for AO in AOs:
+    for AO in [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]:
         AO /= np.sqrt(np.sum(np.abs(AO)**2)*dV)
-    charges = [5.0, 5.0, 5.0, 5.0, 5.0, 1.0, 1.0, 1.0] #TODO dict for charges?
-    positions = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [1.19000000e+00, 0.00000000e+00, 7.28664845e-17], [-5.95000000e-01,  1.03057023e+00,  7.28664845e-17], [-5.95000000e-01, -1.03057023e+00,  7.28664845e-17]]
+    charges = [5.0, 5.0, 5.0, 5.0, 5.0, 1.0, 1.0, 1.0] #TODO dict for charges? NOTE How do you want to do this?
+    positions = [[0,0,0],
+                 [0,0,0],
+                 [0,0,0],
+                 [0,0,0], 
+                 [0,0,0], 
+                 [ 1.19000000e+00,  0.00000000e+00, 7.28664845e-17], 
+                 [-5.95000000e-01,  1.03057023e+00, 7.28664845e-17], 
+                 [-5.95000000e-01, -1.03057023e+00, 7.28664845e-17]]
     psi = 0
     MO = 2
     # C = build_C(AOs, charges, positions, density, tetensor)
@@ -203,11 +221,15 @@ values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
-# print(grid['values'].shape)
 grid_point_data = grid.cell_data_to_point_data()
+<<<<<<< HEAD
 contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, -0.005, -0.001, 0.001, 0.005, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 # print(node)
+=======
+contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
+node = grid_point_data.contour(isosurfaces=[0], scalars='values')
+>>>>>>> refs/remotes/origin/main
 pl = pv.Plotter()
 
 pl.add_mesh(contours, scalars=contours["values"].astype(np.float32), cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)

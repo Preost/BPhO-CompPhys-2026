@@ -2,7 +2,6 @@
 '''Create a model of a random walk of N stepsof size s. 
 Each step is in a random direction, with angle theta from the 
 horizontal chosen from a uniform distribution between 0 and 2pi radians.'''
-# Bonus: 3d? Done
 
 import sys
 import random
