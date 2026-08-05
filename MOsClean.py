@@ -96,6 +96,7 @@ def mat_calcs(arrays, Zcharges, R):
             T[i,j] = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z)) * dx * dy * dz
             #Potential V
             V[i,j] = np.sum(arrays[i] * VAB * arrays[j]) * dV
+    # print(S, T, V)
     return S, T, V
 
 def get_G(tensor, P):
@@ -111,19 +112,15 @@ def get_G(tensor, P):
                     kl_sum += P_val * crap
             G[i, j] = kl_sum
     return G
-
 #Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, density, tensor): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs(b_funcs, b_Zs, b_Rs)
-<<<<<<< HEAD
     # mol = MoleculeBuilder().from_name("borane")
     # res = HF(mol, 'sto3g').rhf()
     # print(res['cgfs'])
     # print(S)
     # return
     # print(S, T, V)
-=======
->>>>>>> refs/remotes/origin/main
     S_eigenvals, S_eigenvecs = np.linalg.eig(S)
     e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
     U = np.fliplr(S_eigenvecs) #NOTE also jank as shit
@@ -135,10 +132,7 @@ def build_C(b_funcs, b_Zs, b_Rs, density, tensor): #Basis Functions, Nuclear Cha
     G = get_G(tensor, density)
     F = np.add(H_core, G)
     F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
-<<<<<<< HEAD
     # print(np.linalg.eig(F_prime))
-=======
->>>>>>> refs/remotes/origin/main
     C_prime = np.fliplr(np.linalg.eig(F_prime)[1])
     C = np.matmul(X, C_prime)
     return C
@@ -154,17 +148,11 @@ def H2():
     for AO in [GA, GB]:
         AO /= np.sqrt(np.sum(np.abs(AO)**2)*dV)
 
-<<<<<<< HEAD
     C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], density, tetensor)
     #Bonding H2
     psi = (GA*C[0][0]) + (GB*C[1][0])
     #Antibonding H2
     # psi = (GA*C[0][1]) + (GB*C[1][1])
-=======
-    C = build_C([GA, GB], [1.0,1.0], [[0.7,0,0],[-0.7,0,0]], tetensor)
-    psi = (GA*C[0][0]) + (GB*C[1][0]) #Bonding H2
-    # psi = (GA*C[0][1]) + (GB*C[1][1]) #Antibonding H2
->>>>>>> refs/remotes/origin/main
     return psi
 
 def BH3():
@@ -190,15 +178,11 @@ def BH3():
     H_1s_A = paddy(H_1s, r, 0, np.pi/2)
     H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
     H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
-
-    for AO in [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]:
+    AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
+    for AO in AOs:
         AO /= np.sqrt(np.sum(np.abs(AO)**2)*dV)
     charges = [5.0, 5.0, 5.0, 5.0, 5.0, 1.0, 1.0, 1.0] #TODO dict for charges? NOTE How do you want to do this?
-    positions = [[0,0,0],
-                 [0,0,0],
-                 [0,0,0],
-                 [0,0,0], 
-                 [0,0,0], 
+    positions = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], 
                  [ 1.19000000e+00,  0.00000000e+00, 7.28664845e-17], 
                  [-5.95000000e-01,  1.03057023e+00, 7.28664845e-17], 
                  [-5.95000000e-01, -1.03057023e+00, 7.28664845e-17]]
@@ -221,15 +205,11 @@ values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(big_X, big_Y, big_Z)
 grid["values"] = values.ravel(order="F")
+# print(grid['values'].shape)
 grid_point_data = grid.cell_data_to_point_data()
-<<<<<<< HEAD
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, -0.005, -0.001, 0.001, 0.005, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
-# node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-# print(node)
-=======
 contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
 node = grid_point_data.contour(isosurfaces=[0], scalars='values')
->>>>>>> refs/remotes/origin/main
+
 pl = pv.Plotter()
 
 pl.add_mesh(contours, scalars=contours["values"].astype(np.float32), cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
