@@ -8,42 +8,34 @@ where ring radius is x=rsin(2phi) and spherical glass diffraction tube radius is
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
+from constants import e, h, me
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning)
 
-ds = [0.123e-9, 0.213e-9]
-e = 1.60217663e-19
-h = 6.62607015e-34
+ds = [0.123e-9, 0.213e-9] #two diffraction distances for graphene
 init_V = 3000
-me = 9.1093837e-31
-r=65e-3
+r=65e-3 #radius of sphere
 
-# fig,ax = plt.subplots(subplot_kw={"projection": "polar"}, figsize=(12,6), layout="constrained")
 fig = plt.figure(num="Task 6 — Electron Diffraction", figsize=(12,6), layout="constrained")
 fig.suptitle("Electron Diffraction Model")
 ax = fig.add_axes([0.1, 0.1, 0.6, 0.75], projection='polar')
-# print(ax)
-# fig2, axG = plt.subplots(layout="constrained")
-
-# axG.plot(Phis, Vs)
-# axG.set_xlabel('sin(phi/2)')
-# axG.set_ylabel('1/root(V)')
 
 def rings(V):
     l = h*(2*me*e*V)**-.5
-    for n in range(1,10): #set a proper case here
+    for n in range(1,10): #TODO set a proper case here
         for i,d in enumerate(ds):
-            if n*l/(2*d) < 1: # sin(phi/2) = nh/(2d √(2meV) < 1
+            if n*l/(2*d) < 1: #ie sin(phi/2) = nh/(2d √(2meV) < 1 - so phi/2 < 90
                 phi = 2*np.arcsin(n*l/(2*d)) 
                 x = r*np.sin(2*phi)
                 if x > 0:
                     theta = np.linspace(0, 2*np.pi, 600)
                     # I_n = 1 / (n**1.2)
                     I_n = 1 / (1 + 0.5*(n-1))
-                    # structure_factor = [1.0, 0.6][i]  # placeholder relative brightness of spacings - idk if we can find actual numbers for this but it'll do for now
-                    # I = (0.2 + 0.8*I_n)*structure_factor
-                    I = 0.2 + 0.8*I_n   # keeps everything visible
-                    ax.plot(theta, [1000*x]*len(theta), color=(0.4*I, 1.0*I, 0.3*I, 0.8))  # softer alpha contrast linewidth=2
+                    I = 0.2 + 0.8*I_n #approximate for changing intensity of colour but keeps everything visible
+                    opacity = 0.8
+                    if phi > np.pi/4:
+                        opacity = 0.5
+                    ax.plot(theta, [1000*x]*len(theta), color=(0.4*I, 1.0*I, 0.3*I, opacity), linewidth=2) #softer alpha contrast linewidth=2
 
 rings(init_V)
 

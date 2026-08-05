@@ -7,11 +7,7 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
-
-h = 6.63e-34
-e = 1.60e-19
-me = 9.11e-31
-c = 299792458
+from constants import h, e, me, c
 
 fig,ax = plt.subplots(2,2,layout="constrained",figsize=(6,6), num='Task 9 — Compton Scattering')
 def plots(pE):

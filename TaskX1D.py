@@ -9,18 +9,7 @@ import matplotlib.pyplot as plt
 import scipy.special as sspec
 import sys
 from matplotlib.widgets import Slider
-
-e = 1.60e-19
-e0 = 8.85e-12
-h = 6.63e-34
-h_ = h/(2*np.pi)
-me = 9.11e-31
-A = 1 #Hydrogen mass number (protium)
-M = A * 1.66054e-27 #M = Au
-mu = (me*M)/(me+M)
-atomic_Z = 1
-a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
-a = me * a0 / (mu * atomic_Z)
+from constants import A, M, a, a0, atomic_Z, e, e0, h, h_, me, mu, orbitals
 
 if len(sys.argv) < 4:
     n, l, m = 3, 2, 1
@@ -99,7 +88,7 @@ def plot1D(r_max, n, l, m):
         initcolor='white')
     phi_slider.on_changed(update)
 
-    fig.suptitle(f"Hydrogenic orbitals \n (n,l,m) = ({n},{l},{m}) Z = {atomic_Z}")
+    fig.suptitle(f"Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}")
     ax.set_xlabel("r / m")
     ax.set_ylabel("Probability Density")
     plt.show()

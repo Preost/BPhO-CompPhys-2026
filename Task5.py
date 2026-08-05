@@ -3,12 +3,7 @@
 from hydrogen atoms due to transitions between electron energy levels.'''
 
 import matplotlib.pyplot as plt
-
-c = 2.99792458e8
-e = 1.60217663e-19
-e0 = 8.85418782e-12
-h = 6.62607015e-34
-me = 9.1093837e-31
+from constants import c, e, e0, h, me
 
 Ryd = (me * e**4)/(8*e0**2*h**3*c)
 Z=1

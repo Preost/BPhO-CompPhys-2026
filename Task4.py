@@ -5,9 +5,7 @@
 
 import matplotlib.pyplot as plt
 from matplotlib.widgets import CheckButtons
-
-h = 6.62607015e-34
-e = 1.602176620898e-19
+from constants import h, e
 
 # NOTE Source of extra work functions: http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/photoelec.html
 metals = {"Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "Co": 5.0, "Cu": 4.7, "Au": 5.1, "Fe": 4.5, "Pb": 4.14, "Mg": 3.68, "Hg": 4.5, "Ni": 5.01, "K": 2.29, "Pt": 6.35, "Se": 5.11, "U": 3.6, "Zn": 4.3}
