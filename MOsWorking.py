@@ -118,10 +118,11 @@ def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Char
     G = get_G(tensor, P)
     F = np.add(H_core, G)
     F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
-    # C_prime = np.fliplr(np.linalg.eig(F_prime)[1]) #NOTE is this wrong?
-    C_prime = np.linalg.eig(F_prime)[1] #NOTE is this wrong?
+    C_prime = np.fliplr(np.linalg.eig(F_prime)[1]) #NOTE is this wrong?
+    energies = np.flip(np.linalg.eig(F_prime)[0])
+    # C_prime = np.linalg.eig(F_prime)[1] #NOTE is this wrong?
     C = np.matmul(X, C_prime)
-    return C
+    return C, energies
 
 def H2(MO):
     pos = [[0, 0, -0.7], [0, 0, 0.7]]
@@ -136,11 +137,11 @@ def H2(MO):
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
     P = res['density']
-    C = build_C(AOs, charges, pos, P, tetensor)
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1] #or C[MO-1][i]?
-    return psi, res['orbe'][MO]
+    return psi, energies[MO-1]
 
 def BH3(MO):
     pos = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [1.19, 0, 0], [-0.595,  1.03057023,  0], [-0.595, -1.03057023,  0]]
@@ -217,7 +218,7 @@ def CH4(MO):
         psi += AOs[i] * C[i][MO-1]
     return psi, res['orbe'][MO-1]
 
-psi, energy = CH4(1)
+psi, energy = H2(2)
 values = np.abs(psi)**2 * np.sign(psi.real)
 values /= np.max(np.abs(values))
 
