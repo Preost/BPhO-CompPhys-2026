@@ -9,35 +9,35 @@ H_s_1 = [[3.425251, 0.154329],
          [0.168855, 0.444635]]
 
 B_s_1 = [[48.791113, 0.154329],
-         [8.887362, 0.535328],
+ [8.887362, 0.535328],
          [2.405267, 0.444635]]
 B_s_2 = [[2.236956, -0.099967],
          [0.519821, 0.399513],
-         [0.169062, 0.700115]]
+[0.169062, 0.700115]]
 B_p_2 = [[2.236956, 0.155916],
-         [0.519821, 0.607684],
+ [0.519821, 0.607684],
          [0.169062, 0.391957]]
 
 O_s_1 = [[130.709320, 0.154329],
-         [23.808861, 0.535328],
+[23.808861, 0.535328],
          [6.443608, 0.444635]]
 O_s_2 = [[5.033151, -0.099967],
-         [1.169596, 0.399513],
-         [0.380389, 0.700115]]
+[1.169596, 0.399513],
+ [0.380389, 0.700115]]
 O_p_2 = [[5.033131, 0.155916],
-         [1.169596, 0.607684],
-         [0.380389, 0.391957]]
+[1.169596, 0.607684],
+[0.380389, 0.391957]]
 
 C_s_1 = [[71.616837, 0.154329],
-         [13.045096, 0.535328],
-         [3.530512, 0.444635]]
+[13.045096, 0.535328],
+ [3.530512, 0.444635]]
 C_s_2 = [[2.941249, -0.099967],
          [0.683483, 0.399513],
          [0.222290, 0.700115]]
 C_p_2 = [[2.941249, 0.155916],
          [0.683483, 0.607684],
          [0.222290, 0.391957]]
-size = 5
+size = 6
 pix = 100
 coords = np.linspace(-size, size, pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
@@ -102,7 +102,7 @@ def get_G(tensor, P):
 #Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs_v2(b_funcs, b_Zs, b_Rs)
-    # print(S)
+    print(S)
     #2px and 2py are flipped in S
     #NOTE S off in 2py?
     #NOTE V not correct?
@@ -112,6 +112,7 @@ def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Char
     # U = np.flipud(S_eigenvecs)*-1 #NOTE also jank as shit
     U = -1* (S_eigenvecs)#*-1 #NOTE also jank as shit
     e_mat = np.diag(S_eigenvals)
+    print(e_mat)
     X = np.matmul(U, np.real(sp.linalg.fractional_matrix_power(e_mat, -0.5)))
     #NOTE X incorrect but could be definition of nuclei?
     H_core = np.add(T, V)
@@ -138,6 +139,8 @@ def H2(MO):
     tetensor = res['tetensor']
     P = res['density']
     C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C = res['orbc']
+    # energies = res['orbe']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1] #or C[MO-1][i]?
@@ -161,12 +164,13 @@ def BH3(MO):
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
     P = res['density']
-    # C = build_C(AOs, charges, pos, P, tetensor, res)
+    # C, energies = build_C(AOs, charges, pos, P, tetensor, res)
     C = res['orbc']
+    energies = res['orbe']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
-    return psi, res['orbe'][MO-1]
+    return psi, energies[MO-1]
 
 def H2O(MO):
     pos = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [0, 1.42, -1.908], [0, -1.42, -1.908]] 
@@ -185,12 +189,12 @@ def H2O(MO):
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
     P = res['density']
-    # C = build_C(AOs, charges, pos, P, tetensor, res)
-    C = res['orbc']
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C = res['orbc']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
-    return psi, res['orbe'][MO-1]
+    return psi, energies[MO-1]
 
 def CH4(MO):
     pos = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0, 0, 0], [0.635085296, 0.635085296, 0.635085296], [0.635085296, -0.635085296, -0.635085296], [-0.635085296, 0.635085296, -0.635085296], [-0.635085296, -0.635085296, 0.635085296]]
@@ -211,21 +215,23 @@ def CH4(MO):
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
     P = res['density']
-    # C = build_C(AOs, charges, pos, P, tetensor, res)
-    C = res['orbc']
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C = res['orbc']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
-    return psi, res['orbe'][MO-1]
+    # return psi, res['orbe'][MO-1]
+    return psi, energies[MO-1]
 
-psi, energy = H2(2)
-values = np.abs(psi)**2 * np.sign(psi.real)
+psi, energy = H2(1)
+values = np.abs(psi) * np.sign(psi.real)
 values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(X, Y, Z)
 grid["values"] = values.ravel(order="F")
 grid_point_data = grid.cell_data_to_point_data()
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
+# contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
+contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.13, 0.13, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 # contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')

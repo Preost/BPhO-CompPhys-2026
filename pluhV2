@@ -1,0 +1,49 @@
+H2
+Mine
+-0.5116 working (paper E -0.5782)
+ 0.6832 working (paper E  0.6703)
+PQ
+-0.5782 correct shape but signs flipped?
+ 0.6703 "" (can't tell signs because beans)
+
+ BH3
+ Mine
+ 1.4222 looks virtual?
+ 1.4214 ""
+-1.0914 looks like paper MO #4, -0.6777
+-1.3838 ""
+-1.3841 looks like paper MO #3, -0.6778
+ 0.7598 looks virtual
+-2.2253 looks like paper MO #1, -7.7226? (or #2 but iso 0.001 shows no triangular shape?)
+11.7429 looks like paper MO #1, -7.7226? (energy suggests should be virtual??)
+PQ
+-7.7222 paper MO #1
+-0.8924 paper MO #2
+-0.6777 paper MO #3 with signs flipped??
+-0.6777 paper MO #4 "" (possibly- beans)
+ 0.1035
+ 1.5389
+ 1.5389
+ 1.5791 
+
+H2O
+Mine
+ 3.8702 beans
+ 4.4825 more beans
+-0.5984 looks like web MO #4
+ 4.6895 funky
+ 2.1411
+-1.0092 web MO #1?
+34.4224
+
+CH4
+Mine
+ 1.5472 funky
+ 1.5924 ""
+-0.3265 web MO #4?
+-1.0968 web MO #2 or #3
+-1.2900 web MO #3 but with signs flipped?
+-1.0968 web MO #2 or #3 (identical to other -1.0968?)
+-1.8433 web MO #1 but signs flipped and weird asymmetry
+ 3.5428 funky - weird asymmetry showing in CH4?
+18.4251 negative sphere 
