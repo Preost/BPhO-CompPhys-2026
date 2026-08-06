@@ -11,7 +11,7 @@ H_s_1 = [[3.425251, 0.154329],
 B_s_1 = [[48.791113, 0.154329],
          [8.887362, 0.535328],
          [2.405267, 0.444635]]
-B_s_2 = [[2.236956, -0.099967],
+B_s_2 = [[2.236956,-0.099967],
          [0.519821, 0.399513],
          [0.169062, 0.700115]]
 B_p_2 = [[2.236956, 0.155916],
@@ -21,7 +21,7 @@ B_p_2 = [[2.236956, 0.155916],
 O_s_1 = [[130.709320, 0.154329],
          [23.808861, 0.535328],
          [6.443608, 0.444635]]
-O_s_2 = [[5.033151, -0.099967],
+O_s_2 = [[5.033151,-0.099967],
          [1.169596, 0.399513],
          [0.380389, 0.700115]]
 O_p_2 = [[5.033131, 0.155916],
@@ -31,13 +31,14 @@ O_p_2 = [[5.033131, 0.155916],
 C_s_1 = [[71.616837, 0.154329],
          [13.045096, 0.535328],
          [3.530512, 0.444635]]
-C_s_2 = [[2.941249, -0.099967],
+C_s_2 = [[2.941249,-0.099967],
          [0.683483, 0.399513],
          [0.222290, 0.700115]]
 C_p_2 = [[2.941249, 0.155916],
          [0.683483, 0.607684],
          [0.222290, 0.391957]]
-size = 6
+
+size = 5
 pix = 100
 coords = np.linspace(-size, size, pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
@@ -108,7 +109,7 @@ def get_G(tensor, P):
 # Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs_v2(b_funcs, b_Zs, b_Rs)
-    print(S)
+    # print(S)
     #2px and 2py are flipped in S
     #NOTE S off in 2py?
     #NOTE V not correct?
@@ -118,7 +119,7 @@ def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Char
     # U = np.flipud(S_eigenvecs)*-1 #NOTE also jank as shit
     U = -1 * S_eigenvecs #NOTE also jank as shit
     e_mat = np.diag(S_eigenvals)
-    print(e_mat)
+    # print(e_mat)
     X = np.matmul(U, np.real(sp.linalg.fractional_matrix_power(e_mat, -0.5)))
     #NOTE X incorrect but could be definition of nuclei?
     H_core = np.add(T, V)
@@ -145,8 +146,7 @@ def H2(MO):
     tetensor = res['tetensor']
     P = res['density']
     C, energies = build_C(AOs, charges, pos, P, tetensor, res)
-    # C = res['orbc']
-    # energies = res['orbe']
+    # C, energies = res['orbc'], res['orbe']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
@@ -171,8 +171,7 @@ def BH3(MO):
     tetensor = res['tetensor']
     P = res['density']
     # C, energies = build_C(AOs, charges, pos, P, tetensor, res)
-    C = res['orbc']
-    energies = res['orbe']
+    C, energies = res['orbc'], res['orbe']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
@@ -195,8 +194,8 @@ def H2O(MO):
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
     P = res['density']
-    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
-    # C = res['orbc']
+    # C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    C, energies = res['orbc'], res['orbe']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
@@ -221,28 +220,54 @@ def CH4(MO):
     res = HF(mol, 'sto3g').rhf()
     tetensor = res['tetensor']
     P = res['density']
-    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
-    # C = res['orbc']
+    # C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    C, energies = res['orbc'], res['orbe']
     psi = 0
     for i in range(len(AOs)):
         psi += AOs[i] * C[i][MO-1]
     # return psi, res['orbe'][MO-1]
     return psi, energies[MO-1]
 
-psi, energy = H2(1)
-energy = energy.real #for title
-values = np.abs(psi) * np.sign(psi.real)
-values /= np.max(np.abs(values))
+def switchboard_and_plotter(molecule, MO, source):
+    mol_names = {"Hydrogen":"H2","Borane":"BH3","Water":"H2O","Methane":"CH4"}
+    molecule.strip()
+    if molecule in mol_names:
+        molecule = mol_names[molecule]
+    key = next(key for key, val in mol_names.items() if val == molecule) #reverse lookup
+    if molecule not in mol_names.values():
+        print("Molecule name not recognised. This program accepts the following formulae and names (case-sensitive):\n", mol_names)
+        return
 
-grid = pv.StructuredGrid(X, Y, Z)
-grid["values"] = values.ravel(order="F")
-grid_point_data = grid.cell_data_to_point_data()
-# contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.13, 0.13, 0.4, 0.8], scalars="values")
-# node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-pl = pv.Plotter()
-pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-# if node.n_cells != 0:
-    # pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
-pl.add_title(f'Molecular Orbital\n(Energy = {energy:.4f}Ht = {energy*27.211:.4f}eV)')
-pl.show()
+    match molecule:
+        case "H2":
+            psi, energy = H2(MO)
+        case "BH3":
+            psi, energy = BH3(MO)
+        case "H2O":
+            psi, energy = H2O(MO)
+        case "CH4":
+            psi, energy = CH4(MO)
+
+    values = np.abs(psi) * np.sign(psi.real)
+    values /= np.max(np.abs(values))
+
+    energy = energy.real #for title
+    bond_or_anti = "Bonding" if energy < 0 else "Antibonding"
+
+    grid = pv.StructuredGrid(X, Y, Z)
+    grid["values"] = values.ravel(order="F")
+    grid_point_data = grid.cell_data_to_point_data()
+    contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
+    node = grid_point_data.contour(isosurfaces=[0], scalars='values')
+    pl = pv.Plotter()
+    if node.n_cells != 0: #TODO fix this at extreme edge
+        node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
+        pl.remove_scalar_bar()
+        def toggle_node(flag):
+            node_mesh.SetVisibility(flag)
+        pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
+    pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
+    pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV', font_size=12, shadow=True)
+    pl.show()
+
+switchboard_and_plotter("H2",1,"placeholder")
