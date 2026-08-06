@@ -1,192 +1,276 @@
-import matplotlib.pyplot as plt 
 import numpy as np
 import pyvista as pv
 import math
+from pyqint import PyQInt, MoleculeBuilder, HF, Molecule
+import scipy as sp
 
-#H-H bond distance 1.4 a.u.
-#A at (0,0,-0.7) B at (0,0,0.7)
-#STO-3G used
-#Matrices from textbook
-#H2 Molecule
-S = [[1.000, 0.6593], [0.6593, 1.000]] #Overlap
-T = [[0.7600, 0.2365], [0.2365, 0.7600]] #Kinetic
-V1 = [[-1.2266, -0.5974], [-0.5974, -0.6538]] #Nuc. Attr.
-V2 = [[-0.6538, -0.5974], [-0.5874, -1.2266]] #Nuc. Attr.
-H_core = [[-1.1204, -0.9584], [-0.9584, -1.1204]] #Core Hamiltonian
-U = [[-0.7071, 0.7071], [0.7071, 0.7071]] #Diagonalization
-e_mat = [[0.3407, 0.000],[0.000, 1.6593]] #Diagonalization
-X = [[-1.2115, 0.5489], [1.2115, 0.5489]] #Unitary Transformation
-P = [[0.6027, 0.6027], [0.6027, 0.6027]] #Density
-G = [[0.7549, 0.3645], [0.3645, 0.7549]] #Two-electron
-F = [[-0.3655, -0.5939], [-0.5939, -0.3655]] #Fock
-F_prime = [[0.6703, 0.000], [0.000, -0.5782]] #Orthonormal Fock
-# C = [[0.5489, -1.2115], [0.5489, 1.2115]] #Yayy!
-C =[[ 0.63841934, -0.80413047],[ 0.63841934,  0.80413047]] #MINE!!!!!!!
-#Bonding psi = 0.5489phi1 + 0.5489phi2
-#Energy = -0.5782 Ht
-#Anti-Bonding psi = -1.2115phi1 + 1.2115phi2
-#Energy = 0.6703 Ht
-
-#BH3 Molecule
-#MO2: 1sB 2sB 2pxB 2pyB 2pzB 1sH1 1sH2 1sH3
-
-BH3_coeff = [[-0.9895,  0.0067, -0.0000, -0.0000,  0.0000, -0.0171, -0.0171, -0.0171], #-7.7226
-             [-0.3303,  0.1968,  0.0000, -0.0002,  0.0000,  0.3569,  0.3571,  0.3571], #-0.8924
-             [ 0.0000, -0.0003, -0.0000, -0.0000, -0.0000, -0.4635,  0.2317,  0.2317], #-0.6778 NOTE 2py orig -0.6040
-             [-0.0000,  0.0000, -0.0000,  0.0000, -0.0000,  0.0000, -0.4015,  0.4015], #-0.6777 NOTE 2px orig -0.6040
-             [ 0.0000, -0.0000, -0.0000, -0.0000,  0.0000, -0.0000, -0.0000,  0.0000], # 0.1034 NOTE 2pz orig  1.0000
-             [ 0.0000,  0.0000, -2.1380,  0.0000,  0.0000, -0.0000,  2.0702, -2.0702], # 1.5390
-             [ 0.0008,  0.0681,  0.0000,  2.1383,  0.0000, -2.4184,  1.1667,  1.1667], # 1.5395
-             [-0.0699, -4.4676, -0.0000,  0.0345, -0.0000,  1.8161,  1.8737,  1.8737]] # 1.5793
-
-H2O_coeff = [[-9.92676084e-01, -2.28108510e-01,  7.00237461e-16, -1.32626239e-01, -1.40476142e-16, -1.17099426e-01,  1.65886939e-15],
-             [-3.22198992e-02,  8.03609345e-01, -2.96135001e-15,  6.30316576e-01,  6.21381673e-16,  7.33030533e-01, -1.02826465e-14],
-             [-3.89221693e-17,  1.41012753e-16, -1.59425124e-16,  1.13258665e-15, -1.00000000e+00,  1.76476240e-16, -1.50216085e-16],
-             [ 1.25952762e-16,  1.10490196e-15,  6.26324514e-01,  2.26742984e-15, -5.58394029e-17,  1.25336276e-14,  9.25238819e-01],
-             [ 4.74586742e-03, -2.00937662e-01, -5.90275596e-16,  7.10564148e-01,  8.84425137e-16, -7.83207169e-01,  9.66396500e-15],
-             [ 7.23842444e-03,  1.76839865e-01,  4.45849857e-01, -3.04323263e-01, -4.28099668e-17, -7.36780535e-01, -7.90758094e-01],
-             [ 7.23842444e-03,  1.76839865e-01, -4.45849857e-01, -3.04323263e-01, -2.06059050e-16, -7.36780535e-01,  7.90758094e-01]]
-
-#[a, c] zeta = 1
-s_1 = [[2.22766,  0.154329],
-       [0.405771, 0.535328],
-       [0.109818, 0.444635]]
-s_2 = [[0.994203, -0.0999672],
-       [0.231031,  0.399515],
-       [0.0751386, 0.700115]]
-p_2 = [[0.994203,  0.155916], 
-       [0.231031,  0.607684], 
-       [0.0751386, 0.391957]]
-
-H_s_1 = [[3.425251,  0.154329],
-         [0.623914,  0.535328],
-         [0.168855,  0.444635]]
+H_s_1 = [[3.425251, 0.154329],
+         [0.623914, 0.535328],
+         [0.168855, 0.444635]]
 
 B_s_1 = [[48.791113, 0.154329],
-         [ 8.887362, 0.535328],
-         [ 2.405267, 0.444635]]
+         [8.887362, 0.535328],
+         [2.405267, 0.444635]]
+B_s_2 = [[2.236956,-0.099967],
+         [0.519821, 0.399513],
+         [0.169062, 0.700115]]
+B_p_2 = [[2.236956, 0.155916],
+         [0.519821, 0.607684],
+         [0.169062, 0.391957]]
 
-B_s_2 = [[2.236956, -0.099967],
-         [0.519821,  0.399513],
-         [0.169062,  0.700115]]
+O_s_1 = [[130.709320, 0.154329],
+         [23.808861, 0.535328],
+         [6.443608, 0.444635]]
+O_s_2 = [[5.033151,-0.099967],
+         [1.169596, 0.399513],
+         [0.380389, 0.700115]]
+O_p_2 = [[5.033131, 0.155916],
+         [1.169596, 0.607684],
+         [0.380389, 0.391957]]
 
-B_p_2 = [[2.236956,  0.155916],
-         [0.519821,  0.607684],
-         [0.169062,  0.391957]]
+C_s_1 = [[71.616837, 0.154329],
+         [13.045096, 0.535328],
+         [3.530512, 0.444635]]
+C_s_2 = [[2.941249,-0.099967],
+         [0.683483, 0.399513],
+         [0.222290, 0.700115]]
+C_p_2 = [[2.941249, 0.155916],
+         [0.683483, 0.607684],
+         [0.222290, 0.391957]]
 
-def calc_coords(x, y, z, l, m, n, coeff_set):
+size = 5
+pix = 200
+coords = np.linspace(-size, size, pix)
+X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
+grid_spacing = 2*size/pix
+dA = grid_spacing**2
+dV = grid_spacing**3
+
+def calc_coords(x, y, z, r, l, m, n, coeff_set): 
+    xx = x-r[0]
+    yy = y-r[1]
+    zz = z-r[2]
+    no_v = (xx**l)*(yy**m)*(zz**n)
+    r_squared = xx**2+yy**2+zz**2
+    fact_lmn = math.factorial(l)*math.factorial(m)*math.factorial(n)
+    fact_double_lmn = math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*n)
     G_sum = 0
     for v in coeff_set:
-        N = (2*v[0]/np.pi)**3/4 * ((8*v[0])**(l+m+n)*math.factorial(l)*math.factorial(m)*math.factorial(n)/(math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*l)))**0.5
-        g_v_r = N* (x**l)*(y**m)*(z**n) * np.exp(-1* v[0] * (x**2+y**2+z**2))
+        N = (2*v[0]/np.pi)**0.75 * ((8*v[0])**(l+m+n)*fact_lmn/fact_double_lmn)**0.5
+        g_v_r = N * no_v*np.exp(-1* v[0] * r_squared)
         G_sum += (v[1]*g_v_r)
     return G_sum
 
-little_size = 4
-big_size = 7
-little_pix = 100
-big_pix = int(np.round(little_pix * (big_size/little_size),0))
-if big_pix % 2 != little_pix % 2: #Paddy only supports adding even numbers so easiest to keep things even
-    big_pix += 1 
-diff = int((big_pix - little_pix)/2)
-coords = np.linspace(-little_size, little_size, little_pix)
-big_coords = np.linspace(-big_size, big_size, big_pix)
-X, Y, Z = np.meshgrid(coords, coords, coords)
-big_X, big_Y, big_Z = np.meshgrid(big_coords, big_coords, big_coords)
+def mat_calcs_v2(arrays, bcharges, bpos):
+    flarrays = [f.flatten() for f in arrays]
+    N = len(arrays)
+    S = np.empty((N, N))
+    T = np.empty((N, N))
+    VAB = np.zeros_like(X)
+    for Z, R in zip(bcharges, bpos):
+        delta_x = X - R[0]
+        delta_y = Y - R[1]
+        delta_z = Z - R[2]
+        r = np.sqrt(delta_x**2 + delta_y**2 + delta_z**2)
+        # r[r < 1e-12] = 1e-12 #Avoid division by zero errors
+        VAB -= Z / r
+    V = np.empty((N, N))
+    for i in range(N):
+        for j in range(i, N):
+            overlap = np.sum(arrays[i] * arrays[j])
+            S[i, j] = overlap
+            S[j, i] = overlap #symmetry about axis
+            d2x = (np.roll(arrays[j], -1, axis=0) - 2*arrays[j] + np.roll(arrays[j], 1, axis=0)) / dA
+            d2y = (np.roll(arrays[j], -1, axis=1) - 2*arrays[j] + np.roll(arrays[j], 1, axis=1)) / dA
+            d2z = (np.roll(arrays[j], -1, axis=2) - 2*arrays[j] + np.roll(arrays[j], 1, axis=2)) / dA
+            kinetic = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z))
+            T[i, j] = kinetic
+            T[j, i] = kinetic
+            potential = np.sum(arrays[i] * VAB * arrays[j])
+            V[i, j] = potential
+            V[j, i] = potential
+    return S, T, V
 
-def paddy(orbital, r, azi, elev):
-    disp = np.array([r*np.cos(azi)*np.sin(elev),r*np.sin(azi)*np.sin(elev),r*np.cos(elev)])
-    disp_pix = [int(np.round(i * little_pix / little_size,0)) for i in disp]
-    return np.pad(orbital, (
-        (diff + disp_pix[0],diff - disp_pix[0]),
-        (diff + disp_pix[1],diff - disp_pix[1]),
-        (diff + disp_pix[2],diff - disp_pix[2])))
+# Two-Electron Matrix
+def get_G(tensor, P):
+    G = np.zeros_like(P)
+    N = len(G)
+    for i in range(N):
+        for j in range(N):
+            kl_sum = 0
+            for k in range(N): 
+                for l in range(N):
+                    P_val = P[k][l]
+                    crap = tensor[i][j][l][k]- 0.5*tensor[i][k][l][j] #TODO rename this
+                    kl_sum += P_val * crap
+            G[i, j] = kl_sum
+    return G
 
-def BH3():
-    B_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0, 0, 0)
-    B_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, s_2), 0, 0, 0)
-    B_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)
-    B_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, p_2), 0, 0, 0)
-    B_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)#FIXME negative l???
-    H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
-    r = 1.19
-    H_1s_A = paddy(H_1s, r, 0, np.pi/2)
-    H_1s_B = paddy(H_1s, r, 2*np.pi/3, np.pi/2)
-    H_1s_C = paddy(H_1s, r, 4*np.pi/3, np.pi/2)
+# Coefficient Matrix 
+def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
+    #NOTE S is correct, T is acceptable, V is way off
+    S, T, V = mat_calcs_v2(b_funcs, b_Zs, b_Rs)
+    V = res['nuclear']
+    S_eigenvals, S_eigenvecs = np.linalg.eigh(S)
+    #NOTE FLIPPED/UNFLIPPED MATTERS A LOT
+    # e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
+    # U = np.flipud(S_eigenvecs)*-1 #NOTE also jank as shit
+    # U = -1* S_eigenvecs #NOTE also jank as shit
+    U = S_eigenvecs
+    e_mat = np.diag(S_eigenvals)
+    # X = np.matmul(U, np.real(sp.linalg.fractional_matrix_power(e_mat, -0.5)))
+    X = res['transform']
+    H_core = np.add(T, V)
+    G = get_G(tensor, P)
+    F = np.add(H_core, G)
+    F_prime = np.matmul(np.transpose(X), np.matmul(F,X))
+    # C_prime = np.fliplr(np.linalg.eig(F_prime)[1]) #NOTE is this wrong?
+    energies, C_prime = np.linalg.eigh(F_prime)
+    # energies = np.flip(np.linalg.eig(F_prime)[0])
+    # C_prime = np.linalg.eig(F_prime)[1] #NOTE is this wrong?
+    C = np.matmul(X, C_prime)
+    # print(np.round((C-res['orbc']), 4))
+    return C, energies
 
-    AOs = [B_1s, B_2s, B_2px, B_2py, B_2pz, H_1s_A, H_1s_B, H_1s_C]
+def H2(MO):
+    pos = [[0, 0, -0.7], [0, 0, 0.7]]
+    charges = [1.0, 1.0]
+    H_A = calc_coords(X, Y, Z, pos[0], 0, 0, 0, H_s_1)
+    H_B = calc_coords(X, Y, Z, pos[1], 0, 0, 0, H_s_1)
+    AOs_temp = [H_A, H_B]
+    AOs = [AO/np.sqrt(np.sum(np.abs(AO)**2)) for AO in AOs_temp]
+    mol = Molecule('H2')
+    mol.add_atom('H', pos[0][0], pos[0][1], pos[0][2])
+    mol.add_atom('H', pos[1][0], pos[1][1], pos[1][2])
+    res = HF(mol, 'sto3g').rhf()
+    tetensor = res['tetensor']
+    P = res['density']
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C, energies = res['orbc'], res['orbe']
     psi = 0
-    MO = 2
-    for i in range(0, len(AOs)):
-        coeff = BH3_coeff[MO-1][i]
-        psi += AOs[i] * coeff
-    return psi
+    for i in range(len(AOs)):
+        psi += AOs[i] * C[i][MO-1]
+    return psi, energies[MO-1]
 
-def H2():
-    # Bonding
-    GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][0], 0.7, 0, np.pi/2)
-    GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][0], 0.7, np.pi, np.pi/2)
-    # Antibonding
-    # GA = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[0][1], 0.7, 0, np.pi/2)
-    # GB = paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1) * C[1][1], 0.7, np.pi, np.pi/2)
-    psi = GA + GB
-    return psi
-
-from pydft import MoleculeBuilder, DFT
-def H2O():
-    # mol = MoleculeBuilder.print_list_molecules()
-    mol = MoleculeBuilder().from_name("h2o")
-    dft = DFT(mol, basis='sto3g')
-    res = dft.scf(1e-4, verbose=False)
-    H2O_coeff = res['orbc']
-    print(res['orbe'])
-    O_1s =  paddy(calc_coords(X, Y, Z, 0, 0, 0, s_1), 0, 0, 0)
-    O_2s =  paddy(calc_coords(X, Y, Z, 0, 0, 1, s_2), 0, 0, 0)
-    O_2px = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)
-    O_2py = paddy(calc_coords(X, Y, Z, 0, 1, 1, p_2), 0, 0, 0)
-    O_2pz = paddy(calc_coords(X, Y, Z, 1, 1, 1, p_2), 0, 0, 0)#FIXME negative l???
-    H_1s =  calc_coords(X, Y, Z, 0, 0, 0, s_1)
-    r = 1.811
-    H_1s_A = paddy(H_1s, r, 0, 2.2301)
-    H_1s_B = paddy(H_1s, r, np.pi, 2.2301)
-    AOs = [O_1s, O_2s, O_2px, O_2py, O_2pz, H_1s_A, H_1s_B]
+def BH3(MO):
+    pos = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [1.19, 0, 0], [-0.595,  1.03057023,  0], [-0.595, -1.03057023,  0]]
+    charges = [5, 5, 5, 5, 5, 1, 1, 1]
+    coeffs = [B_s_1, B_s_2, B_p_2, B_p_2, B_p_2, H_s_1, H_s_1, H_s_1]
+    ints = [[0, 0, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    AOs = []
+    for i in range(len(pos)):
+        CGF = calc_coords(X, Y, Z, pos[i], ints[i][0], ints[i][1], ints[i][2], coeffs[i])
+        CGF /= np.sqrt(np.sum(np.abs(CGF)**2))
+        AOs.append(CGF)
+    mol = Molecule('BH3')
+    mol.add_atom('B', pos[0][0], pos[0][1], pos[0][2])
+    mol.add_atom('H', pos[5][0], pos[5][1], pos[5][2])
+    mol.add_atom('H', pos[6][0], pos[6][1], pos[6][2])
+    mol.add_atom('H', pos[7][0], pos[7][1], pos[7][2])
+    res = HF(mol, 'sto3g').rhf()
+    tetensor = res['tetensor']
+    P = res['density']
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C, energies = res['orbc'], res['orbe']
     psi = 0
-    MO = 1
-    for i in range(0, len(AOs)):
-        coeff = H2O_coeff[MO-1][i]
-        psi += AOs[i] * coeff
-    return psi
+    for i in range(len(AOs)):
+        psi += AOs[i] * C[i][MO-1]
+    return psi, energies[MO-1]
 
-# psi = H2()
-psi = BH3()
-values = np.abs(psi) * np.sign(psi)
-values /= np.max(np.abs(values))
+def H2O(MO):
+    pos = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0,0,0], [0, 1.42, -1.908], [0, -1.42, -1.908]] 
+    charges = [8, 8, 8, 8, 8, 1, 1]
+    coeffs = [O_s_1, O_s_2, O_p_2, O_p_2, O_p_2, H_s_1, H_s_1]
+    ints = [[0, 0, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], [0, 0, 0]]
+    AOs = []
+    for i in range(len(pos)):
+        CGF = calc_coords(X, Y, Z, pos[i], ints[i][0], ints[i][1], ints[i][2], coeffs[i])
+        CGF /= np.sqrt(np.sum(np.abs(CGF)**2))
+        AOs.append(CGF)
+    mol = Molecule('H20')
+    mol.add_atom('O', pos[0][0], pos[0][1], pos[0][2])
+    mol.add_atom('H', pos[5][0], pos[5][1], pos[5][2])
+    mol.add_atom('H', pos[6][0], pos[6][1], pos[6][2])
+    res = HF(mol, 'sto3g').rhf()
+    tetensor = res['tetensor']
+    P = res['density']
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C, energies = res['orbc'], res['orbe']
+    psi = 0
+    for i in range(len(AOs)):
+        psi += AOs[i] * C[i][MO-1]
+    return psi, energies[MO-1]
 
-grid = pv.StructuredGrid(big_X, big_Y, big_Z)
-grid["values"] = values.ravel(order="F")
-grid_point_data = grid.cell_data_to_point_data()
-contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05,-0.01, 0.01, 0.05, 0.2, 0.4, 0.8], scalars="values")
-node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-pl = pv.Plotter()
-pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-# if node.n_cells != 0:
-    # pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
-# pl.add_title(f'MO #{MO} for BH3', font_size=12) #TODO find a good way of autotitling
-pl.show()
+def CH4(MO):
+    pos = [[0,0,0], [0,0,0], [0,0,0], [0,0,0], [0, 0, 0], [0.635085296, 0.635085296, 0.635085296], [0.635085296, -0.635085296, -0.635085296], [-0.635085296, 0.635085296, -0.635085296], [-0.635085296, -0.635085296, 0.635085296]]
+    charges = [6, 6, 6, 6, 6, 1, 1, 1, 1]
+    coeffs = [C_s_1, C_s_2, C_p_2, C_p_2, C_p_2, H_s_1, H_s_1, H_s_1, H_s_1]
+    ints = [[0, 0, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    AOs = []
+    for i in range(len(pos)):
+        CGF = calc_coords(X, Y, Z, pos[i], ints[i][0], ints[i][1], ints[i][2], coeffs[i])
+        CGF /= np.sqrt(np.sum(np.abs(CGF)**2))
+        AOs.append(CGF)
+    mol = Molecule('CH4')
+    mol.add_atom('C', pos[0][0], pos[0][1], pos[0][2])
+    mol.add_atom('H', pos[5][0], pos[5][1], pos[5][2])
+    mol.add_atom('H', pos[6][0], pos[6][1], pos[6][2])
+    mol.add_atom('H', pos[7][0], pos[7][1], pos[7][2])
+    mol.add_atom('H', pos[8][0], pos[8][1], pos[8][2])
+    res = HF(mol, 'sto3g').rhf()
+    tetensor = res['tetensor']
+    P = res['density']
+    C, energies = build_C(AOs, charges, pos, P, tetensor, res)
+    # C, energies = res['orbc'], res['orbe']
+    psi = 0
+    for i in range(len(AOs)):
+        psi += AOs[i] * C[i][MO-1]
+    # return psi, res['orbe'][MO-1]
+    return psi, energies[MO-1]
 
-# Old Volumetric Rendering
-# grid = pv.ImageData()
-# grid.dimensions = np.array(values.shape) +1
-# grid.cell_data['values'] = values.ravel(order='F')
-# pl = pv.Plotter()
-# vol = pl.add_volume(grid, cmap='seismic',clim = [-0.1,0.1], opacity = [1,0,1])
-# vol.mapper.dataset.center = (0,0,0)
-# # pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
-# # pl.add_title(f'MO #{MO} for BH3', font_size=12)
-# axes = pl.show_grid()
-# axes.x_title='x'
-# axes.y_title='y' #FIXME axes broken for isosurfaces
-# axes.z_title='z'
-# axes.x_axis_range = (-size*1e10, size*1e10)
-# axes.y_axis_range = (-size*1e10, size*1e10)
-# axes.z_axis_range = (-size*1e10, size*1e10)
+def switchboard_and_plotter(molecule, MO, source):
+    mol_names = {"Hydrogen":"H2","Borane":"BH3","Water":"H2O","Methane":"CH4"}
+    molecule.strip()
+    if molecule in mol_names:
+        molecule = mol_names[molecule]
+    key = next(key for key, val in mol_names.items() if val == molecule) #reverse lookup
+    if molecule not in mol_names.values():
+        print("Molecule name not recognised. This program accepts the following formulae and names (case-sensitive):\n", mol_names)
+        return
+
+    match molecule:
+        case "H2":
+            psi, energy = H2(MO)
+        case "BH3":
+            psi, energy = BH3(MO)
+        case "H2O":
+            psi, energy = H2O(MO)
+        case "CH4":
+            psi, energy = CH4(MO)
+
+    values = np.abs(psi) * np.sign(psi.real)
+    values /= np.max(np.abs(values))
+
+    energy = energy.real #for title
+    print(energy)
+    bond_or_anti = "Bonding" if energy < 0 else "Antibonding"
+
+    grid = pv.StructuredGrid(X, Y, Z)
+    grid["values"] = values.ravel(order="F")
+    grid_point_data = grid.cell_data_to_point_data()
+    #NOTE Been messing around with different isovals
+    contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2,-0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
+    node = grid_point_data.contour(isosurfaces=[0], scalars='values')
+    pl = pv.Plotter()
+    if node.n_cells != 0: #TODO fix this at extreme edge
+        node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
+        pl.remove_scalar_bar()
+        def toggle_node(flag):
+            node_mesh.SetVisibility(flag)
+        pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
+    pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
+    pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV', font_size=12, shadow=True)
+    pl.show()
+# for i in range(8):
+    # switchboard_and_plotter("CH4",i ,"placeholder")
+switchboard_and_plotter("BH3", 2, "placeholder")
