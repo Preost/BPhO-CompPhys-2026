@@ -25,7 +25,7 @@ for T in temps:
     i_data = []
     for w in range(10, 2500, 10):
         w_data.append(w)
-        i_data.append(((2*h*c**2)/((w*1e-9)**5)) * (1/(np.exp((h*c)/(w*1e-9*kB*T))-1)) )# / (np.pi * 1e9)) # FIXME this is a factor off from French's
+        i_data.append(((2*h*c**2)/((w*1e-9)**5)) * (1/(np.exp((h*c)/(w*1e-9*kB*T))-1)) / (np.pi * 1e9)) # FIXME this is a factor off from French's NOTE quick patch applied (the pi and 1e9)
     pk.plot(w_data, i_data, label = f'{T}K')
 
 pk.set_xlim([0,2500])

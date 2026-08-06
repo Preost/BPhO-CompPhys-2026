@@ -127,6 +127,16 @@ PAGES = [
         "default_values": ["3","2","1"],
     },
     {
+        "title": "EXTENSION TASK",
+        "subtitle": "Molecular Orbitals for H2, BH3, H20, and CH4",
+        "description": "Enter a message.",
+        "notes": "Enter a message.",
+        "script": "MOs.py",
+        "fields": ["Message"],
+        "descriptors": [],
+        "default_values": [],
+    },
+    {
         "title": "placeholder",
         "subtitle": "Runs placeholder.py",
         "description": "Enter a message.",
@@ -141,7 +151,7 @@ PAGES = [
 class Demo(App):
     DEFAULT_CSS = """
     #header {height:3; dock:top; align-vertical:middle}
-    #marginned {margin: 0 16}
+    #marginned {margin: 0 10}
     #button_bar {height:3; dock:bottom; align-horizontal:center}
     Input {margin: 1 16; align-horizontal:center;}
     """

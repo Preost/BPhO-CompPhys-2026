@@ -37,6 +37,7 @@ C_s_2 = [[2.941249, -0.099967],
 C_p_2 = [[2.941249, 0.155916],
          [0.683483, 0.607684],
          [0.222290, 0.391957]]
+
 size = 5
 pix = 100
 coords = np.linspace(-size, size, pix)
@@ -65,7 +66,7 @@ def mat_calcs_v2(arrays, bcharges, bpos):
         delta_y = Y - R[1]
         delta_z = Z - R[2]
         r = np.sqrt(delta_x**2 + delta_y**2 + delta_z**2)
-        r[r < 1e-12] = 1e-12 #Avoid division by zero errors
+        # r[r < 1e-12] = 1e-12 #Avoid division by zero errors
         VAB -= Z / r
     V = np.empty((N, N))
     for i in range(N):
@@ -85,6 +86,8 @@ def mat_calcs_v2(arrays, bcharges, bpos):
             V[i,j] = potential
             V[j,i] = potential
     return S, T, V
+
+# Two-Electron Matrix
 def get_G(tensor, P):
     G = np.zeros_like(P)
     N = len(G)
@@ -99,7 +102,7 @@ def get_G(tensor, P):
             G[i, j] = kl_sum
     return G
 
-#Coefficient Matrix 
+# Coefficient Matrix 
 def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     S, T, V = mat_calcs_v2(b_funcs, b_Zs, b_Rs)
     # print(S)
@@ -110,7 +113,7 @@ def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Char
     #NOTE FLIPPED/UNFLIPPED MATTERS A LOT
     # e_mat = np.rot90(np.flipud(np.diag(S_eigenvals))) # NOTE jank as shit
     # U = np.flipud(S_eigenvecs)*-1 #NOTE also jank as shit
-    U = -1* (S_eigenvecs)#*-1 #NOTE also jank as shit
+    U = -1 * S_eigenvecs #NOTE also jank as shit
     e_mat = np.diag(S_eigenvals)
     X = np.matmul(U, np.real(sp.linalg.fractional_matrix_power(e_mat, -0.5)))
     #NOTE X incorrect but could be definition of nuclei?
@@ -140,7 +143,7 @@ def H2(MO):
     C, energies = build_C(AOs, charges, pos, P, tetensor, res)
     psi = 0
     for i in range(len(AOs)):
-        psi += AOs[i] * C[i][MO-1] #or C[MO-1][i]?
+        psi += AOs[i] * C[i][MO-1]
     return psi, energies[MO-1]
 
 def BH3(MO):
@@ -218,7 +221,7 @@ def CH4(MO):
         psi += AOs[i] * C[i][MO-1]
     return psi, res['orbe'][MO-1]
 
-psi, energy = H2(2)
+psi, energy = H2(1)
 values = np.abs(psi)**2 * np.sign(psi.real)
 values /= np.max(np.abs(values))
 
@@ -227,11 +230,9 @@ grid["values"] = values.ravel(order="F")
 grid_point_data = grid.cell_data_to_point_data()
 contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
 # node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-# contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, -0.01, 0.01, 0.1, 0.2, 0.4, 0.8], scalars="values")
-# node = grid_point_data.contour(isosurfaces=[0], scalars='values')
 pl = pv.Plotter()
 pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-pl.add_title(f'{energy:.4f}Ht')
 # if node.n_cells != 0:
     # pl.add_mesh(node, scalars='values', color='green', opacity=0.2)
+pl.add_title(f'Molecular Orbital\n(Energy = {energy:.4f}Ht = {energy*27.211:.4f}eV)')
 pl.show()
