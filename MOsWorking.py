@@ -43,15 +43,21 @@ pix = 100
 coords = np.linspace(-size, size, pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
 grid_spacing = 2*size/pix
+dA = grid_spacing**2
 dV = grid_spacing**3
 
 def calc_coords(x, y, z, r, l, m, n, coeff_set): 
+    xx = x-r[0]
+    yy = y-r[1]
+    zz = z-r[2]
+    no_v = (xx**l)*(yy**m)*(zz**n)
+    r_squared = xx**2+yy**2+zz**2
+    fact_lmn = math.factorial(l)*math.factorial(m)*math.factorial(n)
+    fact_double_lmn = math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*n)
     G_sum = 0
     for v in coeff_set:
-        N = (2*v[0]/np.pi)**0.75 * ((8*v[0])**(l+m+n)*math.factorial(l)*math.factorial(m)*math.factorial(n)/(math.factorial(2*l)*math.factorial(2*m)*math.factorial(2*n)))**0.5
-        # g_v_r = N* (x**l)*(y**m)*(z**n) * np.exp(-1* v[0] * (x**2+y**2+z**2))
-        # g_v_r = N*np.exp(-1* v[0] * ((x-r[0])**2+(y-r[1])**2+(z-r[2])**2))
-        g_v_r = N* ((x-r[0])**l)*((y-r[1])**m)*((z-r[2])**n)*np.exp(-1* v[0] * ((x-r[0])**2+(y-r[1])**2+(z-r[2])**2))
+        N = (2*v[0]/np.pi)**0.75 * ((8*v[0])**(l+m+n)*fact_lmn/fact_double_lmn)**0.5
+        g_v_r = N * no_v*np.exp(-1* v[0] * r_squared)
         G_sum += (v[1]*g_v_r)
     return G_sum
 
@@ -72,19 +78,17 @@ def mat_calcs_v2(arrays, bcharges, bpos):
     for i in range(N):
         for j in range(i, N):
             overlap = np.sum(arrays[i] * arrays[j])
-            # if np.abs(overlap) < 0.0001:
-                # overlap = 0
             S[i, j] = overlap
-            S[j, i] = overlap
-            d2x = (np.roll(arrays[j], -1, axis=0) - 2*arrays[j] + np.roll(arrays[j], 1, axis=0)) / grid_spacing**2
-            d2y = (np.roll(arrays[j], -1, axis=1) - 2*arrays[j] + np.roll(arrays[j], 1, axis=1)) / grid_spacing**2
-            d2z = (np.roll(arrays[j], -1, axis=2) - 2*arrays[j] + np.roll(arrays[j], 1, axis=2)) / grid_spacing**2
+            S[j, i] = overlap #symmetry about axis
+            d2x = (np.roll(arrays[j], -1, axis=0) - 2*arrays[j] + np.roll(arrays[j], 1, axis=0)) / dA
+            d2y = (np.roll(arrays[j], -1, axis=1) - 2*arrays[j] + np.roll(arrays[j], 1, axis=1)) / dA
+            d2z = (np.roll(arrays[j], -1, axis=2) - 2*arrays[j] + np.roll(arrays[j], 1, axis=2)) / dA
             kinetic = -0.5 * np.sum(arrays[i] * (d2x+d2y+d2z))
-            T[i,j] = kinetic
+            T[i, j] = kinetic
             T[j, i] = kinetic
             potential = np.sum(arrays[i] * VAB * arrays[j])
-            V[i,j] = potential
-            V[j,i] = potential
+            V[i, j] = potential
+            V[j, i] = potential
     return S, T, V
 
 # Two-Electron Matrix
@@ -97,7 +101,7 @@ def get_G(tensor, P):
             for k in range(N): 
                 for l in range(N):
                     P_val = P[k][l]
-                    crap = tensor[i][j][l][k]- 0.5*tensor[i][k][l][j]
+                    crap = tensor[i][j][l][k]- 0.5*tensor[i][k][l][j] #TODO rename this
                     kl_sum += P_val * crap
             G[i, j] = kl_sum
     return G
@@ -221,8 +225,10 @@ def CH4(MO):
         psi += AOs[i] * C[i][MO-1]
     return psi, res['orbe'][MO-1]
 
-psi, energy = H2(1)
-values = np.abs(psi)**2 * np.sign(psi.real)
+# psi, energy = H2(1)
+psi, energy = BH3(1)
+energy = energy.real #for title
+values = np.abs(psi) * np.sign(psi.real)
 values /= np.max(np.abs(values))
 
 grid = pv.StructuredGrid(X, Y, Z)
