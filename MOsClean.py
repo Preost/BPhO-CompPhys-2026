@@ -7,7 +7,7 @@ import scipy as sp
 #Coefficients from Elements of Electronic Structure Theory
 #TODO Neaten up when expanding to Carbon, Oxygen etc.
 H_s_1 = [[3.425251,  0.154329],
-[0.623914,  0.535328],
+         [0.623914,  0.535328],
          [0.168855,  0.444635]]
 
 B_s_1 = [[48.791113, 0.154329],

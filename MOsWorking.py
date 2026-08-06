@@ -100,9 +100,7 @@ def get_G(tensor, P):
             kl_sum = 0
             for k in range(N): 
                 for l in range(N):
-                    P_val = P[k][l]
-                    crap = tensor[i][j][l][k]- 0.5*tensor[i][k][l][j] #TODO rename this
-                    kl_sum += P_val * crap
+                    kl_sum += P[k][l] * tensor[i][j][l][k] - 0.5*tensor[i][k][l][j]
             G[i, j] = kl_sum
     return G
 
@@ -135,10 +133,13 @@ def build_C(b_funcs, b_Zs, b_Rs, P, tensor, res): #Basis Functions, Nuclear Char
 def H2(MO):
     pos = [[0, 0, -0.7], [0, 0, 0.7]]
     charges = [1.0, 1.0]
-    H_A = calc_coords(X, Y, Z, pos[0], 0, 0, 0, H_s_1)
-    H_B = calc_coords(X, Y, Z, pos[1], 0, 0, 0, H_s_1)
-    AOs_temp = [H_A, H_B]
-    AOs = [AO/np.sqrt(np.sum(np.abs(AO)**2)) for AO in AOs_temp]
+    coeffs = [H_s_1, H_s_1]
+    ints = [[0,0,0],[0,0,0]]
+    AOs = []
+    for i in range(len(pos)):
+        CGF = calc_coords(X, Y, Z, pos[i], ints[i][0], ints[i][1], ints[i][2], coeffs[i])
+        CGF /= np.sqrt(np.sum(np.abs(CGF)**2))
+        AOs.append(CGF)
     mol = Molecule('H2')
     mol.add_atom('H', pos[0][0], pos[0][1], pos[0][2])
     mol.add_atom('H', pos[1][0], pos[1][1], pos[1][2])
