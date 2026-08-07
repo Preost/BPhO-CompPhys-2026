@@ -12,10 +12,11 @@ init_phi = -1*np.pi/6
 separation = 20 
 
 fig,ax = plt.subplots(1, 2, figsize=(12,6),layout="constrained", num='Task 8 — Visualising Quantum Mismatches')
+fig.suptitle("Comparing QM and Classical Mismatch Probabilities for Photons")
 
 ax[0].set_axis_off()
 ax[0] = fig.add_subplot(1,2,1,projection='3d')
-# ax[0].set_proj_type("ortho")
+ax[0].set_proj_type("ortho")
 ax[0].set_ylim([-10,10])
 ax[0].set_zlim([-10,10])
 ax[0].set_axis_off()
@@ -40,7 +41,7 @@ def setarrows(angle, depth, colour):
     x = []
     y1, z1 = [],[]
     y2, z2 = [],[]
-    for i in range(0, 10):
+    for i in [0,10]:
         x.append(depth)
         y1.append(i*np.sin(angle))
         z1.append(i*np.cos(angle))
@@ -53,6 +54,8 @@ def probs(theta, phi):
     c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2
     q_mismatch = np.sin(phi-theta)**2
     return c_mismatch, q_mismatch
+
+# Interactivity and Sliders ----------------------
 
 def update(val):
     ax[0].clear()
@@ -115,6 +118,5 @@ barchart = ax[1].bar(['Classical','Quantum'], mms)
 ax[1].set_ylim(0,1)
 ax[1].bar_label(barchart, np.round(mms,3), label_type='center')
 ax[1].set_title(f'Mismatch Probabilities for θ={np.round(theta_slider.val,3)}, φ={np.round(phi_slider.val,3)}')
-fig.suptitle("Comparing QM and Classical Mismatch Probabilities for Photons")
 
 plt.show()
