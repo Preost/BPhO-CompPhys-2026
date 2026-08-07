@@ -3,6 +3,7 @@
 (or in-vacuum wavelength) of incident photons for various metals.'''
 #  EXTENSION: Animate some photoelectrons being accelerated
 
+from numpy import linspace
 import matplotlib.pyplot as plt
 import matplotlib.image as img
 from matplotlib.widgets import CheckButtons
@@ -16,7 +17,7 @@ ax.set_ylabel('Photoelectron Stopping Voltage / V')
 # Visible Light Spectrum -------------------------
 
 spectrum = img.imread("spectrum.png")
-plt.imshow(spectrum, extent = [0.428e15, 0.75e15, -10, 10], aspect = 'auto') 
+ax.imshow(spectrum, extent = [3e8/700e-9, 3e8/400e-9, -10, 10], aspect = 'auto', alpha = 0.1)
 
 # Stopping Voltage -------------------------------
 
@@ -25,18 +26,18 @@ metals = {"Al":4.08, "Be": 5.0, "Cd": 4.07, "Ca": 2.9, "C": 4.81, "Cs": 2.1, "Co
 # metals = {"Ag":4.3, "Au":5.1, "Cu":4.7, "Sn":4.4, "Pb":4.3, "W":4.5, "Ni":4.6, "Na":2.4} # NOTE for reference these ones from the powerpoint - nb Ag, Al and Pb clash
 
 def stopping(metal):
-    f_data, v_data = [], []
-    ext_f_data, ext_v_data = [], []
-    for f in range(0,260):
-        v = h*f*1e13/e - metals[metal]
-        if v>0:
-            f_data.append(f*1e13)
-            v_data.append(v)
+    f_data, V_data = [], []
+    ext_f_data, ext_V_data = [], []
+    for f in linspace(0, 2.5e15, 400):
+        V = h*f/e - metals[metal]
+        if V>0:
+            f_data.append(f)
+            V_data.append(V)
         else: 
-            ext_f_data.append(f*1e13)
-            ext_v_data.append(v)
-    (line1, ) = ax.plot(f_data, v_data , '-', label = f'{metal}: {metals[metal]}eV', visible = True)
-    (line2, ) = ax.plot(ext_f_data, ext_v_data, '--', color = line1.get_color(), visible = True) 
+            ext_f_data.append(f)
+            ext_V_data.append(V)
+    (line1, ) = ax.plot(f_data, V_data , '-', label = f'{metal}: {metals[metal]}eV', visible = True)
+    (line2, ) = ax.plot(ext_f_data, ext_V_data, '--', color = line1.get_color(), visible = True) 
     return line1, line2
     
 lines = [stopping(metal) for metal in metals]

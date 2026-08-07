@@ -21,8 +21,7 @@ pk.set_ylabel("Spectral radiance / Wm⁻²sr⁻¹ nm⁻¹")
 pk.set_xlabel("Wavelength / nm")
 
 spectrum = img.imread("spectrum.png")
-pk.imshow(spectrum, extent = [700, 400, 0, 40000], aspect = 'auto') 
-
+pk.imshow(spectrum, extent = [700, 400, 0, 40000], aspect = 'auto', alpha = 0.1) 
 
 temps = [3000,4000,5000,6000]
 for T in temps:
