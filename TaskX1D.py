@@ -12,14 +12,14 @@ from matplotlib.widgets import Slider
 from constants import A, M, a, a0, atomic_Z, e, e0, h, h_, me, mu, orbitals
 
 if len(sys.argv) < 4:
-    n, l, m = 3, 2, 1
+    n, l, m = 4, 1, 0
     print(f"Values for n, l, or m missing in system arguments - running instead with script values ({n}, {l}, {m}). Try calling as 'py Task1.py n l m'.")
 else:
     n = int(sys.argv[1])
     l = int(sys.argv[2])
     m = int(sys.argv[3])
 
-r_max = int(sys.argv[4]) if len(sys.argv) > 4 else 10
+r_max = (n-1)*10 if n>1 else 5
 
 fig = plt.figure(figsize = [8,5],num='Task 10.1 — Hydrogenic Orbitals (1D)')
 ax = fig.add_axes([0.35,0.1,0.6,0.75])

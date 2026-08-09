@@ -9,15 +9,15 @@ import sys
 from constants import A, M, a, a0, atomic_Z, e, e0, h, h_, me, mu, orbitals
 
 if len(sys.argv) < 4:
-    n, l, m = 3, 2, 1
+    n, l, m = 3, 2, 0
     print(f"Values for n, l, or m missing in system arguments - running instead with script values ({n}, {l}, {m}). Try calling as 'py Task1.py n l m'.")
 else:
     n = int(sys.argv[1])
     l = int(sys.argv[2])
     m = int(sys.argv[3])
 
-size = int(sys.argv[4])*1e-10 if len(sys.argv) > 4 else 10e-10
-pixelwidth = int(sys.argv[5]) if len(sys.argv) > 5 else 100
+size = (n-1)*10e-10 if n >1 else 5e-10
+pixelwidth = 200
 
 coords = np.linspace(-size, size, pixelwidth)
 X, Y, Z = np.meshgrid(coords, coords, coords)
@@ -51,10 +51,17 @@ def plot(X, Y, Z, n, l, m):
 
     grid = pv.StructuredGrid(X, Y, Z)
     grid["values"] = values.ravel(order="F")
-    contours = grid.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.05, -0.01, 0.01, 0.05, 0.2, 0.4, 0.8], scalars="values")
+    grid_point_data = grid.cell_data_to_point_data()
+    contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
+    node = grid_point_data.contour(isosurfaces=[0], scalars='values')
     pl = pv.Plotter()
+    if node.n_cells != 0: #TODO fix this at extreme edge
+        node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
+        pl.remove_scalar_bar()
+        def toggle_node(flag):
+            node_mesh.SetVisibility(flag)
+        pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
     pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-
     # grid = pv.ImageData()
     # grid.dimensions = np.array(values.shape) +1
     # grid.cell_data['values'] = values.ravel(order='F')
