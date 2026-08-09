@@ -5,9 +5,8 @@ molar heat capacity of solids vs temperature for various
 atomic crystals such as gold, copper, iron.'''
 
 import matplotlib.pyplot as plt
-import matplotlib.image as img
 import numpy as np
-from constants import h, c, kB, R
+from constants import h, c, kB, R, spectrum
 import warnings
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
@@ -20,8 +19,7 @@ pk.set_title("Planck Spectrum B(λ)")
 pk.set_ylabel("Spectral radiance / Wm⁻²sr⁻¹ nm⁻¹")
 pk.set_xlabel("Wavelength / nm")
 
-spectrum = img.imread("spectrum.png")
-pk.imshow(spectrum, extent = [700, 400, 0, 40000], aspect = 'auto', alpha = 0.1) 
+pk.imshow(spectrum, extent = [700, 400, 0, 40000], aspect = 'auto', alpha = 0.1)
 
 temps = [3000,4000,5000,6000]
 for T in temps:

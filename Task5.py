@@ -3,12 +3,10 @@
 from hydrogen atoms due to transitions between electron energy levels.'''
 
 import matplotlib.pyplot as plt
-import matplotlib.image as img
-from constants import c, e, e0, h, me
+from constants import c, e, e0, h, me, spectrum
 
 fig, ax = plt.subplots(num="Task 5 — Hydrogen Emission Spectrum and Bohr's Model of a Hydrogenic Atom", layout="constrained")
 
-spectrum = img.imread("spectrum.png")
 ax.imshow(spectrum, extent = [700, 400, 0, 15], aspect = 'auto', alpha = 0.1) 
 
 series = {1:"Lyman",
