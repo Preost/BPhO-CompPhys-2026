@@ -11,12 +11,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import random
 
-r = 0.01
 m = 1
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 dt = 0.1
 Dt = 0.3
-R = 1 #FIXME Calibrate to drawing r = 0.25, s=100
+R = 1 
 C = float(sys.argv[2]) if len(sys.argv) > 2 else 1
 M = int(sys.argv[3]) if len(sys.argv) > 3 else 100
 size = 10
@@ -65,7 +64,7 @@ while True: #t < 10:
     # points = ax.get_window_extent().width * fig.dpi / 72 #attempt at making large particle scale - for some reason doesn't seem to scale linearly
     # print(points) #1572.083333 
     ax.scatter(particles[...,0], particles[...,1], s=1)
-    ax.scatter(b[0],b[1],s = 2000, facecolors = 'none', edgecolors = 'red' )
+    ax.scatter(b[0],b[1],s = 2000 * R**2, facecolors = 'none', edgecolors = 'red' )
     ax.plot(pathx, pathy, color = 'red')
     ax.set_xlim(0,size)
     ax.set_ylim(0,size)

@@ -5,34 +5,36 @@ molar heat capacity of solids vs temperature for various
 atomic crystals such as gold, copper, iron.'''
 
 import matplotlib.pyplot as plt
+import matplotlib.image as img
 import numpy as np
 from constants import h, c, kB, R
 import warnings
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
-# PART 1: Planck Spectrum --------------------
-
 fig = plt.figure(num="Task 3 — Blackbody Radiation and Einstein's model of Molar Heat Capacity",  figsize = (9,4), layout = "constrained")
+
+# Planck Spectrum --------------------------------
+
 pk = fig.add_subplot(121)
-pk.set_title("Planck Spectrum")
-pk.set_ylabel("Spectral radiance / Wm⁻² /nm")
+pk.set_title("Planck Spectrum B(λ)")
+pk.set_ylabel("Spectral radiance / Wm⁻²sr⁻¹ nm⁻¹")
 pk.set_xlabel("Wavelength / nm")
 
-temps = [3000,4000,5000,6000]
+spectrum = img.imread("spectrum.png")
+pk.imshow(spectrum, extent = [700, 400, 0, 40000], aspect = 'auto', alpha = 0.1) 
 
+temps = [3000,4000,5000,6000]
 for T in temps:
-    w_data = []
-    i_data = []
-    for w in range(10, 2500, 10):
-        w_data.append(w)
-        i_data.append(((2*h*c**2)/((w*1e-9)**5)) * (1/(np.exp((h*c)/(w*1e-9*kB*T))-1)) / (np.pi * 1e9)) # FIXME this is a factor off from French's NOTE quick patch applied (the pi and 1e9)
-    pk.plot(w_data, i_data, label = f'{T}K')
+    w = np.linspace(10e-9, 2500e-9, 400)
+    b = ((2*h*c**2)/((w)**5)) * (1/(np.exp((h*c)/(w*kB*T))-1)) * 1e-9 
+    pk.plot(w*1e9, b, label = f'{T}K')
+# NOTE converting /m to /nm fixes factor of 1e9 -- ignore the factor of Pi as French is plotting irradiance not B(w)
 
 pk.set_xlim([0,2500])
-pk.set_ylim(bottom=0)
+pk.set_ylim([0,35000])
 pk.legend()
 
-# PART 2: Einstein ------------------------------
+# Einstein ---------------------------------------
 
 es = fig.add_subplot(122)
 es.set_title('Einstein Model of Solid Heat Capacity')
@@ -47,25 +49,15 @@ fE = {"Au": 0.2855e13,
       "Si": 1.0832e13,
       "C" : 3.7451e13}
 
-DP_limit = 3*R #NOTE Approximation - trying to change that results in a rabbit-hole
-es.plot([0,1000],[DP_limit, DP_limit], "0.8", linestyle="--", linewidth = 0.4)
-
 for element in fE:
-    T_data = []
-    C_data = []
-    for T in range(5, 900, 5):
-        x = (h*fE[element])/(kB*T)
-        try:
-            term = ((np.exp(x)-1)**2) 
-        except OverflowError:
-            continue
-        C = 3*R*(np.exp(x)*x**2)/term
-        C_data.append(C)
-        T_data.append(T)
-    es.plot(T_data, C_data, label = element)
+    T = np.linspace(5, 1100, 400)
+    x = (h*fE[element])/(kB*T)
+    C = 3*R*(np.exp(x)*x**2)/((np.exp(x)-1)**2) 
+    es.plot(T, C, label = element)
 
-es.set_xlim([0,800])
+DP_limit = 3*R #Approximation - trying to change that results in a rabbit-hole
+es.plot([0,1100],[DP_limit, DP_limit], "0.8", linestyle="--", linewidth = 0.4)
+es.set_xlim([0,1000])
 es.set_ylim(bottom=0)
-es.legend()
 
 plt.show()

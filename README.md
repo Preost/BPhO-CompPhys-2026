@@ -2,10 +2,12 @@
 
 ## TODO:
 * After ALs:
-    - Task 3
-        - FIX SCALING ON IRRADIANCE GRAPH (patch applied for now)
+    - Task 6
+        - line 25: set a proper case
     - Task 7
         - Verify formulae, although values now match
+    - Task 9
+        - check that dll/l should be able to exceed 1
     - MOs
         - expand matrix calcs to BH3
         - expand MOs to water, methane, etc
@@ -13,4 +15,4 @@
         - add "source" variable
         - show where position numbers are from / calculate them
     - Write paper on MOs
-    - Make video
+    - MAKE VIDEO

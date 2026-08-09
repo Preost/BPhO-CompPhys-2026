@@ -9,6 +9,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
 
+# Input Argument Handling ------------------------
+
 # NOTE if arguments are given (e.g python Task1.py 3 5 10000) then they will override the default values given here
 dim = int(sys.argv[1]) if len(sys.argv) > 1 else 3    # dimensions (2 or 3)
 walkers = int(sys.argv[2]) if len(sys.argv) > 2 else 10   # number of walks
@@ -18,11 +20,13 @@ length = 1 #can change this to random values
 if len(sys.argv) < 4:
     print(f"Less than 3 arguments found - using defaults ({walkers} walkers taking {steps} steps of length {length} in {dim}d). Try 'py Task1.py 3 1 100' for example to change this from within the terminal.")
 fig = plt.figure(num='Task 1 — Random Walk in 2D or 3D')
-fig.suptitle(f'Random Walks: {walkers} Walkers taking {steps} steps of length {length} in {dim}d')
+fig.suptitle(f'Random Walks: {walkers} Walkers taking {steps} steps in {dim}D space')
 if dim == 3:
     ax = fig.add_subplot(projection = '3d')
 elif dim == 2:
         ax = fig.add_subplot()
+
+# Walking ----------------------------------------
 
 def walks():
     history = np.empty((walkers,steps+1,dim))
@@ -51,18 +55,18 @@ def plot_walks():
     plt.grid()
     plt.show() 
 
-def update(val):
-    lim = val
+# Back-Walking -----------------------------------
+def update(val):#reverse walker
     ax.clear()
     if dim == 3:
         for w in range(walkers):
-            ax.plot(history[w,0:lim+1,0],history[w,0:lim+1,1],history[w,0:lim+1,2])
-            ax.plot(history[w,lim,0],history[w,lim,1],history[w,lim,2], "kx")
+            ax.plot(history[w,0:val+1,0],history[w,0:val+1,1],history[w,0:val+1,2])
+            ax.plot(history[w,val,0],history[w,val,1],history[w,val,2], "kx")
             ax.plot(0, 0, 0, 'k.')
     elif dim == 2:
         for w in range(walkers):
-            ax.plot(history[w,:lim+1,0],history[w,:lim+1,1])
-            ax.plot(history[w,lim,0],history[w,lim,1],"kx")
+            ax.plot(history[w,:val+1,0],history[w,:val+1,1])
+            ax.plot(history[w,val,0],history[w,val,1],"kx")
             ax.plot(0, 0, 'k.')
     fig.canvas.draw_idle()
 
