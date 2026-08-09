@@ -1,7 +1,8 @@
 # Commonly used constants and other eclectica used across our tasks.
 # All placed here for consistency
 
-from numpy import pi
+import numpy as np
+from matplotlib.image import imread
 
 A = 1                       #Hydrogen mass number (protium)
 u = 1.66054e-27
@@ -13,13 +14,14 @@ c = 2.99792458e8            #Speed of Light
 e = 1.602176620898e-19      #Elementary Charge
 e0 = 8.85418782e-12         #Permittivity of Free Space
 h = 6.62607015e-34          #Planck Constant
-h_ = h/(2*pi)               #Reduced Planck Constant (Js-1)
+h_ = h/(2*np.pi)               #Reduced Planck Constant (Js-1)
 kB = 1.380649e-23           #Boltzmann's
 me = 9.1093837e-31          #Electron mass
 mu = (me*M)/(me+M)          #
 mu = me                     # Approximation
-a0 = e0 * h ** 2 / (pi*me*e**2)                         # Bohr Rad
+a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
+<<<<<<< HEAD
 orbitals = {0:'S', 
             1:'P', 
             2: 'D', 
@@ -42,3 +44,8 @@ orbitals = {0:'S',
             19 : "X",
             20 : "Y",
             21 : "Z"}
+=======
+
+orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
+spectrum = imread("spectrum.png")
+>>>>>>> refs/remotes/origin/main

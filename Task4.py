@@ -5,9 +5,8 @@
 
 from numpy import linspace
 import matplotlib.pyplot as plt
-import matplotlib.image as img
 from matplotlib.widgets import CheckButtons
-from constants import h, e
+from constants import h, e, spectrum
 
 fig, ax = plt.subplots(num='Task 4 — Photoelectric Effect', figsize = (8,5), layout="constrained")
 ax.set_title('Photoelectron Stopping Voltage vs Photon Frequency')
@@ -16,7 +15,6 @@ ax.set_ylabel('Photoelectron Stopping Voltage / V')
 
 # Visible Light Spectrum -------------------------
 
-spectrum = img.imread("spectrum.png")
 ax.imshow(spectrum, extent = [3e8/700e-9, 3e8/400e-9, -10, 10], aspect = 'auto', alpha = 0.1)
 
 # Stopping Voltage -------------------------------
