@@ -21,7 +21,6 @@ mu = (me*M)/(me+M)          #
 mu = me                     # Approximation
 a0 = e0 * h ** 2 / (np.pi*me*e**2) # Bohr Rad
 a = me * a0 / (mu * atomic_Z)
-<<<<<<< HEAD
 orbitals = {0:'S', 
             1:'P', 
             2: 'D', 
@@ -44,8 +43,5 @@ orbitals = {0:'S',
             19 : "X",
             20 : "Y",
             21 : "Z"}
-=======
 
-orbitals = {0:'S', 1:'P', 2: 'D', 3:'F', 4:'G'}
 spectrum = imread("spectrum.png")
->>>>>>> refs/remotes/origin/main
