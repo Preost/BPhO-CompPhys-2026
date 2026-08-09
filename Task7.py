@@ -9,10 +9,7 @@ from constants import a0, c, e, me, h_
 
 a0 *= 1e10 #angstroms
 h_eV = h_/e #in eV rather than J
-alpha = 0.007297352564311 #Fine-structure constant
-#TODO a0 gives correct value for prob density plot but not for energy plot (a is used for that- where did we get that?)?
 #NOTE French uses h_ in Js in his code
-# a0m = h_/(m*c*alpha)
 fig, ax = plt.subplots(1,2,figsize=(10,5), num="Task 7 — Particle-in-a-box Solution to the Schrödinger Equation")
 fig.suptitle(f'Particle in a Box \n m={me}kg a₀={np.round(a0,4)}Å') 
 
@@ -33,13 +30,8 @@ ax[0].grid()
 
 # Probability Density ----------------------------
 
-# a2 = 0.533
-# n2 = 1
-t=1 #NOTE what does this even change?
-
-for n in quantum_n: #TODO check this stuff
-    # efactor = (-1j * En_data[n-1] * t)/h_eV # NOTE feels weird ot be calling En_data when we're using a different value for a
-    efactor = (-1j * (h_eV**2 * np.pi**2 * n**2)/(2*me*(a0**2))* t)/h_eV # NOTE right now I'm confused - I recalculated with the new a2 and it didn't change the graph one bit
+for n in quantum_n:
+    efactor = (-1j * (h_eV**2 * np.pi**2 * n**2)/(2*me*(a0**2)))/h_eV
     x = np.linspace(0,a0,200)
     prob = np.abs((2/a0)**0.5 * np.exp(efactor) *  np.sin((n*np.pi*x)/a0))**2
     ax[1].plot(x, prob, label=f'n={n}')    
