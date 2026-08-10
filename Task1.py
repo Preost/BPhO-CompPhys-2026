@@ -18,7 +18,6 @@ steps = int(sys.argv[3]) if len(sys.argv) > 3 else 1000  # Number of steps
 maxlength = int(sys.argv[4]) if len(sys.argv) > 4 else 1 # Maximum Step Length
 randstr = sys.argv[5] if len(sys.argv) > 5 else "false"  # Randomise Step
 randomiselength = randstr.lower() in ["1", "true", "t", "y"]
-print(randomiselength)
 
 lengthdesc = f"random length in range [0,{maxlength}]" if randomiselength else f"length {maxlength}"
 def getlength(length = maxlength, randomised = randomiselength):

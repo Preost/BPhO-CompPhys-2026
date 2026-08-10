@@ -4,8 +4,10 @@
 #  - GUI : textual serve app.py (n.b requires installing textual-serve and setting up PATH)
 
 from textual.app import App, ComposeResult
-from textual.containers import Vertical, VerticalScroll, Horizontal
-from textual.widgets import Header, Static, Input, Button
+from textual.containers import Vertical, VerticalScroll, Horizontal, Center
+from textual.widgets import Header, Static, Input, Button, RichLog
+from textual.events import Print
+from textual import work
 import subprocess
 import sys
 
@@ -148,13 +150,24 @@ PAGES = [
     },
 ]
 
-class Demo(App):
+class Console(RichLog):
+    def on_print(self, event: Print) -> None:
+        self.display = True
+
+        if event.stderr:
+            self.write(f"[red]{event.text}[/]")
+        else:
+            self.write(event.text)
+
+class BPhO(App):
     DEFAULT_CSS = """
     #header {height:3; dock:top; align-vertical:middle}
-    #marginned {width: 80%; align-horizontal:center}
+    #container {width: 70%; height: auto}
     #button_bar {height:3; dock:bottom; align-horizontal:center}
-    Input {margin: 1 4; align-horizontal:center;}
-    VerticalScroll {width: 100%; align-horizontal:center}
+    VerticalScroll {align: center top;}
+    Center {align: center top;}
+    Console {margin:0 4; height: auto; border: round $surface-lighten-2; background: $surface-darken-1; color: $text; padding: 0 1; dock:bottom}
+    Input {margin: 0 4; align-horizontal:center;}
     """
 
     page = int(sys.argv[1]) if len(sys.argv) > 1 else 0
@@ -163,9 +176,8 @@ class Demo(App):
         self.title = p["title"]
         self.sub_title = p["subtitle"] + f" (Page {self.page}/{len(PAGES)-1})"
         yield Header(id="header")
-        # with Vertical(id="marginned"):
         with VerticalScroll():
-            with Vertical(id="marginned"):
+            with Center(id="container"):
                 yield Static("\n")
                 yield Static(p["description"])
                 yield Static("\n")
@@ -175,6 +187,7 @@ class Demo(App):
                     for field, descriptor, default in zip(p["fields"],p["descriptors"],p["default_values"]):
                         yield Input(placeholder=descriptor + f" [{default}]", id=field)
                     yield Static("\n")
+                yield Console()
         with Horizontal(id="button_bar"):
             if self.page != 0:
                 yield Button("Previous", id="prev")
@@ -184,16 +197,31 @@ class Demo(App):
             else:
                 yield Button("Back to Start", id="next")
 
+    def write_to_console(self, text):
+        console = self.query_one(Console)
+        console.write(text)
+    
+    @work(thread=True)
+    def run_page(self):
+        p = PAGES[self.page]
+        args = []
+        for field, default in zip(p["fields"], p["default_values"]):
+            value = self.query_one(f"#{field}", Input).value
+            args.append(value if value != "" else default)
+        process = subprocess.Popen([sys.executable, "-u", p["script"], *args], 
+                                   stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT,
+                                   text=True)
+        for line in process.stdout:
+            self.call_from_thread( self.write_to_console, line.strip())
+        process.wait()
+        if process.returncode != 0:
+            self.call_from_thread(self.write_to_console, f"Script failed (exit code {process.returncode})")
+
     def on_button_pressed(self, event: Button.Pressed):
         match event.button.id:
             case "run":
-                p = PAGES[self.page]
-                args=[]
-                if len(p["fields"]) != 0:
-                    for field,default in zip(p["fields"],p["default_values"]):
-                        arg = self.query_one(f"#{field}", Input).value 
-                        args.append(arg if arg != "" else default)
-                subprocess.Popen([sys.executable, p["script"], *args])
+                self.run_page()
             case "next":
                 self.page = (self.page + 1) % len(PAGES)
                 self.refresh(recompose=True)
@@ -201,4 +229,4 @@ class Demo(App):
                 self.page = (self.page - 1) % len(PAGES)
                 self.refresh(recompose=True)
 
-Demo().run()
+BPhO().run()
