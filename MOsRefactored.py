@@ -42,7 +42,7 @@ C_p_2 = [[2.941249, 0.155916],
          [0.222290, 0.391957]]
 
 size = 5
-pix = 100 #keep divisible by 4 for tensor calcs?
+pix = 320 #keep divisible by 4 for tensor calcs?
 coords = np.linspace(-size, size, pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
 grid_spacing = 2*size/pix
@@ -73,10 +73,12 @@ def mat_calcs_v2(arrays, bcharges, bpos):
     T = np.empty((N, N))
 
     V_A = np.zeros_like(X)
+    n_electrons = 0
     seen = set()
     for ZA, RA in zip(bcharges, bpos):
         if (ZA, RA) not in seen:
             seen.add((ZA, RA))
+            n_electrons += ZA
             delta_x = X - RA[0]
             delta_y = Y - RA[1]
             delta_z = Z - RA[2]
@@ -97,7 +99,7 @@ def mat_calcs_v2(arrays, bcharges, bpos):
             potential = np.sum(arrays[i] * V_A * arrays[j])
             V[i, j] = potential
             V[j, i] = potential
-    return S, T, V
+    return S, T, V, n_electrons
 
 def two_electron_matrix(tensor, P):
     print(f"T {time.perf_counter()-starttime:.4}s\t two electron matrix")
@@ -108,9 +110,7 @@ def two_electron_matrix(tensor, P):
             kl_sum = 0
             for k in range(N):
                 for l in range(N):
-                    P_val = P[k][l]
-                    crap = tensor[i][j][l][k]- 0.5*tensor[i][k][l][j] #TODO rename this
-                    kl_sum += P_val * crap
+                    kl_sum += P[k][l] * tensor[i][j][l][k]- 0.5*tensor[i][k][l][j]
             G[i, j] = kl_sum
     return G
 
@@ -134,7 +134,7 @@ def poisson_solve(rho, kernel, rho_pad, start, end):
     V_pad = np.fft.ifftn(np.fft.fftn(rho_pad)*kernel).real
     return V_pad[start:end,start:end,start:end]
 
-def SCF(b_funcs, S, H):
+def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
     print(f"T {time.perf_counter()-starttime:.4}s\t SCF")
     N = len(b_funcs)
     WH_K = 1.75 #standard scaling
@@ -142,11 +142,11 @@ def SCF(b_funcs, S, H):
     H_sum = H_diag + H_diag.T
     P = 0.5 * WH_K * H_sum * S
     kxyz = np.fft.fftfreq(pix*2, d=grid_spacing) * 2*np.pi
-    KX, KY, KZ = np.meshgrid(kxyz, kxyz, kxyz, indexing='ij')
+    KX, KY, KZ = np.meshgrid(kxyz, kxyz, kxyz, indexing='ij',sparse='true')
     K2 = KX**2 + KY**2 + KZ**2
     kernel = np.zeros_like(K2)
     kernel[K2 != 0] = 4*np.pi/K2[K2 != 0]
-    kernel_fft = np.fft.fftn(kernel)
+    # kernel_fft = np.fft.fftn(kernel)
     start = pix//2
     end = start+pix
     rho_pad = np.zeros((2*pix,2*pix,2*pix))
@@ -156,16 +156,17 @@ def SCF(b_funcs, S, H):
     for i in range(N):
         for j in range(i,N):
             rho = b_funcs[i] * b_funcs[j]
-            poisson = poisson_solve(rho, kernel_fft, rho_pad, start, end)
+            poisson = poisson_solve(rho, kernel, rho_pad, start, end)
             V_pair[i,j] = poisson
             V_pair[j,i] = poisson
+
     X = sp.linalg.fractional_matrix_power(S, -0.5)
     A = np.einsum("ixyz,kxyz,jlxyz->ikjl", b_funcs, b_funcs, V_pair, optimize=True) * dV
-    converged = False
-    n_iter = 0
-    while converged == False:
+    n_occ = N//2
+
+    for n_iter in range(1,20):
         rho = np.einsum('ij,ixyz,jxyz->xyz', P, b_funcs, b_funcs, optimize=True)
-        H_J = poisson_solve(rho, kernel_fft, rho_pad, start, end)
+        H_J = poisson_solve(rho, kernel, rho_pad, start, end)
         J = np.einsum('ixyz,jxyz,xyz->ij', b_funcs, b_funcs, H_J, optimize=True) * dV
         K = np.einsum("kl,ijkl->ij",P,A)
         G = J - (0.5*K)
@@ -173,27 +174,27 @@ def SCF(b_funcs, S, H):
         F_prime = X.T @ F @ X
         energies, C_prime = np.linalg.eigh(F_prime)
         C = np.real_if_close(X @ C_prime)
-        n_occ = N//2
         C_occ = C[:, :n_occ]
-        P_new = 2*np.matmul(C_occ,C_occ.T)
+        P_new = 2 * C_occ @ C_occ.T
         delta_P = np.abs(P_new-P).max()
-        print(f"T {time.perf_counter()-starttime:.4}s\t", n_iter, delta_P,"\t", energies)
-        if delta_P < 1e-30 or n_iter > 20:
-            return C, energies
         n_iter += 1
         P = P_new
+        print(f"T {time.perf_counter()-starttime:.4}s\t", n_iter, delta_P,"\t", energies)
+        if delta_P < 1e-30:
+            break
+    return C, energies
 
 # Coefficient Matrix
 def build_C(b_funcs, b_Zs, b_Rs): #Basis Functions, Nuclear Charges, Nuclear Positions, Tetensor (from PyQInt)
     print(f"T {time.perf_counter()-starttime:.4}s\t build_C")
-    S, T, V = mat_calcs_v2(b_funcs, b_Zs, b_Rs)
+    S, T, V, n_electrons = mat_calcs_v2(b_funcs, b_Zs, b_Rs)
     S_eigenvals, S_eigenvecs = np.linalg.eigh(S)
     U = S_eigenvecs
     e_mat = np.diag(S_eigenvals)
     X_mat = np.matmul(U, np.real(sp.linalg.fractional_matrix_power(e_mat, -0.5)))
     H_core = np.add(T, V)
     # M_tensor = eri(b_funcs)
-    my_C, my_energies = SCF(b_funcs, S, H_core)
+    my_C, my_energies = SCF(b_funcs, S, H_core, n_electrons)
     return my_C, my_energies
     # G = two_electron_matrix(tensor, density)
     # F = np.add(H_core, G)
@@ -289,4 +290,4 @@ def molecular_orbital(molecule, MO, source):
     print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
     pl.show()
 
-molecular_orbital("H2O",4,"placeholder")
+molecular_orbital("BH3",2,"placeholder")
