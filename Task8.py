@@ -51,8 +51,11 @@ def setarrows(angle, depth, colour):
     ax[0].plot(x, y2, z2, color = colour)
 
 def probs(theta, phi):
-    c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2
-    q_mismatch = np.sin(phi-theta)**2
+    relangle = abs(phi - theta) %  np.pi
+    relangle = abs(min(relangle, np.pi - relangle))
+    # c_mismatch = 1-(np.cos(theta)*np.cos(phi))**2 - (np.sin(theta)*np.sin(phi))**2 #NOTE this is wrong and for incoherent
+    c_mismatch = 2/np.pi * relangle
+    q_mismatch = np.sin(relangle)**2
     return c_mismatch, q_mismatch
 
 # Interactivity and Sliders ----------------------

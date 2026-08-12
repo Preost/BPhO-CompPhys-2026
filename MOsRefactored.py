@@ -3,7 +3,6 @@ import pyvista as pv
 import scipy as sp
 import math
 from pyqint import HF, Molecule
-import cProfile
 import time
 starttime = time.perf_counter()
 
@@ -42,7 +41,7 @@ C_p_2 = [[2.941249, 0.155916],
          [0.222290, 0.391957]]
 
 size = 5
-pix = 320 #keep divisible by 4 for tensor calcs?
+pix = 100 #keep divisible by 4 for tensor calcs?
 coords = np.linspace(-size, size, pix)
 X, Y, Z = np.meshgrid(coords, coords, coords, indexing='ij')
 grid_spacing = 2*size/pix
@@ -67,12 +66,11 @@ def calc_coords(x, y, z, r, l, m, n, coeff_set):
 
 def mat_calcs_v2(arrays, bcharges, bpos):
     print(f"T {time.perf_counter()-starttime:.4}s\t mat_calcs_v2")
-    flarrays = [f.flatten() for f in arrays]
     N = len(arrays)
     S = np.empty((N, N))
     T = np.empty((N, N))
 
-    V_A = np.zeros_like(X)
+    V_A = np.zeros((pix,pix,pix))
     n_electrons = 0
     seen = set()
     for ZA, RA in zip(bcharges, bpos):
@@ -110,7 +108,7 @@ def two_electron_matrix(tensor, P):
             kl_sum = 0
             for k in range(N):
                 for l in range(N):
-                    kl_sum += P[k][l] * tensor[i][j][l][k]- 0.5*tensor[i][k][l][j]
+                    kl_sum += P[k][l] * (tensor[i][j][l][k] - 0.5*tensor[i][k][l][j])
             G[i, j] = kl_sum
     return G
 
@@ -129,7 +127,6 @@ def build_coulomb_integrals(b_funcs, kernel):
     return V
 
 def poisson_solve(rho, kernel, rho_pad, start, end):
-    rho_pad.fill(0)
     rho_pad[start:end,start:end,start:end] = rho
     V_pad = np.fft.ifftn(np.fft.fftn(rho_pad)*kernel).real
     return V_pad[start:end,start:end,start:end]
@@ -152,17 +149,19 @@ def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
     rho_pad = np.zeros((2*pix,2*pix,2*pix))
 
     print(f"T {time.perf_counter()-starttime:.4}s\t V_pair (poisson)")
-    V_pair = np.zeros((N,N,pix,pix,pix),dtype=float)
+    Vptime = time.perf_counter()
+    V_pair = np.zeros((N,N,pix,pix,pix),dtype=np.float16)
     for i in range(N):
         for j in range(i,N):
             rho = b_funcs[i] * b_funcs[j]
             poisson = poisson_solve(rho, kernel, rho_pad, start, end)
             V_pair[i,j] = poisson
             V_pair[j,i] = poisson
+    print(f"\t\tV_pair took {time.perf_counter()-Vptime:.4}s")
 
     X = sp.linalg.fractional_matrix_power(S, -0.5)
     A = np.einsum("ixyz,kxyz,jlxyz->ikjl", b_funcs, b_funcs, V_pair, optimize=True) * dV
-    n_occ = N//2
+    n_occ = n_electrons//2
 
     for n_iter in range(1,20):
         rho = np.einsum('ij,ixyz,jxyz->xyz', P, b_funcs, b_funcs, optimize=True)
@@ -204,7 +203,7 @@ def build_C(b_funcs, b_Zs, b_Rs): #Basis Functions, Nuclear Charges, Nuclear Pos
     # return C, energies
 
 # Switching Function & Plotter
-def molecular_orbital(molecule, MO, source):
+def molecular_orbital(molecule, MO_max, source):
     print(f"T {time.perf_counter()-starttime:.4}s\t switcher")
     mol_names = {"Hydrogen":"H2","Borane":"BH3","Water":"H2O","Methane":"CH4"}
     molecule.strip()
@@ -263,31 +262,32 @@ def molecular_orbital(molecule, MO, source):
     C, energies = build_C(AOs, charges, pos)
     # C, energies = res['orbc'], res['orbe']
     print(np.round(C - res['orbc'], 4))
-    psi = 0
-    for i in range(len(AOs)):
-        psi += AOs[i] * C[i][MO-1]
-    energy = energies[MO-1]
-    values = np.abs(psi) * np.sign(psi.real)
-    values /= np.abs(values).max()
+    for MO in range(MO_max):
+        psi = 0
+        for i in range(len(AOs)):
+            psi += AOs[i] * C[i][MO]
+        energy = energies[MO]
+        values = np.abs(psi) * np.sign(psi.real)
+        values /= np.abs(values).max()
 
-    energy = energy.real #for title
-    bond_or_anti = "Bonding" if energy < 0 else "Antibonding"
+        energy = energy.real #for title
+        bond_or_anti = "Bonding" if energy < 0 else "Antibonding"
 
-    grid = pv.StructuredGrid(X, Y, Z)
-    grid["values"] = values.ravel(order="F")
-    grid_point_data = grid.cell_data_to_point_data()
-    contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
-    node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-    pl = pv.Plotter()
-    if node.n_cells != 0:
-        node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
-        pl.remove_scalar_bar()
-        def toggle_node(flag):
-            node_mesh.SetVisibility(flag)
-        pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
-    pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-    pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV', font_size=12, shadow=True)
-    print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
-    pl.show()
+        grid = pv.StructuredGrid(X, Y, Z)
+        grid["values"] = values.ravel(order="F")
+        grid_point_data = grid.cell_data_to_point_data()
+        contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
+        node = grid_point_data.contour(isosurfaces=[0], scalars='values')
+        pl = pv.Plotter()
+        if node.n_cells != 0:
+            node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
+            pl.remove_scalar_bar()
+            def toggle_node(flag):
+                node_mesh.SetVisibility(flag)
+            pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
+        pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
+        pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV MO{MO}', font_size=12, shadow=True)
+        print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
+        pl.show()
 
-molecular_orbital("BH3",2,"placeholder")
+molecular_orbital("CH4",1,"placeholder")

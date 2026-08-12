@@ -33,7 +33,8 @@ fig.suptitle(f'{walkers} Walkers taking {steps} steps of {lengthdesc} in {dim}D 
 if dim == 3:
     ax = fig.add_subplot(projection = '3d')
 elif dim == 2:
-        ax = fig.add_subplot()
+    ax = fig.add_subplot()
+ax.set_aspect("equal")
 
 # Walking ----------------------------------------
 
@@ -70,9 +71,10 @@ def update(val):
             ax.plot(history[w,:val+1,0],history[w,:val+1,1])
             ax.plot(history[w,val,0],history[w,val,1],"kx")
             ax.plot(0, 0, 'k.')
+    ax.set_aspect("equal")
     fig.canvas.draw_idle()
 
-slider_ax = fig.add_axes([0.2, 0.05, 0.6, 0.02])
+slider_ax = fig.add_axes([0.2, 0.03, 0.6, 0.02])
 step_slider = Slider(
     label="Step No.",
     ax=slider_ax,
