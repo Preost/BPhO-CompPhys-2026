@@ -121,14 +121,14 @@ def build_coulomb_integrals(b_funcs, kernel):
             rho = b_funcs[i]*b_funcs[j]
             rho_pad.fill(0)
             rho_pad[start:end,start:end,start:end] = rho
-            V_pad = np.fft.ifftn(np.fft.fftn(rho_pad)*kernel).real
+            V_pad = sp.fft.ifftn(sp.fft.fftn(rho_pad)*kernel).real
             V[i,j] = V_pad[start:end,start:end,start:end]
             V[j,i] = V[i,j]
     return V
 
 def poisson_solve(rho, kernel, rho_pad, start, end):
     rho_pad[start:end,start:end,start:end] = rho
-    V_pad = np.fft.ifftn(np.fft.fftn(rho_pad)*kernel).real
+    V_pad = sp.fft.ifftn(sp.fft.fftn(rho_pad, workers = -1)*kernel, workers = -1).real
     return V_pad[start:end,start:end,start:end]
 
 def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
@@ -138,19 +138,18 @@ def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
     H_diag = np.diagonal(H)[:, np.newaxis]
     H_sum = H_diag + H_diag.T
     P = 0.5 * WH_K * H_sum * S
-    kxyz = np.fft.fftfreq(pix*2, d=grid_spacing) * 2*np.pi
+    kxyz = sp.fft.fftfreq(pix*2, d=grid_spacing) * 2*np.pi
     KX, KY, KZ = np.meshgrid(kxyz, kxyz, kxyz, indexing='ij',sparse='true')
     K2 = KX**2 + KY**2 + KZ**2
-    kernel = np.zeros_like(K2)
+    kernel = np.zeros_like(K2,dtype=np.complex64)
     kernel[K2 != 0] = 4*np.pi/K2[K2 != 0]
-    # kernel_fft = np.fft.fftn(kernel)
     start = pix//2
     end = start+pix
-    rho_pad = np.zeros((2*pix,2*pix,2*pix))
+    rho_pad = np.zeros((2*pix,2*pix,2*pix),dtype = np.float32)
 
     print(f"T {time.perf_counter()-starttime:.4}s\t V_pair (poisson)")
     Vptime = time.perf_counter()
-    V_pair = np.zeros((N,N,pix,pix,pix),dtype=np.float16)
+    V_pair = np.zeros((N,N,pix,pix,pix),dtype=np.float32)
     for i in range(N):
         for j in range(i,N):
             rho = b_funcs[i] * b_funcs[j]

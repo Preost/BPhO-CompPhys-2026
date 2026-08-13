@@ -18,9 +18,9 @@ else:
 
 size = (n-1)*10e-10 if n >1 else 5e-10
 
-r_space = np.linspace(0, size, 100, dtype=np.float32) #radius
-t_space = np.linspace(0, np.pi, 100, dtype=np.float32) #elev
-p_space = np.linspace(0, 2*np.pi, 200, dtype=np.float32) #azi
+r_space = np.linspace(0, size, 200, dtype=np.float32) #radius
+t_space = np.linspace(0, np.pi, 200, dtype=np.float32) #elev
+p_space = np.linspace(0, 2*np.pi, 400, dtype=np.float32) #azi
 R, THETA, PHI = np.meshgrid(r_space, t_space, p_space, indexing="ij", sparse = "true")
 
 L = sspec.genlaguerre(n-l-1,2*l+1)
@@ -47,7 +47,7 @@ def plot():
     contours = grid.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
     node = grid.contour(isosurfaces=[0], scalars='values')
     pl = pv.Plotter()
-    if node.n_cells != 0: #TODO fix this at extreme edge
+    if node.n_cells != 0:
         node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
         pl.remove_scalar_bar()
         def toggle_node(flag):

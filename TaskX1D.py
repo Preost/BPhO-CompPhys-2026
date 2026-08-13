@@ -42,9 +42,9 @@ def calculate1D(r, theta, phi, n, l, m):
     norm = np.sqrt(sspec.factorial(n-l-1)/(2*n*sspec.factorial(n+l))) * (2/(a*n))**1.5
     R *= norm
     # Angular 
-    if m < 0: omega = sspec.sph_harm_y(l, -1*m, theta, phi) - sspec.sph_harm_y(l, m, theta, phi) 
+    if m < 0: omega = 1j/np.sqrt(2) * (sspec.sph_harm_y(l, m, theta, phi) - (-1)**m * sspec.sph_harm_y(l, -1*m, theta, phi))
     elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
-    elif m > 0: omega = sspec.sph_harm_y(l, m, theta, phi) + sspec.sph_harm_y(l, -1*m, theta, phi) 
+    elif m > 0: omega = 1/np.sqrt(2) * (sspec.sph_harm_y(l, -1*m, theta, phi) + (-1)**m * sspec.sph_harm_y(l, m, theta, phi))    
     psi = R * omega
     # return np.abs(psi)**2
     ax.plot(r,np.abs(psi)**2)
@@ -88,9 +88,9 @@ def plot1D(r_max, n, l, m):
         initcolor='white')
     phi_slider.on_changed(update)
 
-    fig.suptitle(f"Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}")
+    fig.suptitle(f"Hydrogenic Orbital {n}{orbitals[l]}: |ψ|² vs r \n n,l,m=({n},{l},{m}) Z={atomic_Z}")
     ax.set_xlabel("r / m")
-    ax.set_ylabel("Probability Density")
+    ax.set_ylabel("Probability Density |ψ|²")
     plt.show()
 
 if n > 0 and l >= 0 and l < n and np.abs(m) <= l:

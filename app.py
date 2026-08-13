@@ -39,8 +39,8 @@ PAGES = [
         "description": "Animates the movement of a large particle colliding with many smaller particles.",
         "notes": "This task took a surprising amount of time to get the collision physics to work properly. We thought we'd solved it but then noticed that some particles were 'getting stuck' oscillating to and fro on the box edges or on the circumference of our large particle. Eventually we solved this by tightening the cases which cause collisions to occur to include velocity. \n\nA sign error resulted in very oblique collisions bouncing back on themselves rather than deflecting, which took some time to notice (at the time we had random impulses on all the small particles) and then hunt down - but we found it eventually. \n\nWe also experimented with making collisions not perfectly elastic, which does exactly what you'd expect - kinetic energy leaves the system over time.",
         "fields": ["number_of_small_particles","coefficient_of_restitution","rel_mass_of_big_particle"],
-        "descriptors": ["Number of Small Particles","Coefficient of Restitution","Relative Mass of Big Particle"],
-        "default_values": ["200", "1", "100"],
+        "descriptors": ["Number of Small Particles","Coefficient of Restitution","Relative Mass of Big Particle","Ticks per Frame"],
+        "default_values": ["200", "1", "100","5"],
     },
     {
         "title": "Task 3",

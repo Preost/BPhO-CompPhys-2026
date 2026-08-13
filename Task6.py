@@ -22,16 +22,14 @@ ax = fig.add_axes([0.1, 0.1, 0.6, 0.75], projection='polar')
 
 def rings(V):
     l = h*(2*me*e*V)**-.5
-    for i,d in enumerate(ds):
+    for d in ds:
         n_max = int(np.floor(2*d/l))
         for n in range(1, n_max+1):
             phi = 2*np.arcsin(n*l/(2*d)) 
             x = r*np.sin(2*phi)
             if x > 0:
                 theta = np.linspace(0, 2*np.pi, 600)
-                # I_n = 1 / (n**1.2)
-                I_n = 1 / (1 + 0.5*(n-1))
-                I = 0.2 + 0.8*I_n #approximate for changing intensity of colour but keeps everything visible
+                I = 0.2 + 0.8*(1 / (1 + (n-1))) # meaningless value used to add some variation to colours
                 opacity = 0.8
                 if phi > np.pi/4:
                     opacity = 0.5

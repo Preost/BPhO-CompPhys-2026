@@ -11,10 +11,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import random
 from numba import njit
-import time
 
 m = 1 # mass of small ps
-n = int(sys.argv[1]) if len(sys.argv) > 1 else 200 # Number of small ps
+n = int(sys.argv[1]) if len(sys.argv) > 1 else 20 # Number of small ps
 dt = 0.05 #time interval
 R = 1 #Radius of hitbox
 R2 = R*R
@@ -22,6 +21,7 @@ bigsize = 2500 * R ** 2.2  #pyplot scales really strangely - a factor of ^2.2 se
 C = float(sys.argv[2]) if len(sys.argv) > 2 else 1 #coeff of restitution
 M = int(sys.argv[3]) if len(sys.argv) > 3 else 20 #mass of big particle
 size = 10 #size of area
+tickratio = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 
 ps = np.array([[random.uniform(0,size),random.uniform(0,size), random.uniform(-1,1), random.uniform(-1,1)] for i in range (0,n)])
 b = np.array([size/2,size/2,0,0])
@@ -33,7 +33,7 @@ recenty = []
 fig = plt.figure(num='Task 2 — Brownian Motion Simulation in 2D', figsize = [5,5])
 ax = fig.add_subplot(adjustable="box")
 plt.get_current_fig_manager().window.resizable(False, False) #blocking window resizing becuase scaling of large particle breaks down
-fig.suptitle(f'Brownian Motion n={n}, M/m = {M/m}, R = {R}, e = {C}')
+fig.suptitle(f'Brownian Motion n={n}, M/m = {M/m}, R = {R}, \n e = {C}, ticks / frame = {tickratio}')
 ax.set_xlim(0, size)
 ax.set_ylim(0, size)
 ax.set_aspect('equal')
@@ -62,9 +62,7 @@ def big_small_collide(ps, b, R2, C, M, m):
     return collided_small
 
 tick = 0
-start = time.perf_counter()
 while True:
-    tickpoint = time.perf_counter()
     collided_wall = False
     hit_x = ((ps[:, 0] > size) & (ps[:, 2] > 0)) | ((ps[:, 0] < 0) & (ps[:, 2] < 0)) #don't like having to use maths operators rahter than and/or but it works on arrays
     ps[hit_x, 2] *= -C
@@ -88,12 +86,10 @@ while True:
         pathy.append(b[1])
         recentx.clear()
         recenty.clear()
-    recent.set_data(recentx, recenty)
-    path.set_data(pathx,pathy)
-    smalls_scatter.set_offsets(ps[:, :2])
-    big_scatter.set_offsets([[b[0], b[1]]])
     tick += 1
-    plt.pause(0.001)
-    timepoint = time.perf_counter() - start
-    ticktime = time.perf_counter() - tickpoint
-    print(tick, timepoint, len(recentx), ticktime, 1/ticktime)
+    if tick % tickratio == 0:
+        recent.set_data(recentx, recenty)
+        path.set_data(pathx,pathy)
+        smalls_scatter.set_offsets(ps[:, :2])
+        big_scatter.set_offsets([[b[0], b[1]]])
+        plt.pause(0.001)
