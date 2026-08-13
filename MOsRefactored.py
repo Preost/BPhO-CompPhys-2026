@@ -40,6 +40,15 @@ C_p_2 = [[2.941249, 0.155916],
          [0.683483, 0.607684],
          [0.222290, 0.391957]]
 
+N_s_1 = [[99.106169, 0.154329],
+         [18.052312, 0.535328],
+         [4.885660, 0.444635]]
+N_s_2 = [[3.780456, -0.099967],
+         [0.878497, 0.399513],
+         [0.285714, 0.700115]]
+N_p_2 = [[3.780456, 0.155916],
+         [0.878497, 0.607684],
+         [0.285714, 0.391957]]
 size = 5
 pix = 100 #keep divisible by 4 for tensor calcs?
 coords = np.linspace(-size, size, pix)
@@ -178,7 +187,7 @@ def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
         n_iter += 1
         P = P_new
         print(f"T {time.perf_counter()-starttime:.4}s\t", n_iter, delta_P,"\t", energies)
-        if delta_P < 1e-30:
+        if delta_P < 1e-9:
             break
     return C, energies
 
@@ -204,7 +213,7 @@ def build_C(b_funcs, b_Zs, b_Rs): #Basis Functions, Nuclear Charges, Nuclear Pos
 # Switching Function & Plotter
 def molecular_orbital(molecule, MO_max, source):
     print(f"T {time.perf_counter()-starttime:.4}s\t switcher")
-    mol_names = {"Hydrogen":"H2","Borane":"BH3","Water":"H2O","Methane":"CH4"}
+    mol_names = {"Hydrogen":"H2","Borane":"BH3","Water":"H2O","Methane":"CH4","Ammonia":"NH3"}
     molecule.strip()
     if molecule in mol_names:
         molecule = mol_names[molecule]
@@ -249,6 +258,16 @@ def molecular_orbital(molecule, MO_max, source):
             mol.add_atom('H', *pos[6])
             mol.add_atom('H', *pos[7])
             mol.add_atom('H', *pos[8])
+        case "NH3":
+            pos = ((0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (1.785, 0, 0.682), (-0.893, 1.546, 0.682), (-0.893, -1.546, 0.682))
+            charges = (7, 7, 7, 7, 7, 1, 1, 1)
+            coeffs = (N_s_1, N_s_2, N_p_2, N_p_2, N_p_2, H_s_1, H_s_1, H_s_1)
+            ints = ((0, 0, 0), (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, 0), (0, 0, 0), (0, 0, 0))
+            mol = Molecule('NH3')
+            mol.add_atom('N', *pos[0])
+            mol.add_atom('H', *pos[5])
+            mol.add_atom('H', *pos[6])
+            mol.add_atom('H', *pos[7])
         case _:
             print("Molecule name not recognised. This program accepts the following formulae and names (case-sensitive):\n", mol_names)
             return
@@ -285,8 +304,8 @@ def molecular_orbital(molecule, MO_max, source):
                 node_mesh.SetVisibility(flag)
             pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
         pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-        pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV MO{MO}', font_size=12, shadow=True)
+        pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV MO{MO+1}', font_size=12, shadow=True)
         print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
         pl.show()
 
-molecular_orbital("CH4",1,"placeholder")
+molecular_orbital("NH3",8,"placeholder")
