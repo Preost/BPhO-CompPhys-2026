@@ -50,7 +50,7 @@ def plot():
     if node.n_cells != 0:
         node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
         pl.remove_scalar_bar()
-        def toggle_node(flag):
+def toggle_node(flag):
             node_mesh.SetVisibility(flag)
         pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
     pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)

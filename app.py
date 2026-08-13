@@ -5,7 +5,7 @@
 
 from textual.app import App, ComposeResult
 from textual.containers import Vertical, VerticalScroll, Horizontal, Center
-from textual.widgets import Header, Static, Input, Button, RichLog
+from textual.widgets import Header, Static, Input, Button, RichLog, Label, RadioSet
 from textual.events import Print
 from textual import work
 import subprocess
@@ -129,25 +129,15 @@ PAGES = [
         "default_values": ["3","2","1"],
     },
     {
-        "title": "EXTENSION TASK",
-        "subtitle": "Molecular Orbitals for H2, BH3, H20, and CH4",
-        "script": "MOs.py",
-        "description": "Enter a message.",
-        "notes": "Enter a message.",
-        "fields": ["Message"],
-        "descriptors": [],
-        "default_values": [],
-    },
-    {
-        "title": "placeholder",
-        "subtitle": "Runs placeholder.py",
-        "script": "placeholder.py",
-        "description": "Enter a message.",
-        "notes": "Enter a message.",
-        "fields": ["Message"],
-        "descriptors": [],
-        "default_values": [],
-    },
+        "title": "Extension Task",
+        "subtitle": "Molecular Orbitals",
+        "script": "MOsRefactored.py",
+        "description": "Shows 3D isosurface plots of the molecular orbitals of basic molecules",
+        "notes": "More information about these plots is available in our paper. These orbitals can take up to a minute to calculate and render. The MO coefficients are calculated by us, but the energy values are taken from PyQInt. Available molecules are: Hydrogen (H2), Borane (BH3), Water (H2O), Methane (CH4), Ammonia (NH3).",
+        "fields": ["mol", "MO"],
+        "descriptors": ["Molecule (name or formula)", "Molecular Orbital"],
+        "default_values": ["H2", "1"]
+    }
 ]
 
 class Console(RichLog):

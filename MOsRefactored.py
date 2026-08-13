@@ -3,6 +3,7 @@ import pyvista as pv
 import scipy as sp
 import math
 from pyqint import HF, Molecule
+import sys
 import time
 starttime = time.perf_counter()
 
@@ -49,6 +50,14 @@ N_s_2 = [[3.780456, -0.099967],
 N_p_2 = [[3.780456, 0.155916],
          [0.878497, 0.607684],
          [0.285714, 0.391957]]
+
+if len(sys.argv) < 3:
+    mol, MO = "H2", 1
+    print(f"Molecule and molecular orbital missing in system arguments - running instead with script values H2, MO 1. Try calling as 'py MOsRefactored.py H2 1'.")
+else:
+    mol = sys.argv[1]
+    MO = int(sys.argv[2])
+
 size = 5
 pix = 100 #keep divisible by 4 for tensor calcs?
 coords = np.linspace(-size, size, pix)
@@ -136,7 +145,7 @@ def build_coulomb_integrals(b_funcs, kernel):
     return V
 
 def poisson_solve(rho, kernel, rho_pad, start, end):
-    rho_pad[start:end,start:end,start:end] = rho
+    rho_pad[start:end,start:end,start:end] = rho.real
     V_pad = sp.fft.ifftn(sp.fft.fftn(rho_pad, workers = -1)*kernel, workers = -1).real
     return V_pad[start:end,start:end,start:end]
 
@@ -169,7 +178,7 @@ def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
 
     X = sp.linalg.fractional_matrix_power(S, -0.5)
     A = np.einsum("ixyz,kxyz,jlxyz->ikjl", b_funcs, b_funcs, V_pair, optimize=True) * dV
-    n_occ = n_electrons//2
+    n_occ = int(n_electrons//2)
 
     for n_iter in range(1,20):
         rho = np.einsum('ij,ixyz,jxyz->xyz', P, b_funcs, b_funcs, optimize=True)
@@ -184,9 +193,9 @@ def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
         C_occ = C[:, :n_occ]
         P_new = 2 * C_occ @ C_occ.T
         delta_P = np.abs(P_new-P).max()
-        n_iter += 1
         P = P_new
-        print(f"T {time.perf_counter()-starttime:.4}s\t", n_iter, delta_P,"\t", energies)
+        # print(f"T {time.perf_counter()-starttime:.4}s\t", n_iter, delta_P,"\t", energies)
+        print(f"T {time.perf_counter()-starttime:.4}s\t", f"Iter {n_iter}", f"delta P {delta_P}")
         if delta_P < 1e-9:
             break
     return C, energies
@@ -211,7 +220,7 @@ def build_C(b_funcs, b_Zs, b_Rs): #Basis Functions, Nuclear Charges, Nuclear Pos
     # return C, energies
 
 # Switching Function & Plotter
-def molecular_orbital(molecule, MO_max, source):
+def molecular_orbital(molecule, MO, source):
     print(f"T {time.perf_counter()-starttime:.4}s\t switcher")
     mol_names = {"Hydrogen":"H2","Borane":"BH3","Water":"H2O","Methane":"CH4","Ammonia":"NH3"}
     molecule.strip()
@@ -271,6 +280,9 @@ def molecular_orbital(molecule, MO_max, source):
         case _:
             print("Molecule name not recognised. This program accepts the following formulae and names (case-sensitive):\n", mol_names)
             return
+    if MO > len(pos) or MO ==0:
+        print(f"Invalid molecular orbital, maximum MOs are: \nH2: 2\nBH3: 8\nH2O: 7\nCH4: 9\nNH3: 8")
+        return
     AOs = []
     for i in range(len(pos)):
         CGF = calc_coords(X, Y, Z, pos[i], *ints[i], coeffs[i])
@@ -278,34 +290,35 @@ def molecular_orbital(molecule, MO_max, source):
         AOs.append(CGF)
     res = HF(mol, 'sto3g').rhf()
     C, energies = build_C(AOs, charges, pos)
+    energies = res['orbe']
     # C, energies = res['orbc'], res['orbe']
-    print(np.round(C - res['orbc'], 4))
-    for MO in range(MO_max):
-        psi = 0
-        for i in range(len(AOs)):
-            psi += AOs[i] * C[i][MO]
-        energy = energies[MO]
-        values = np.abs(psi) * np.sign(psi.real)
-        values /= np.abs(values).max()
+    # print(np.round(C - res['orbc'], 4))
+    # for MO in range(MO_max):
+    psi = 0
+    for i in range(len(AOs)):
+        psi += AOs[i] * C[i][MO-1]
+    energy = energies[MO-1]
+    values = np.abs(psi) * np.sign(psi.real)
+    values /= np.abs(values).max()
 
-        energy = energy.real #for title
-        bond_or_anti = "Bonding" if energy < 0 else "Antibonding"
+    energy = energy.real #for title
+    bond_or_anti = "Bonding" if energy < 0 else "Antibonding"
 
-        grid = pv.StructuredGrid(X, Y, Z)
-        grid["values"] = values.ravel(order="F")
-        grid_point_data = grid.cell_data_to_point_data()
-        contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
-        node = grid_point_data.contour(isosurfaces=[0], scalars='values')
-        pl = pv.Plotter()
-        if node.n_cells != 0:
-            node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
-            pl.remove_scalar_bar()
-            def toggle_node(flag):
-                node_mesh.SetVisibility(flag)
-            pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
-        pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
-        pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV MO{MO+1}', font_size=12, shadow=True)
-        print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
-        pl.show()
+    grid = pv.StructuredGrid(X, Y, Z)
+    grid["values"] = values.ravel(order="F")
+    grid_point_data = grid.cell_data_to_point_data()
+    contours = grid_point_data.contour(isosurfaces=[-0.8, -0.4, -0.2, -0.1, 0.1, 0.2, 0.4, 0.8], scalars="values")
+    node = grid_point_data.contour(isosurfaces=[0], scalars='values')
+    pl = pv.Plotter()
+    if node.n_cells != 0:
+        node_mesh = pl.add_mesh(node, scalars=node['values'], color='green', opacity=0.2)
+        pl.remove_scalar_bar()
+        def toggle_node(flag):
+            node_mesh.SetVisibility(flag)
+        pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
+    pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
+    pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV MO{MO}', font_size=12, shadow=True)
+    print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
+    pl.show()
 
-molecular_orbital("NH3",8,"placeholder")
+molecular_orbital(mol, MO,"placeholder")
