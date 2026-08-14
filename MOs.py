@@ -53,7 +53,7 @@ N_p_2 = [[3.780456, 0.155916],
 
 if len(sys.argv) < 3:
     mol, MO = "H2", 1
-    print(f"Molecule and molecular orbital missing in system arguments - running instead with script values H2, MO 1. Try calling as 'py MOsRefactored.py H2 1'.")
+    print(f"Molecule and molecular orbital missing in system arguments - running instead with script values {mol}, {MO}. Try calling as 'py MOsRefactored.py H2 1'.")
 else:
     mol = sys.argv[1]
     MO = int(sys.argv[2])
@@ -319,6 +319,6 @@ def molecular_orbital(molecule, MO, source):
     pl.add_mesh(contours, scalars=contours["values"], cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
     pl.add_title(f'{molecule} {key} {bond_or_anti}\nEnergy: {energy:.4f}Ht,  {energy*27.211:.4f}eV MO{MO}', font_size=12, shadow=True)
     print(f"T {time.perf_counter()-starttime:.4}s\t Rendered!")
-    pl.show()
+    pl.show(title = "Extension Task — Molecular Orbitals")
 
 molecular_orbital(mol, MO,"placeholder")

@@ -55,8 +55,8 @@ def plot():
     pl.add_checkbox_button_widget(toggle_node, value=True, color_on = "black", color_off = "white")
     pl.add_mesh(contours, scalars="values", cmap="seismic", clim=(-0.5, 0.5), opacity=0.5)
     pl.add_title(f'Hydrogenic Orbital {n}{orbitals[l]}\n n,l,m=({n},{l},{m}) Z={atomic_Z}', font_size=12, shadow=True)
-    pl.show()
+    pl.show(title = "Task 10.3 — Hydrogenic Orbitals (3D)")
 
 if n > 0 and l >= 0 and l < n and np.abs(m) <= l:
-    plot(title = "Task 10.3 — Hydrogenic Orbitals (3D)"))
+    plot()
 else: print(f"Invalid values for n, l, m ({n}, {l}, {m}) encountered. Please ensure\n 1. n > 0 \n 2. 0 <= l < n \n 3. -l <= m <= l")
