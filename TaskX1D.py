@@ -46,7 +46,6 @@ def calculate1D(r, theta, phi, n, l, m):
     elif m == 0: omega = sspec.sph_harm_y(l, m, theta, phi)
     elif m > 0: omega = 1/np.sqrt(2) * (sspec.sph_harm_y(l, -1*m, theta, phi) + (-1)**m * sspec.sph_harm_y(l, m, theta, phi))    
     psi = R * omega
-    # return np.abs(psi)**2
     ax.plot(r,np.abs(psi)**2)
 
 def plot1D(r_max, n, l, m):
@@ -58,9 +57,7 @@ def plot1D(r_max, n, l, m):
 
     def update(val):
         ax.clear()
-        # print(theta_slider.val,phi_slider.val)
         calculate1D(r_vals, theta_slider.val, phi_slider.val, n, l, m)
-        #NOTE added the following two lines in- not sure if it looks better or worse
         ax.set_xlabel("r / m")
         ax.set_ylabel("Probability Density")
         fig.canvas.draw_idle()
@@ -74,7 +71,6 @@ def plot1D(r_max, n, l, m):
         valinit=init_theta,
         orientation = 'vertical',
         initcolor='white')
-    # TODO add axis marks and ticks
     theta_slider.on_changed(update)
 
     phax.set_title("φ (Azi)", color="0", pad=10)

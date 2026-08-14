@@ -29,7 +29,7 @@ def rings(V):
             x = r*np.sin(2*phi)
             if x > 0:
                 theta = np.linspace(0, 2*np.pi, 600)
-                I = 0.2 + 0.8*(1 / (1 + (n-1))) # meaningless value used to add some variation to colours
+                I = 0.2 + 0.8*(1 / (1 + (n-1))) #Adding variation to colours
                 opacity = 0.8
                 if phi > np.pi/4:
                     opacity = 0.5
@@ -50,7 +50,7 @@ def update(val):
     ax3.clear()
     l = h*(2*me*e*val)**-.5
     n=1
-    val_phi_d1 = 2*np.arcsin(n*l/(2*ds[0]))#d1 = 0.123e-9
+    val_phi_d1 = 2*np.arcsin(n*l/(2*ds[0]))
     val_phi_d2 = 2*np.arcsin(n*l/(2*ds[1]))
     ax3.plot(Pd1, Vs, color='black', label=f'{np.round(ds[0]*1e9, 3)}', zorder=0)
     ax3.plot(Pd2, Vs, color='grey', label=f'{np.round(ds[1]*1e9, 3)}', zorder=0)

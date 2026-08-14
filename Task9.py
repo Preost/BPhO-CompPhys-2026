@@ -3,7 +3,6 @@
    - fractional wavelength shift delta-lambda/lambda, 
    - electron recoil speed v 
    - electron recoil angle phi'''
-# EXTENSION implement binding energy for hydrogen as tax on electron?
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -16,7 +15,7 @@ def plots(energy):
     tdata = np.linspace(0.01,np.pi,400) #0.01 to avoid divide by zero
     l = h * c/(energy*1000*e)
     dll = h*(1-np.cos(tdata))/(me*c)
-    ldata = dll / l #TODO checkthis - should it be >1?
+    ldata = dll / l
     vdata = (1-((me*c**2)/((h*c/l)-(h*c/(dll+l))+(me*c**2)))**2)**0.5
     pdata = np.arctan(1/((1+h/(me*c*l))*np.tan(tdata/2)))
     ax[0,0].plot(tdata,ldata, label=f'{energy}keV')

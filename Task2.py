@@ -4,7 +4,6 @@ some of which collide with a large particle of mass M and radius R.
 Use a random walk to model the smaller ps, and conservation 
 of momentum to model collisions with the larger particle. 
 Animate the subsequent motion of the system.'''
-# EXTENSION Dr French mentioned adding microscope focus blur (ie make ps not on a plane translucent/smaller?) as a cool idea.
 
 import sys
 import numpy as np
@@ -64,7 +63,7 @@ def big_small_collide(ps, b, R2, C, M, m):
 tick = 0
 while True:
     collided_wall = False
-    hit_x = ((ps[:, 0] > size) & (ps[:, 2] > 0)) | ((ps[:, 0] < 0) & (ps[:, 2] < 0)) #don't like having to use maths operators rahter than and/or but it works on arrays
+    hit_x = ((ps[:, 0] > size) & (ps[:, 2] > 0)) | ((ps[:, 0] < 0) & (ps[:, 2] < 0))
     ps[hit_x, 2] *= -C
     hit_y = ((ps[:, 1] > size) & (ps[:, 3] > 0)) | ((ps[:, 1] < 0) & (ps[:, 3] < 0))
     ps[hit_y, 3] *= -C
