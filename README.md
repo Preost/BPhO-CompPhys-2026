@@ -3,7 +3,7 @@ This repo contains a collection of scripts we wrote as part of our submission to
 
 As well as entries for the 10 core tasks (Task1.py through to TaskX3D.py), we have produced the following:
  - Molecular orbitals (MOs.py)
- - A paper desctibing how we produced MOs
+ - A paper describing how we produced MOs, covering the matrix maths and what we did to make it run in a reasonable amount of time.
  - A cross-platform interface (terminal or browser on windows, mac, or linux)
 
 ### What's what:
@@ -18,7 +18,7 @@ As well as entries for the 10 core tasks (Task1.py through to TaskX3D.py), we ha
  - scipy
  - matplotlib
  - pyvista
- - PyQInt (for molecular orbitals)
+ - pyqint (for molecular orbitals)
  - textual, textual-dev, and textual-serve (for the graphical interface)
 n.b if you want to use textual in your browser rather than in a terminal emulator, you will need to ensure your PATH variable is set up correctly so you can run "textual serve" - you should be shown which directory to add when you install it.
 
