@@ -6,7 +6,13 @@ As well as entries for the 10 core tasks (Task1.py through to TaskX3D.py), we ha
  - A paper desctibing how we produced MOs
  - A cross-platform interface (terminal or browser on windows, mac, or linux)
 
-Requirements for running this:
+### What's what:
+ - paper.pdf is our paper, written in LaTeX.
+ - browserstart.bat is a batch script which runs textual serve and opens the correct port (http://localhost:8000) in your default browser for the app to render on.
+ - app.py is the main app code
+ - like app.py, the other python files solve the tasks in their names.
+
+### Requirements for running this:
  - Python
  - numpy
  - scipy
@@ -15,6 +21,4 @@ Requirements for running this:
  - PyQInt (for molecular orbitals)
  - textual, textual-dev, and textual-serve (for the graphical interface)
 n.b if you want to use textual in your browser rather than in a terminal emulator, you will need to ensure your PATH variable is set up correctly so you can run "textual serve" - you should be shown which directory to add when you install it.
-
-
 

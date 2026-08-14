@@ -177,7 +177,7 @@ def SCF(b_funcs, S, H, n_electrons): #Self-Consistent Field Procedure
     print(f"\t\tV_pair took {time.perf_counter()-Vptime:.4}s")
 
     X = sp.linalg.fractional_matrix_power(S, -0.5)
-    A = np.einsum("ixyz,kxyz,jlxyz->ikjl", b_funcs, b_funcs, V_pair, optimize=True) * dV
+    A = np.einsum("ixyz,jxyz,klxyz->ijkl", b_funcs, b_funcs, V_pair, optimize=True) * dV
     n_occ = int(n_electrons//2)
 
     for n_iter in range(1,20):
