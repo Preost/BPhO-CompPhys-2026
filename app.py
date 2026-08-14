@@ -1,4 +1,4 @@
-# Textual Terminal/Browser App
+# Extension: Terminal/Browser App using the Textual library
 # Use this to navigate the other tasks via TUI or GUI.
 #  - TUI : python app.py
 #  - GUI : textual serve app.py (n.b requires installing textual-serve and setting up PATH)
@@ -115,7 +115,7 @@ PAGES = [
         "description": "Shows an XY-plane for quantum numbels n, l, m",
         "notes": "",
         "script": "TaskX2D.py",
-        "descriptors": ["n","l","m"], #TODO add size/pixelwidth calls
+        "descriptors": ["n","l","m"],
         "default_values": ["3","2","1"],
     },   
     {
@@ -125,15 +125,15 @@ PAGES = [
         "description": "Shows a 3D voxel-like plot for quantum numbels n, l, m",
         "notes": "",
         "fields": ["n","l","m"],
-        "descriptors": ["n","l","m"], #TODO add size/pixelwidth calls
+        "descriptors": ["n","l","m"],
         "default_values": ["3","2","1"],
     },
     {
         "title": "Extension Task",
         "subtitle": "Molecular Orbitals",
-        "script": "MOsRefactored.py",
+        "script": "MOs.py",
         "description": "Shows 3D isosurface plots of the molecular orbitals of basic molecules",
-        "notes": "More information about these plots is available in our paper. These orbitals can take up to a minute to calculate and render. The MO coefficients are calculated by us, but the energy values are taken from PyQInt. Available molecules are: Hydrogen (H2), Borane (BH3), Water (H2O), Methane (CH4), Ammonia (NH3).",
+        "notes": "More information about these plots is available in our paper. Please note: some orbitals can take up to a minute to calculate and render - we have timestamps for different stages and functions so you know what's going on. The MO coefficients are calculated by us, but the energy values are taken from PyQInt. Available molecules are: Hydrogen (H2), Borane (BH3), Water (H2O), Methane (CH4), Ammonia (NH3). Our program accepts either formulae or molecule names.",
         "fields": ["mol", "MO"],
         "descriptors": ["Molecule (name or formula)", "Molecular Orbital"],
         "default_values": ["H2", "1"]
@@ -203,7 +203,7 @@ class BPhO(App):
                                    stderr=subprocess.STDOUT,
                                    text=True)
         for line in process.stdout:
-            self.call_from_thread( self.write_to_console, line.strip())
+            self.call_from_thread(self.write_to_console, line.strip())
         process.wait()
         if process.returncode != 0:
             self.call_from_thread(self.write_to_console, f"Script failed (exit code {process.returncode})")

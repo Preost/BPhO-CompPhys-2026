@@ -13,7 +13,7 @@ import random
 from numba import njit
 
 m = 1 # mass of small ps
-n = int(sys.argv[1]) if len(sys.argv) > 1 else 20 # Number of small ps
+n = int(sys.argv[1]) if len(sys.argv) > 1 else 100 # Number of small ps
 dt = 0.05 #time interval
 R = 1 #Radius of hitbox
 R2 = R*R
@@ -21,7 +21,7 @@ bigsize = 2500 * R ** 2.2  #pyplot scales really strangely - a factor of ^2.2 se
 C = float(sys.argv[2]) if len(sys.argv) > 2 else 1 #coeff of restitution
 M = int(sys.argv[3]) if len(sys.argv) > 3 else 20 #mass of big particle
 size = 10 #size of area
-tickratio = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+tickratio = int(sys.argv[4]) if len(sys.argv) > 4 else 5
 
 ps = np.array([[random.uniform(0,size),random.uniform(0,size), random.uniform(-1,1), random.uniform(-1,1)] for i in range (0,n)])
 b = np.array([size/2,size/2,0,0])
