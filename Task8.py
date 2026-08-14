@@ -1,7 +1,6 @@
 # TASK #8. Quantum cryptography.
 '''Create a visual calculator of the classical and quantum mismatch
 probabilities for the detection of polarized entangled photons.'''
-# EXTENSION: animate photons or build into something a bit more thoroughly
 
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider

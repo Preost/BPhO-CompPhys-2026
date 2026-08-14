@@ -1,7 +1,6 @@
 # Photoelectric effect
 '''Plot photoelectron stopping voltage vs frequency 
 (or in-vacuum wavelength) of incident photons for various metals.'''
-#  EXTENSION: Animate some photoelectrons being accelerated
 
 from numpy import linspace
 import matplotlib.pyplot as plt

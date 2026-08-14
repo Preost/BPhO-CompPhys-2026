@@ -26,7 +26,6 @@ for T in temps:
     w = np.linspace(10e-9, 2500e-9, 400)
     b = ((2*h*c**2)/((w)**5)) * (1/(np.exp((h*c)/(w*kB*T))-1)) * 1e-9 
     pk.plot(w*1e9, b, label = f'{T}K')
-# NOTE converting /m to /nm fixes factor of 1e9 -- ignore the factor of Pi as French is plotting irradiance not B(w)
 
 pk.set_xlim([0,2500])
 pk.set_ylim([0,35000])
@@ -53,7 +52,7 @@ for element in fE:
     C = 3*R*(np.exp(x)*x**2)/((np.exp(x)-1)**2) 
     es.plot(T, C, label = element)
 
-DP_limit = 3*R #Approximation - trying to change that results in a rabbit-hole
+DP_limit = 3*R #NOTE Approximation
 es.plot([0,1100],[DP_limit, DP_limit], "0.8", linestyle="--", linewidth = 0.4)
 es.set_xlim([0,1000])
 es.set_ylim(bottom=0)

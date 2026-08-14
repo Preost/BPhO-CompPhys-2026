@@ -58,5 +58,5 @@ def toggle_node(flag):
     pl.show()
 
 if n > 0 and l >= 0 and l < n and np.abs(m) <= l:
-    plot()
+    plot(title = "Task 10.3 — Hydrogenic Orbitals (3D)"))
 else: print(f"Invalid values for n, l, m ({n}, {l}, {m}) encountered. Please ensure\n 1. n > 0 \n 2. 0 <= l < n \n 3. -l <= m <= l")
